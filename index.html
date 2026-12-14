@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Average British Street</title>
-<meta name="description" content="A first-person open-world stickman gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, jets and boats, a six-star wanted level, a pier casino, an AI Lab and locals with minds of their own.">
+<meta name="description" content="A first-person open-world stickman gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, fighter jets from six countries, warships and a carrier, a six-star wanted level, a pier casino, an AI Lab and locals with minds of their own.">
 <meta property="og:title" content="Average British Street">
-<meta property="og:description" content="A first-person open-world stickman gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, jets and boats, a six-star wanted level, a pier casino, an AI Lab and locals with minds of their own.">
+<meta property="og:description" content="A first-person open-world stickman gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, fighter jets from six countries, warships and a carrier, a six-star wanted level, a pier casino, an AI Lab and locals with minds of their own.">
 <meta name="theme-color" content="#121212">
 <meta name="theme-color" content="#16171b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -89,7 +89,7 @@ button{font-family:var(--ui)}
       <button class="plate" type="button" data-act="new" id="btnNew">New game <small>wake up on the street</small></button>
       <div class="confirm" id="newConfirm" hidden><span>Start again? Your saved town, quests and quid go in the bin.</span><div class="row"><button class="btn r" type="button" data-act="newYes">Yes, bin it</button><button class="btn" type="button" data-act="newNo">No, keep it</button></div></div>
       <button class="plate" type="button" data-act="brawl">Fight Night <small>quick waves outside the pub</small></button>
-      <button class="plate" type="button" data-act="sandbox">Sandbox <small>spawn anything, no rules</small></button>
+      <button class="plate" type="button" data-act="sandbox">Sandbox <small>infinite money, no quests, spawn anything</small></button>
       <button class="plate" type="button" data-act="duel">Back Alley Duel <small>2 players, side on, one screen</small></button>
       <button class="plate" type="button" data-act="ailab">Train an AI <small>watch it learn, then fight it</small></button>
       <button class="plate" type="button" data-act="casinoSolo">Casino Night <small>just the casino, own pot of money</small></button>
@@ -8461,7 +8461,7 @@ const Models = {
     if (this.B[type] !== undefined) return this.B[type];
     const T = CAR_TYPES[type]; if (!T || !GLX.gl) return null;
     let r;
-    try { r = T.kind === 'jet' ? buildJet(type, T) : T.kind === 'boat' ? buildBoat(type, T) : T.box || T.bus || T.float || T.tractor ? buildBoxy(type, T) : buildCar(type, T); }
+    try { r = T.kind === 'jet' ? (T.spec ? buildJetSpec(type, T) : buildJet(type, T)) : T.kind === 'boat' ? (T.ship ? buildShip(type, T) : buildBoat(type, T)) : T.box || T.bus || T.float || T.tractor ? buildBoxy(type, T) : buildCar(type, T); }
     catch (e) { console.error('model ' + type, e); this.B[type] = null; return null; }
     const o = this.make(r.B, T.kind ? 24 : 256); o.meta = r.meta; this.B[type] = o; return o;
   },
@@ -8523,26 +8523,40 @@ function drawJetM(c, inside) {
   if (c.burnt) return;
   const m = M.meta;
   /* gear legs and wheels */
-  if (c.gearDown !== false && (!c.air || c.gearDown)) for (const [lx, ly] of m.gear) { cyl([lx, ly, 90], [lx, ly, 18], 5, hexc('#c8ccd0')); cyl([lx, ly - 9, 18], [lx, ly + 9, 18], 18, hexc('#111')); }
+  if (c.gearDown !== false && (!c.air || c.gearDown)) for (const [lx, ly] of m.gear) { cyl([lx, ly, m.gz || 90], [lx, ly, 18], 5, hexc('#c8ccd0')); cyl([lx, ly - 9, 18], [lx, ly + 9, 18], 18, hexc('#111')); }
   /* missiles on the pylons */
   const n = c.missiles === undefined ? (T.cannon ? 4 : 0) : c.missiles;
-  for (let i = 0; i < Math.min(n, m.pyl.length); i++) { const [lx, ly] = m.pyl[i]; cyl([lx + 60, ly, 96], [lx - 40, ly, 96], 4, hexc('#6a7078')); cyl([lx + 110, ly, 78], [lx - 110, ly, 78], 9, hexc('#e8e8e2')); cyl([lx + 110, ly, 78], [lx + 140, ly, 78], 9, hexc('#30343a')); for (const [a, b] of [[0, 1], [1, 0]]) cyl([lx - 100, ly + a * 22 - 11 * a, 78 + b * 22 - 11 * b], [lx - 70, ly, 78], 1, hexc('#9aa0a6')); }
-  if (lb & 16) for (const [y] of m.noz) { const p = P(-L * 0.56, y, 120); PQ.part(p[0], p[1], p[2], 90, 0, 0, 0, 0, rgba(255, 160, 60, 200), TEX.L.glow, 1); }
-  if (Sky.night > 0.2) for (const [s, cc] of [[-1, '#ff2a2a'], [1, '#2aff4a']]) { const p = P(-L * 0.26, s * T.W * 0.5, 105); PQ.part(p[0], p[1], p[2], 20, 0, 0, 0, 0, hexc(cc), TEX.L.glow, 1); }
+  if (!m.bay) for (let i = 0; i < Math.min(n, m.pyl.length); i++) { const [lx, ly] = m.pyl[i], pz = m.pz || 96, mz = pz - 18; cyl([lx + 60, ly, pz], [lx - 40, ly, pz], 4, hexc('#6a7078')); cyl([lx + 110, ly, mz], [lx - 110, ly, mz], 9, hexc('#e8e8e2')); cyl([lx + 110, ly, mz], [lx + 140, ly, mz], 9, hexc('#30343a')); for (const [a, b] of [[0, 1], [1, 0]]) cyl([lx - 100, ly + a * 22 - 11 * a, mz + b * 22 - 11 * b], [lx - 70, ly, mz], 1, hexc('#9aa0a6')); }
+  if (lb & 16) for (const [y] of m.noz) { const p = P(m.nx ?? -L * 0.56, y, m.nz ?? 120); PQ.part(p[0], p[1], p[2], 90, 0, 0, 0, 0, rgba(255, 160, 60, 200), TEX.L.glow, 1); }
+  if (Sky.night > 0.2) for (const [s, cc] of [[-1, '#ff2a2a'], [1, '#2aff4a']]) { const p = m.wt ? P(m.wt[0], s * Math.abs(m.wt[1]), m.wt[2] + 4) : P(-L * 0.26, s * T.W * 0.5, 105); PQ.part(p[0], p[1], p[2], 20, 0, 0, 0, 0, hexc(cc), TEX.L.glow, 1); }
 }
 function drawBoatM(c, inside) {
   const M = Models.get(c.type); if (!M || !M.ext) return drawBoat(c, inside);
   const T = c.T, L = T.L, vb = vehBox(c), { F, R, U, P, cyl, sph } = vb, col = vehCol(c), lb = vehLights(c), user = !inside && Models.user[c.type];
   if (user) user.batch.put(F, R, U, c.x, c.y, c.z, col, lb);
   else { M.ext.put(F, R, U, c.x, c.y, c.z, col, lb); if (inside) { if (M.int) M.int.put(F, R, U, c.x, c.y, c.z, col, lb); } else if (M.glass) M.glass.put(F, R, U, c.x, c.y, c.z, col, lb); }
-  if (c.type === 'warship' && !c.burnt) {
-    const TU = Models.shared('turret', buildTurret, 8), ga = c.gunYaw ?? 0, gp = c.gunPitch ?? 0.05, gx = L * 0.26, gz = 530;
+  if (T.gun && !c.burnt) {
+    /* the deck gun turns and elevates with the aim */
+    const tk = T.turret || 'turret', TU = Models.shared(tk, tk === 'turret3' ? buildTurret3 : tk === 'turret2' ? buildTurret2 : buildTurret, 8), ga = c.gunYaw ?? 0, gp = c.gunPitch ?? 0.05, gx = L * (T.gunX ?? 0.26), gz = T.gunZ ?? 530;
     const Fg = vmix(F, Math.cos(ga), R, Math.sin(ga)), Rg = vmix(R, Math.cos(ga), F, -Math.sin(ga)), p = P(gx, 0, gz);
     TU.put(Fg, Rg, U, p[0], p[1], p[2], col, 0);
-    const bl = 560, b0 = vadd(p, U, 60), b1 = vadd(vadd(b0, Fg, Math.cos(gp) * bl), U, Math.sin(gp) * bl);
-    INST.cylAB(b0[0], b0[1], b0[2], b1[0], b1[1], b1[2], 13, shade(col, 0.8));
-    const ra = R3.time * 1.4, rp = P(960, 0, 2000), ax = vmix(F, Math.cos(ra), R, Math.sin(ra));
-    INST.cylAB(rp[0] - ax[0] * 200, rp[1] - ax[1] * 200, rp[2] + 30, rp[0] + ax[0] * 200, rp[1] + ax[1] * 200, rp[2] + 30, 10, hexc('#30343a'));
+    const n = T.guns || 1, bl = n > 1 ? 620 : 560;
+    for (let k = 0; k < n; k++) {
+      const off = (k - (n - 1) / 2) * 90, b0 = vadd(vadd(p, U, n > 1 ? 90 : 60), Rg, off), b1 = vadd(vadd(b0, Fg, Math.cos(gp) * bl), U, Math.sin(gp) * bl);
+      INST.cylAB(b0[0], b0[1], b0[2], b1[0], b1[1], b1[2], n > 1 ? 15 : 13, shade(col, 0.8));
+    }
+  }
+  if (T.radar && !c.burnt) {
+    const [rx, ry, rz, rr] = T.radar, ra = R3.time * 1.4, rp = P(rx, ry, rz), ax = vmix(F, Math.cos(ra), R, Math.sin(ra));
+    INST.cylAB(rp[0] - ax[0] * rr, rp[1] - ax[1] * rr, rp[2] + 30, rp[0] + ax[0] * rr, rp[1] + ax[1] * rr, rp[2] + 30, rr > 200 ? 14 : 10, hexc('#30343a'));
+  }
+  if (T.deckJets && !c.burnt && !inside && Cam.dist(c.x, c.y, c.z) < 40000) {
+    /* jets parked on the flight deck */
+    const J = Models.get('f35');
+    if (J && J.ext) for (const [lx, ly, a] of T.deckJets) {
+      const Fj = vmix(F, Math.cos(a), R, Math.sin(a)), Rj = vmix(R, Math.cos(a), F, -Math.sin(a)), p = P(lx, ly, 1422);
+      J.ext.put(Fj, Rj, U, p[0], p[1], p[2], hexc(CAR_TYPES.f35.col), 0); if (J.glass) J.glass.put(Fj, Rj, U, p[0], p[1], p[2], hexc(CAR_TYPES.f35.col), 0);
+    }
   }
   if (c.burnt) return;
   if (T.open && c.player && Cars.cam !== 'cockpit' && Game.player) drawRider(c, cyl, sph, Game.player);
@@ -8644,10 +8658,10 @@ const PROCS = {
 };
 const Procs = {
   open: false, built: null, held: {}, lastUI: 0,
-  defOf(c) { if (!c || Settings.quickStart || Game.sandbox && Game.sandbox.quick) return null; const k = c.T.kind === 'jet' ? 'jet' : PROCS[c.type] ? c.type : null; return k ? PROCS[k] : null; },
+  defOf(c) { if (!c || Settings.quickStart || Game.sandbox && Game.sandbox.quick) return null; const k = c.T.kind === 'jet' ? 'jet' : PROCS[c.T.procs || c.type] ? c.T.procs || c.type : null; return k ? PROCS[k] : null; },
   sys(c) { const D = this.defOf(c); if (!D) return null; if (!c.sys) this.init(c); return c.sys; },
   init(c) {
-    const k = c.T.kind === 'jet' ? 'jet' : c.type;
+    const k = c.T.kind === 'jet' ? 'jet' : c.T.procs || c.type;
     c.sys = k === 'jet' ? { bat: false, pumps: false, apuSw: false, apu: 0, apuT: 0, rpm: 0, fuelIn: false, lit: false, run: false, gen: false, canopy: false, pbrake: true, flaps: false, gear: true, arm: false, smoke: false, batt: 1, cool: 0 }
       : k === 'jetski' ? { cord: false, run: false, crankT: 0, flood: 0 }
       : k === 'speedboat' ? { bat: false, batt: 1, blower: false, blowT: 0, cord: false, shift: 'F', choke: false, cold: true, crankT: 0, run: false, runT: 0, chokeT: 0 }
@@ -8776,8 +8790,8 @@ const Procs = {
     const S = this.sys(c), show = !S.run || this.open;
     el.classList.toggle('on', show); $('#procsBtn').classList.toggle('on', !show);
     if (!show) return;
-    if (this.built !== D) {
-      this.built = D;
+    if (this.built !== D || this.builtT !== c.type) {
+      this.built = D; this.builtT = c.type;
       $('#procsTitle').textContent = D.title + ' · ' + c.T.name;
       $('#procsCtl').innerHTML = D.controls.filter((q) => !(q.cannon && !c.T.cannon) && !(q.smoke && !c.T.smoke)).map((q) => `<button type="button" class="pc" data-pc="${q.id}" data-type="${q.type}"><i></i><span>${q.label}</span><b></b><kbd>${q.k}</kbd></button>`).join('');
     }
@@ -8865,7 +8879,7 @@ const Missiles = {
     c.misT = Game.realTime + 0.6;
     const M = Models.get(c.type), pyl = M && M.meta ? M.meta.pyl[(c.missiles - 1) % M.meta.pyl.length] : [0, 200], [F, R, U] = carFrame(c);
     c.missiles--;
-    const x = c.x + F[0] * pyl[0] + R[0] * pyl[1] + U[0] * -40, y = c.y + F[1] * pyl[0] + R[1] * pyl[1] + U[1] * -40, z = c.z + F[2] * pyl[0] + U[2] * -40 + 78;
+    const mz = (M && M.meta && M.meta.pz ? M.meta.pz - 18 : 78), x = c.x + F[0] * pyl[0] + R[0] * pyl[1] + U[0] * -40, y = c.y + F[1] * pyl[0] + R[1] * pyl[1] + U[1] * -40, z = c.z + F[2] * pyl[0] + U[2] * -40 + mz;
     const tgt = this.lockT >= 1 ? this.lock : null;
     this.launch(Game.player, c, x, y, z, F[0], F[1], F[2], tgt, this.AA, c.spd || 0);
     UI.toast(tgt ? 'FOX TWO' : 'Missile away (no lock: it’ll fly straight)', 1.2);
@@ -9130,6 +9144,567 @@ const Garage = {
     $('#grFile').addEventListener('change', (e) => { const fs = [...e.target.files]; e.target.value = ''; this.load(fs); });
     $('#grTurn').addEventListener('click', () => this.turn()); $('#grUp').addEventListener('click', () => this.upAxis()); $('#grDel').addEventListener('click', () => this.remove());
   },
+};
+
+/* ---- 18g_navy.js ---- */
+/* ================= More aircraft and warships, built from design descriptions =================
+   Jets: fuselage stations, canopy, intakes or nacelles, wing/canard/tail panels, fins, nozzles, paint and insignia.
+   Ships: hull, superstructure blocks, a bridge you can see out of, guns, radars, hull numbers. */
+
+/* ---------- camouflage: smooth value noise, thresholded into patches ---------- */
+const camoH = (i, j, k, s) => { let h = (i * 374761393 + j * 668265263 + k * 1440662683 + s * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function camoN(x, y, z, s) {
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), fx = x - i, fy = y - j, fz = z - k, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz);
+  let r = 0;
+  for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let c = 0; c < 2; c++) r += camoH(i + a, j + b, k + c, s) * (a ? u : 1 - u) * (b ? v : 1 - v) * (c ? w : 1 - w);
+  return r;
+}
+
+/* ---------- decals: stars, bars, roundels and crowns laid on a surface ---------- */
+function decalAxes(n, up) {
+  const d = up[0] * n[0] + up[1] * n[1] + up[2] * n[2]; let b = [up[0] - n[0] * d, up[1] - n[1] * d, up[2] - n[2] * d]; const bl = Math.hypot(...b) || 1; b = b.map((q) => q / bl);
+  const a = [b[1] * n[2] - b[2] * n[1], b[2] * n[0] - b[0] * n[2], b[0] * n[1] - b[1] * n[0]];
+  return [a, b];
+}
+function dStar(B, c, n, a, b, r, m, lift) {
+  const o = vadd(c, n, lift + DEC_BASE), P = [];
+  for (let k = 0; k < 10; k++) { const t = Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.382 : r; P.push(vadd(vadd(o, a, Math.cos(t) * rr), b, Math.sin(t) * rr)); }
+  for (let k = 0; k < 10; k++) B.poly([o, P[k], P[(k + 1) % 10]], m, vadd(o, n, -1));
+}
+function dRect(B, c, n, a, b, u0, u1, v0, v1, m, lift) {
+  const o = vadd(c, n, lift + DEC_BASE), p = (u, v) => vadd(vadd(o, a, u), b, v);
+  B.poly([p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)], m, vadd(o, n, -1));
+}
+function dDisc(B, c, n, r, m, lift) { B.disc(vadd(c, n, lift + DEC_BASE), n, r, m, 18); }
+let DEC_BASE = 0;
+const INS_M = {};
+const insM = (h) => INS_M[h] || (INS_M[h] = vm(h));
+/* one national marking, centred on c, facing n, with "up" along up */
+function insignia(B, kind, c, n, up, r, base = 0.6) {
+  DEC_BASE = base; const [a, b] = decalAxes(n, up);
+  if (kind === 'us') {
+    const g = insM('#5b6168');
+    for (const s of [-1, 1]) { dRect(B, c, n, a, b, s * r * 0.62, s * r * 1.75, -r * 0.3, r * 0.3, g, 0.4); }
+    dStar(B, c, n, a, b, r, g, 0.5);
+  } else if (kind === 'ru') { dStar(B, c, n, a, b, r, insM('#f2f2ee'), 0.4); dStar(B, c, n, a, b, r * 0.8, insM('#c8102e'), 0.7); }
+  else if (kind === 'cn') {
+    for (const s of [-1, 1]) { dRect(B, c, n, a, b, s * r * 0.6, s * r * 1.7, -r * 0.28, r * 0.28, insM('#f2c51b'), 0.4); dRect(B, c, n, a, b, s * r * 0.66, s * r * 1.64, -r * 0.2, r * 0.2, insM('#c8102e'), 0.6); }
+    dStar(B, c, n, a, b, r, insM('#f2c51b'), 0.8); dStar(B, c, n, a, b, r * 0.84, insM('#c8102e'), 1.0);
+  } else if (kind === 'fr') { dDisc(B, c, n, r, insM('#c8102e'), 0.4); dDisc(B, c, n, r * 0.66, insM('#f4f4f0'), 0.6); dDisc(B, c, n, r * 0.33, insM('#1f3f8f'), 0.8); }
+  else if (kind === 'uk') { dDisc(B, c, n, r, insM('#1f3f8f'), 0.4); dDisc(B, c, n, r * 0.64, insM('#f4f4f0'), 0.6); dDisc(B, c, n, r * 0.3, insM('#c8102e'), 0.8); }
+  else if (kind === 'se') {
+    dDisc(B, c, n, r, insM('#1f5fa8'), 0.4);
+    const y = insM('#f2c51b');
+    for (const [cu, cv] of [[-0.36, 0.24], [0.36, 0.24], [0, -0.36]]) {
+      const cc = vadd(vadd(c, a, cu * r), b, cv * r), w = r * 0.2;
+      dRect(B, cc, n, a, b, -w, w, -w * 0.55, 0, y, 0.7);
+      for (const k of [-1, 0, 1]) { const o = vadd(vadd(cc, a, k * w * 0.8), n, 0.7); B.poly([vadd(o, a, -w * 0.25), vadd(o, a, w * 0.25), vadd(o, b, w * (k ? 0.55 : 0.75))], y, vadd(o, n, -1)); }
+    }
+  }
+}
+
+/* ---------- jet parts ---------- */
+/* fuselage section: ellipse (chine 0) to a sharp-edged stealth lens (chine 1) */
+function jRing(x, ry, rzT, rzB, cz, ch, n = 16) {
+  const R = [];
+  for (let k = 0; k < n; k++) { const t = k / n * TAU, c = Math.cos(t), s = Math.sin(t), a = Math.abs(s), pr = (1 - ch) * a + ch * a * a; R.push([x, c * ry, cz + (s >= 0 ? rzT : -rzB) * pr]); }
+  return R;
+}
+/* stations are [f, ry, rzTop, rzBottom, cz, chine], nose first */
+function jAt(st, f) {
+  if (f >= st[0][0]) return st[0].slice(1);
+  for (let i = 0; i < st.length - 1; i++) {
+    const a = st[i], b = st[i + 1];
+    if (f <= a[0] && f >= b[0]) { const t = (a[0] - f) / (a[0] - b[0] || 1); return a.slice(1).map((v, k) => v + (b[k + 1] - v) * t); }
+  }
+  return st[st.length - 1].slice(1);
+}
+const jTop = (S, f) => { const [, rzT, , cz] = jAt(S.st, f); return cz + rzT; };
+/* superellipse ring for ducts and nacelles */
+function seRing(x, y, z, w, h, e, n = 12) {
+  const R = [], p = 2 / e;
+  for (let k = 0; k < n; k++) { const t = k / n * TAU, c = Math.cos(t), s = Math.sin(t); R.push([x, y + Math.sign(c) * Math.pow(Math.abs(c), p) * w, z + Math.sign(s) * Math.pow(Math.abs(s), p) * h]); }
+  return R;
+}
+/* a duct: intake at the front (dark mouth), fairing back into the body or on into a nacelle */
+function jDuct(B, L, d, s, m) {
+  const R = [], N = 6;
+  for (let k = 0; k <= N; k++) {
+    const u = k / N, x = (d.f0 + (d.f1 - d.f0) * u) * L, w = d.w + ((d.w1 ?? d.w) - d.w) * Math.pow(u, 0.8), h = d.h + ((d.h1 ?? d.h) - d.h) * Math.pow(u, 0.8);
+    const e = (d.e0 ?? 4) + ((d.e1 ?? d.e0 ?? 4) - (d.e0 ?? 4)) * u, zc = d.z + ((d.z1 ?? d.z) - d.z) * u;
+    let r = seRing(x, s * d.y, zc, w, h, e);
+    if (k === 0) r = r.map(([px, py, pz]) => [px + (d.rake || 0) * (pz - d.z) + (d.sweep || 0) * (Math.abs(py) - Math.abs(d.y)), py, pz]);
+    R.push(r);
+  }
+  R.reverse();
+  B.loft(R, () => m, null, null);
+  /* the mouth: an inner funnel down to a dark recessed face */
+  const mouth = R[R.length - 1], lip = mouth.map(([px, py, pz]) => [px - 45, s * d.y + (py - s * d.y) * 0.8, d.z + (pz - d.z) * 0.8]), back = [mouth[0][0] - 2000, s * d.y, d.z];
+  B.loft([mouth, lip], () => vm('#2a2d30'), null, null, back);
+  B.poly(lip, vm('#0c0d0e'), back);
+  return R;
+}
+/* a lifting or tail panel: q = [LE root, LE tip, TE tip, TE root] as [x, span]; T maps (x, span, thickness) to model space */
+function jPanel(B, q, o, T) {
+  const nu = o.nu || 4, nv = o.nv || 3, P = (u, v) => {
+    const r = [q[0][0] + (q[3][0] - q[0][0]) * u, q[0][1] + (q[3][1] - q[0][1]) * u], t = [q[1][0] + (q[2][0] - q[1][0]) * u, q[1][1] + (q[2][1] - q[1][1]) * u];
+    return [r[0] + (t[0] - r[0]) * v, r[1] + (t[1] - r[1]) * v];
+  };
+  const af = (u) => 0.16 + 0.84 * Math.sin(Math.PI * Math.pow(Math.min(1, Math.max(0, u)), 0.75));
+  const th = (v) => o.t0 + (o.t1 - o.t0) * v, flat = o.flat ?? 0.7;
+  const top = (u, v) => { const [x, y] = P(u, v); return T(x, y, th(v) * af(u) / 2); }, bot = (u, v) => { const [x, y] = P(u, v); return T(x, y, -th(v) * af(u) / 2 * flat); };
+  const mid = (u, v) => { const [x, y] = P(u, v); return T(x, y, 0); };
+  const mt = o.mat || (() => VM.paint), mb = o.matB || mt;
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+    const u0 = i / nu, u1 = (i + 1) / nu, v0 = j / nv, v1 = (j + 1) / nv, ip = mid((u0 + u1) / 2, (v0 + v1) / 2);
+    const A = [top(u0, v0), top(u1, v0), top(u1, v1), top(u0, v1)], Bt = [bot(u0, v0), bot(u1, v0), bot(u1, v1), bot(u0, v1)];
+    const ca = A.reduce((s, p) => vadd(s, p, 0.25), [0, 0, 0]), cb = Bt.reduce((s, p) => vadd(s, p, 0.25), [0, 0, 0]);
+    B.poly(A, mt(ca, 1), ip); B.poly(Bt, mb(cb, -1), ip);
+  }
+  const edge = o.edge || null;
+  for (let j = 0; j < nv; j++) { const v0 = j / nv, v1 = (j + 1) / nv; for (const u of [0, 1]) B.poly([top(u, v0), top(u, v1), bot(u, v1), bot(u, v0)], edge || mt(mid(u, v0), 0), mid(u ? 0.85 : 0.15, (v0 + v1) / 2)); }
+  for (let i = 0; i < nu; i++) { const u0 = i / nu, u1 = (i + 1) / nu; B.poly([top(u0, 1), top(u1, 1), bot(u1, 1), bot(u0, 1)], edge || mt(mid(u0, 1), 0), mid((u0 + u1) / 2, 0.85)); }
+  return { top, bot, mid, P };
+}
+/* the transform for a wing-like panel on side s */
+const jWingT = (s, z0, y0, y1, z1) => (x, y, t) => [x, s * y, z0 + (z1 - z0) * (y - y0) / ((y1 - y0) || 1) + t];
+/* the transform for a fin: root at (fy, fz), leaning outwards by cant; down points it under the body */
+const jFinT = (s, fy, fz, cant, down) => { const sc = Math.sin(cant), cc = Math.cos(cant) * (down ? -1 : 1); return (x, h, t) => [x, s * (fy + h * sc + t * Math.cos(cant)), fz + h * cc - t * sc * (down ? -1 : 1)]; };
+function jetCockpit(B, sx, sz) {
+  const iz = sz - 100;
+  B.box(sx - 70, -40, iz, sx + 110, 40, iz + 40, VM.intDark);
+  B.obox(sx + 82, 0, iz + 52, 10, 34, 22, -0.35, 0, VM.dash);
+  B.box(sx + 80, -36, iz + 70, sx + 104, 36, iz + 76, VM.dash);
+  for (const [y, m] of [[-20, VM.screen], [0, VM.screenA], [20, VM.screen]]) B.obox(sx + 71.6, y, iz + 52, 0.4, 7.5, 9, -0.35, 0, m);
+  for (const s of [-1, 1]) B.cyl([sx + 96, s * 9, iz + 76], [sx + 98, s * 9, iz + 96], 0.8, VM.intDark, 4);
+  B.box(sx + 95, -10, iz + 95, sx + 99, 10, iz + 97, VM.intDark);
+  B.box(sx - 66, -24, iz + 30, sx - 40, 24, iz + 130, VM.seat); B.box(sx - 40, -22, iz + 30, sx + 10, 22, iz + 44, VM.seat);
+  B.box(sx - 60, -4, iz + 128, sx - 56, 4, iz + 150, vm('#e8c020', { t: 'int' }));
+  for (const s of [-1, 1]) B.box(sx - 40, s * 32 - 8, iz + 40, sx + 60, s * 32 + 8, iz + 62, VM.dash);
+  B.cyl([sx + 30, 0, iz + 44], [sx + 34, 0, iz + 78], 2, VM.intDark, 6); B.box(sx + 30, -3, iz + 76, sx + 38, 3, iz + 86, VM.intDark);
+  B.box(sx, -38, iz + 60, sx + 20, -28, iz + 72, VM.intDark);
+}
+const jEye = (S, L) => { const cv = S.canopy, f = cv.r + (cv.f - cv.r) * 0.42; return [f * L, 0, Math.round(jTop(S, f) + cv.h * 0.5)]; };
+
+function buildJetSpec(type, T) {
+  const B = new VB(), S = T.spec, L = T.L, ws = T.W / 2;
+  /* paint: base colour from the vehicle, plus camouflage patches and a lighter belly */
+  const cm = S.camo ? S.camo.cols.map((h) => vm(h)) : [], belly = S.belly ? vm(S.belly) : null, sc = S.camo ? S.camo.scale || 260 : 1;
+  const paint = (p, side) => {
+    if (belly && side < 0) return belly;
+    if (S.camo) {
+      const n = camoN(p[0] / sc, p[1] / sc, p[2] / sc, 3) * 0.7 + camoN(p[0] / sc * 2.3, p[1] / sc * 2.3, p[2] / sc * 2.3, 7) * 0.3, th = S.camo.th || [0.4, 0.6];
+      if (n < th[0] && cm[0]) return cm[0];
+      if (n > th[1] && cm[1]) return cm[1];
+    }
+    return VM.paint;
+  };
+  /* fuselage, resampled finely between the stations */
+  const fs = new Set(S.st.map((s) => s[0])); for (let f = -0.5; f < 0.5; f += 0.035) fs.add(Math.round(f * 1000) / 1000);
+  const F = [...fs].filter((f) => f >= -0.5 && f <= 0.5).sort((a, b) => a - b);
+  const R = F.map((f) => { const [ry, rzT, rzB, cz, ch] = jAt(S.st, f); return jRing(f * L, Math.max(ry, 1.5), Math.max(rzT, 1.5), Math.max(rzB, 1.5), cz, ch); });
+  B.loft(R, (i, j, fc) => { const f = fc[0] / L, cz = jAt(S.st, f)[3]; return paint(fc, belly && fc[2] < cz - 4 ? -1 : 1); }, vm('#2b2d30'), VM.paint);
+  /* intakes, nacelles and other ducts */
+  const ducts = [];
+  for (const d of S.ducts || []) for (const s of d.y ? [-1, 1] : [1]) ducts.push([d, s, jDuct(B, L, d, s, VM.paint)]);
+  /* wings and tails */
+  let wing = null;
+  for (const p of S.panels || []) for (const s of [-1, 1]) {
+    const q = p.q.map(([f, y]) => [f * L, y]), y0 = q[0][1], y1 = q[1][1];
+    const r = jPanel(B, q, { t0: p.t0, t1: p.t1, nu: p.nu || 4, nv: p.nv || 3, mat: paint, matB: (c) => paint(c, -1), flat: p.flat }, jWingT(s, p.z0, y0, y1, p.z1 ?? p.z0));
+    if (p.main) { wing = wing || {}; wing[s] = r; }
+  }
+  /* fins (and ventral fins) */
+  const fins = [];
+  for (const fn of S.fins || []) for (const s of fn.y ? [-1, 1] : [1]) {
+    const q = fn.q.map(([f, h]) => [f * L, h]);
+    fins.push([fn, s, jPanel(B, q, { t0: fn.t0 || 10, t1: fn.t1 || 4, nu: 3, nv: 2, mat: paint, flat: 1 }, jFinT(s, fn.y || 0, fn.z, fn.cant || 0, fn.down))]);
+  }
+  /* canopy bubble, frame and sill */
+  const cv = S.canopy, gl = cv.tint ? vm(cv.tint, { glass: 1 }) : VM.glass, prof = [[0, 0.2], [0.14, 0.78], [0.36, 1], [0.62, 0.93], [0.84, 0.6], [1, 0.12]];
+  const ring = (u, k, sh = 1) => { const f = cv.r + (cv.f - cv.r) * u; return ellRing(f * L, cv.w * Math.sqrt(k) * sh, cv.h * k * sh, jTop(S, f) - 3, 14); };
+  B.loft(prof.map(([u, k]) => ring(u, k)), () => gl, gl, gl);
+  for (const u of cv.frames || [0.72]) { const k = prof.reduce((a, [pu, pk], i) => (u >= pu && i < prof.length - 1 && u <= prof[i + 1][0] ? pk + (prof[i + 1][1] - pk) * (u - pu) / (prof[i + 1][0] - pu) : a), 0.5), r = ring(u, k, 1.015); for (let q = 0; q < 7; q++) B.cyl(r[q], r[q + 1], 1.4, VM.dark, 4); }
+  /* nozzles */
+  const noz = [];
+  for (const n of S.noz) for (const s of n.y ? [-1, 1] : [1]) {
+    const y = s * n.y, x0 = n.f0 * L, x1 = n.f1 * L, metal = vm(n.col || '#3c3a38'), glow = vm('#ff9a30', { em: 255, grp: 7 });
+    if (n.flat) { B.loft([seRing(x0, y, n.z, n.w, n.h, 8), seRing(x1, y, n.z, n.w * 0.96, n.h * 0.72, 8)], () => metal, null, vm('#141414')); B.box(x1 + 4, y - n.w * 0.8, n.z - n.h * 0.5, x1 + 6, y + n.w * 0.8, n.z + n.h * 0.5, glow); }
+    else {
+      B.cyl([x0, y, n.z], [x1, y, n.z], n.r, metal, 16, null, null, n.r * 0.88);
+      B.cyl([x1 + 1, y, n.z], [x1 + 30, y, n.z], n.r * 0.86, vm('#1b1b1c'), 16, null, null, n.r * 0.7);
+      B.disc([x1 + 30, y, n.z], [-1, 0, 0], n.r * 0.7, glow, 14);
+      for (let k = 0; k < 8; k++) { const t = k / 8 * TAU, ca = Math.cos(t), sa = Math.sin(t); B.cyl([x0 + 6, y + ca * n.r * 1.01, n.z + sa * n.r * 1.01], [x1, y + ca * n.r * 0.89, n.z + sa * n.r * 0.89], 1.2, vm('#5a5650'), 3); }
+    }
+    noz.push([y, n.r || n.w]);
+  }
+  /* small details */
+  const nose = S.st[0], nz = nose[4];
+  if (S.pitot) B.cyl([0.5 * L - 4, 0, nz], [0.5 * L + S.pitot, 0, nz], 2.2, VM.dark, 6, VM.dark, VM.dark, 1.2);
+  if (S.probe) B.cyl(S.probe[0].map((v, i) => (i ? v : v * L)), S.probe[1].map((v, i) => (i ? v : v * L)), 4, vm('#6a6e72'), 6);
+  if (S.gunPort) B.box(S.gunPort[0] * L - 30, S.gunPort[1] - 1, S.gunPort[2] - 6, S.gunPort[0] * L + 30, S.gunPort[1] + 1.5, S.gunPort[2] + 6, VM.dark);
+  if (S.tipRails && wing) for (const s of [-1, 1]) { const a = wing[s].top(0.1, 1), b = wing[s].top(0.9, 1), y = a[1] + s * 8; B.box(Math.min(a[0], b[0]), y - 4, a[2] - 10, Math.max(a[0], b[0]), y + 4, a[2] + 2, vm('#6a7078')); B.cyl([a[0] + 70, y, a[2] - 16], [b[0] - 40, y, a[2] - 16], 7, vm('#e8e8e2'), 8); B.cyl([a[0] + 70, y, a[2] - 16], [a[0] + 95, y, a[2] - 16], 7, vm('#30343a'), 8, null, vm('#30343a'), 1); }
+  /* national markings */
+  const I = S.ins;
+  const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((q) => q / l); };
+  /* the facet normal of a panel surface at (u, v), from neighbouring points on it */
+  const surfN = (f, u, v, sgn) => { const g = sgn > 0 ? f.top : f.bot, du = vadd(g(Math.min(1, u + 0.05), v), g(Math.max(0, u - 0.05), v), -1), dv = vadd(g(u, Math.min(1, v + 0.05)), g(u, Math.max(0, v - 0.05)), -1), n = unit([du[1] * dv[2] - du[2] * dv[1], du[2] * dv[0] - du[0] * dv[2], du[0] * dv[1] - du[1] * dv[0]]), o = vadd(g(u, v), f.mid(u, v), -1); return n[0] * o[0] + n[1] * o[1] + n[2] * o[2] < 0 ? n.map((q) => -q) : n; };
+  if (I) {
+    if (I.wing && wing) for (const s of I.wingBoth ? [-1, 1] : [-1]) { const [u, v] = I.wing; insignia(B, I.kind, wing[s].top(u, v), surfN(wing[s], u, v, 1), [1, 0, 0], I.wr || 60, 1.6); }
+    if (I.fin) for (const [fn, , r] of fins) { if (fn.down) continue; const [u, v] = I.fin; for (const side of [1, -1]) { const p = side > 0 ? r.top(u, v) : r.bot(u, v), up = unit(vadd(r.mid(u, Math.min(1, v + 0.1)), r.mid(u, v), -1)); insignia(B, I.kind, p, surfN(r, u, v, side), up, I.fr || 40, 1.0); } }
+    if (I.side) for (const [d, s] of ducts) { if (d !== S.ducts[I.side[0]]) continue; const u = I.side[1], x = (d.f0 + (d.f1 - d.f0) * u) * L, w = d.w + ((d.w1 ?? d.w) - d.w) * Math.pow(u, 0.8), zc = d.z + ((d.z1 ?? d.z) - d.z) * u; insignia(B, I.kind, [x, s * (d.y + w), zc], [0, s, 0], [0, 0, 1], I.sr || 34, 1.2); }
+    if (I.body) for (const s of [-1, 1]) { const [f, r] = I.body, [ry, , , cz] = jAt(S.st, f); insignia(B, I.kind, [f * L, s * ry, cz], [0, s, 0], [0, 0, 1], r, 1.2); }
+    if (I.flash) for (const [fn, , r] of fins) { if (fn.down) continue; for (const side of [1, -1]) I.flash.forEach((h, k) => { const u0 = 0.3 + k * 0.16, u1 = u0 + 0.16, v0 = 0.3, v1 = 0.62, g = side > 0 ? r.top : r.bot, n = surfN(r, (u0 + u1) / 2, (v0 + v1) / 2, side), pt = (u, v) => vadd(g(u, v), n, 1.0); B.poly([pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1)], insM(h), r.mid((u0 + u1) / 2, (v0 + v1) / 2)); }); }
+  }
+  /* cockpit */
+  const eye = jEye(S, L); jetCockpit(B, eye[0], eye[2]);
+  /* where things attach */
+  const wt = wing ? wing[1].top(0.5, 1) : [-0.25 * L, ws, 110];
+  const pyl = (S.pyl || []).map(([f, y]) => [f * L, y]);
+  return { B, meta: { eye, noz, nx: Math.min(...S.noz.map((n) => n.f1)) * L - 30, nz: S.noz[0].z, gear: S.gear.map(([f, y]) => [f * L, y]), gz: S.gz || 90, pyl: pyl.length ? pyl : [[-0.1 * L, 200], [-0.1 * L, -200]], pz: S.pz || 96, bay: !!S.bay, c0: cv.r, c1: cv.f, cbz: jTop(S, cv.r) - 3, wt } };
+}
+
+/* ---------- the jets ---------- */
+const JET_SPECS = {
+  f22: {
+    name: 'F-22 Raptor', flag: 'USA', L: 1890, W: 1360, H: 510, col: '#8b939b', maxSp: 10600, vTO: 3900, acc: 1950, turn: 1.15,
+    spec: {
+      st: [[0.5, 2, 2, 2, 152, 1], [0.45, 26, 20, 16, 150, 1], [0.38, 46, 36, 26, 150, 1], [0.3, 60, 50, 34, 152, 1], [0.22, 70, 54, 40, 152, 1], [0.12, 104, 50, 46, 150, 1], [0.02, 150, 46, 50, 148, 1], [-0.15, 152, 44, 50, 148, 1], [-0.3, 140, 40, 46, 148, 1], [-0.4, 118, 36, 42, 146, 1], [-0.46, 96, 32, 36, 146, 1], [-0.5, 90, 30, 34, 146, 1]],
+      ducts: [{ y: 100, z: 138, w: 34, h: 38, f0: 0.21, f1: 0.02, w1: 20, h1: 30, e0: 9, e1: 5, rake: 0.45, sweep: 0.7 }],
+      panels: [
+        { main: true, q: [[0.12, 140], [-0.135, 680], [-0.215, 680], [-0.3, 140]], z0: 150, z1: 128, t0: 20, t1: 6 },
+        { q: [[-0.3, 120], [-0.42, 430], [-0.49, 430], [-0.5, 120]], z0: 146, z1: 140, t0: 10, t1: 4, nv: 2 },
+      ],
+      fins: [{ y: 112, z: 180, cant: 0.49, q: [[-0.2, 0], [-0.36, 300], [-0.45, 300], [-0.43, 0]], t0: 12, t1: 5 }],
+      noz: [{ y: 46, z: 142, flat: true, w: 42, h: 30, f0: -0.46, f1: -0.505 }],
+      canopy: { r: 0.17, f: 0.37, w: 44, h: 58, tint: '#3a3418', frames: [] },
+      camo: { cols: ['#7c848c'], scale: 300, th: [0.38, 2] },
+      ins: { kind: 'us', wing: [0.4, 0.6], wr: 52, side: [0, 0.3], sr: 26 },
+      gear: [[0.33, 0], [-0.1, 160], [-0.1, -160]], gz: 110, bay: true, pyl: [[0.02, 70], [0.02, -70], [-0.05, 70], [-0.05, -70]],
+    },
+  },
+  f35: {
+    name: 'F-35A Lightning II', flag: 'USA', L: 1570, W: 1070, H: 440, col: '#7d838a', maxSp: 9100, vTO: 3600, acc: 1650, turn: 1.0,
+    spec: {
+      st: [[0.5, 2, 2, 2, 150, 0.8], [0.44, 30, 24, 20, 150, 0.8], [0.36, 50, 40, 32, 152, 0.8], [0.27, 62, 56, 44, 152, 0.85], [0.16, 82, 62, 50, 150, 0.9], [0.05, 124, 60, 56, 148, 0.9], [-0.1, 128, 58, 58, 148, 0.9], [-0.28, 112, 52, 52, 148, 0.8], [-0.4, 80, 44, 44, 148, 0.6], [-0.46, 56, 40, 40, 148, 0.3], [-0.5, 48, 40, 40, 148, 0]],
+      ducts: [{ y: 96, z: 148, w: 28, h: 40, f0: 0.17, f1: 0.0, w1: 16, h1: 30, e0: 6, e1: 4, rake: 0.5, sweep: 0.6 }],
+      panels: [
+        { main: true, q: [[0.03, 120], [-0.16, 535], [-0.235, 535], [-0.3, 120]], z0: 150, z1: 140, t0: 18, t1: 6 },
+        { q: [[-0.32, 100], [-0.42, 340], [-0.48, 340], [-0.5, 100]], z0: 150, z1: 146, t0: 9, t1: 4, nv: 2 },
+      ],
+      fins: [{ y: 86, z: 186, cant: 0.36, q: [[-0.18, 0], [-0.34, 230], [-0.43, 230], [-0.42, 0]], t0: 11, t1: 5 }],
+      noz: [{ z: 148, r: 46, f0: -0.47, f1: -0.535 }],
+      canopy: { r: 0.15, f: 0.35, w: 42, h: 54, tint: '#2c2a1c', frames: [] },
+      ins: { kind: 'us', wing: [0.4, 0.6], wr: 44, side: [0, 0.35], sr: 22 },
+      gear: [[0.3, 0], [-0.1, 130], [-0.1, -130]], gz: 100, bay: true, pyl: [[0.0, 60], [0.0, -60], [-0.06, 60], [-0.06, -60]],
+    },
+  },
+  f16: {
+    name: 'F-16 Fighting Falcon', flag: 'USA', L: 1505, W: 990, H: 500, col: '#9aa3ab', maxSp: 9800, vTO: 3400, acc: 1800, turn: 1.28,
+    spec: {
+      st: [[0.5, 2, 2, 2, 152, 0], [0.46, 16, 16, 16, 152, 0], [0.4, 32, 30, 28, 152, 0], [0.33, 40, 40, 34, 152, 0.15], [0.25, 46, 46, 40, 152, 0.25], [0.15, 54, 46, 44, 150, 0.3], [0.05, 60, 48, 48, 148, 0.2], [-0.1, 62, 50, 48, 146, 0], [-0.25, 60, 46, 46, 146, 0], [-0.38, 52, 42, 42, 146, 0], [-0.46, 44, 38, 38, 146, 0], [-0.5, 42, 36, 36, 146, 0]],
+      ducts: [{ z: 92, w: 44, h: 30, f0: 0.21, f1: -0.02, w1: 30, h1: 22, z1: 110, e0: 3, e1: 3, rake: -0.5 }],
+      panels: [
+        { main: true, q: [[0.05, 58], [-0.18, 470], [-0.245, 470], [-0.25, 58]], z0: 140, z1: 136, t0: 16, t1: 5 },
+        { q: [[0.27, 38], [0.06, 78], [0.0, 78], [0.0, 38]], z0: 140, z1: 140, t0: 8, t1: 6, nu: 2, nv: 1 },
+        { q: [[-0.31, 52], [-0.44, 280], [-0.49, 280], [-0.48, 52]], z0: 142, z1: 120, t0: 9, t1: 4, nv: 2 },
+      ],
+      fins: [{ z: 184, q: [[-0.14, 0], [-0.37, 270], [-0.45, 270], [-0.44, 0]], t0: 14, t1: 5 }, { y: 34, z: 108, cant: 0.3, down: true, q: [[-0.17, 0], [-0.24, 52], [-0.3, 52], [-0.3, 0]], t0: 6, t1: 4 }],
+      noz: [{ z: 146, r: 42, f0: -0.47, f1: -0.535 }],
+      canopy: { r: 0.17, f: 0.39, w: 40, h: 62, tint: '#3a3418', frames: [0.12] },
+      camo: { cols: ['#838c94', '#a9b1b8'], scale: 240, th: [0.42, 0.66] },
+      ins: { kind: 'us', wing: [0.42, 0.62], wr: 40, body: [-0.2, 26] },
+      pitot: 70, tipRails: true, gunPort: [0.24, -46, 170],
+      gear: [[0.17, 0], [-0.1, 115], [-0.1, -115]], gz: 96, pyl: [[-0.13, 210], [-0.13, -210], [-0.15, 300], [-0.15, -300]], pz: 120,
+    },
+  },
+  su57: {
+    name: 'Su-57 Felon', flag: 'Russia', L: 2010, W: 1410, H: 470, col: '#9fb3c5', maxSp: 10300, vTO: 3800, acc: 1900, turn: 1.22,
+    spec: {
+      st: [[0.5, 2, 2, 2, 166, 0.9], [0.45, 26, 22, 18, 166, 0.9], [0.38, 46, 38, 28, 168, 0.9], [0.3, 56, 50, 34, 170, 0.9], [0.2, 70, 54, 34, 170, 0.95], [0.1, 108, 42, 28, 174, 1], [-0.05, 150, 36, 26, 176, 1], [-0.25, 146, 34, 26, 176, 1], [-0.38, 110, 30, 24, 176, 1], [-0.44, 60, 26, 22, 178, 1], [-0.5, 22, 18, 16, 180, 1]],
+      ducts: [{ y: 106, z: 124, w: 46, h: 46, f0: 0.14, f1: -0.445, w1: 44, h1: 44, e0: 6, e1: 2.2, rake: 0.35 }],
+      panels: [
+        { main: true, q: [[0.12, 150], [-0.18, 705], [-0.245, 705], [-0.32, 150]], z0: 168, z1: 152, t0: 20, t1: 6 },
+        { q: [[0.24, 56], [0.13, 176], [0.08, 176], [0.1, 56]], z0: 168, z1: 168, t0: 8, t1: 6, nu: 2, nv: 1 },
+        { q: [[-0.33, 150], [-0.43, 480], [-0.49, 480], [-0.5, 150]], z0: 166, z1: 162, t0: 10, t1: 4, nv: 2 },
+      ],
+      fins: [{ y: 128, z: 196, cant: 0.45, q: [[-0.24, 0], [-0.37, 280], [-0.45, 280], [-0.44, 0]], t0: 11, t1: 5 }],
+      noz: [{ y: 106, z: 124, r: 44, f0: -0.445, f1: -0.515 }],
+      canopy: { r: 0.18, f: 0.37, w: 44, h: 54, tint: '#2e2b1c', frames: [0.74] },
+      camo: { cols: ['#5f7286', '#c6cfd7'], scale: 170, th: [0.4, 0.62] }, belly: '#c8d0d6',
+      ins: { kind: 'ru', wing: [0.4, 0.7], wr: 56, wingBoth: true, fin: [0.45, 0.45], fr: 40 },
+      gear: [[0.32, 0], [-0.12, 106], [-0.12, -106]], gz: 90, pyl: [[-0.16, 420], [-0.16, -420], [-0.2, 530], [-0.2, -530]], pz: 152,
+    },
+  },
+  mig29: {
+    name: 'MiG-29 Fulcrum', flag: 'Russia', L: 1730, W: 1140, H: 470, col: '#a8b2ba', maxSp: 9600, vTO: 3400, acc: 1850, turn: 1.22,
+    spec: {
+      st: [[0.5, 2, 2, 2, 140, 0], [0.45, 20, 20, 18, 142, 0], [0.38, 36, 36, 32, 148, 0], [0.3, 44, 50, 38, 156, 0.2], [0.22, 50, 58, 40, 162, 0.3], [0.12, 66, 46, 34, 168, 0.6], [0.0, 104, 36, 28, 170, 1], [-0.15, 116, 32, 26, 170, 1], [-0.3, 100, 28, 24, 170, 1], [-0.42, 58, 24, 22, 170, 1], [-0.5, 24, 18, 16, 170, 1]],
+      ducts: [{ y: 92, z: 118, w: 40, h: 42, f0: 0.15, f1: -0.44, w1: 40, h1: 40, e0: 6, e1: 2.2, rake: -0.5 }],
+      panels: [
+        { main: true, q: [[0.06, 150], [-0.155, 570], [-0.215, 570], [-0.28, 150]], z0: 160, z1: 150, t0: 18, t1: 5 },
+        { q: [[0.3, 40], [0.07, 158], [0.0, 158], [0.04, 40]], z0: 162, z1: 160, t0: 8, t1: 6, nu: 2, nv: 1 },
+        { q: [[-0.33, 112], [-0.44, 390], [-0.49, 390], [-0.5, 112]], z0: 158, z1: 152, t0: 9, t1: 4, nv: 2 },
+      ],
+      fins: [{ y: 104, z: 182, cant: 0.1, q: [[-0.17, 0], [-0.37, 280], [-0.45, 280], [-0.43, 0]], t0: 12, t1: 5 }],
+      noz: [{ y: 92, z: 118, r: 40, f0: -0.44, f1: -0.505 }],
+      canopy: { r: 0.19, f: 0.35, w: 40, h: 50, frames: [0.34, 0.78] },
+      camo: { cols: ['#6f8396', '#c3cad0'], scale: 230, th: [0.42, 0.64] }, belly: '#c9d0d5',
+      ins: { kind: 'ru', wing: [0.4, 0.7], wr: 50, wingBoth: true, fin: [0.42, 0.45], fr: 38 },
+      pitot: 90,
+      gear: [[0.27, 0], [-0.1, 100], [-0.1, -100]], gz: 90, pyl: [[-0.12, 300], [-0.12, -300], [-0.15, 400], [-0.15, -400]], pz: 150,
+    },
+  },
+  rafale: {
+    name: 'Rafale C', flag: 'France', L: 1530, W: 1090, H: 530, col: '#8e959b', maxSp: 9400, vTO: 3300, acc: 1750, turn: 1.22,
+    spec: {
+      st: [[0.5, 2, 2, 2, 148, 0], [0.45, 22, 22, 20, 148, 0], [0.38, 38, 38, 34, 150, 0.1], [0.3, 46, 50, 40, 152, 0.2], [0.2, 54, 56, 44, 154, 0.3], [0.1, 70, 52, 46, 152, 0.3], [-0.05, 80, 48, 48, 150, 0.2], [-0.25, 76, 46, 46, 150, 0.1], [-0.4, 66, 42, 42, 150, 0], [-0.47, 58, 40, 40, 150, 0], [-0.5, 56, 40, 40, 150, 0]],
+      ducts: [{ y: 68, z: 112, w: 24, h: 34, f0: 0.15, f1: -0.06, w1: 14, h1: 26, e0: 3, e1: 3, rake: -0.2 }],
+      panels: [
+        { main: true, q: [[0.06, 74], [-0.3, 545], [-0.36, 545], [-0.41, 74]], z0: 128, z1: 132, t0: 18, t1: 5 },
+        { q: [[0.15, 56], [0.035, 210], [0.0, 210], [0.03, 56]], z0: 162, z1: 172, t0: 8, t1: 4, nv: 2 },
+      ],
+      fins: [{ z: 186, q: [[-0.15, 0], [-0.36, 290], [-0.45, 290], [-0.44, 0]], t0: 14, t1: 5 }],
+      noz: [{ y: 30, z: 150, r: 32, f0: -0.47, f1: -0.53 }],
+      canopy: { r: 0.18, f: 0.37, w: 40, h: 54, frames: [0.76] },
+      ins: { kind: 'fr', side: [0, 0.6], sr: 22, wing: [0.4, 0.65], wr: 44, wingBoth: true, flash: ['#1f3f8f', '#f4f4f0', '#c8102e'] },
+      probe: [[0.3, 34, 182], [0.43, 34, 190]],
+      gear: [[0.3, 0], [-0.13, 130], [-0.13, -130]], gz: 96, pyl: [[-0.16, 260], [-0.16, -260], [-0.2, 380], [-0.2, -380]], pz: 118,
+    },
+  },
+  gripen: {
+    name: 'Gripen C', flag: 'Sweden', L: 1410, W: 840, H: 450, col: '#879097', maxSp: 9000, vTO: 3000, acc: 1650, turn: 1.32,
+    spec: {
+      st: [[0.5, 2, 2, 2, 140, 0], [0.45, 18, 18, 16, 140, 0], [0.38, 32, 32, 28, 142, 0], [0.3, 40, 44, 36, 146, 0.2], [0.2, 46, 52, 40, 148, 0.2], [0.1, 56, 48, 42, 148, 0.2], [-0.05, 62, 46, 44, 146, 0.1], [-0.25, 58, 44, 42, 146, 0], [-0.4, 50, 40, 40, 146, 0], [-0.47, 44, 38, 38, 146, 0], [-0.5, 42, 36, 36, 146, 0]],
+      ducts: [{ y: 56, z: 146, w: 20, h: 30, f0: 0.2, f1: 0.0, w1: 10, h1: 24, e0: 3, e1: 3, rake: -0.15 }],
+      panels: [
+        { main: true, q: [[0.02, 60], [-0.29, 400], [-0.335, 400], [-0.39, 60]], z0: 126, z1: 128, t0: 16, t1: 5 },
+        { q: [[0.16, 52], [0.065, 190], [0.035, 190], [0.06, 52]], z0: 168, z1: 172, t0: 7, t1: 4, nv: 2 },
+      ],
+      fins: [{ z: 178, q: [[-0.18, 0], [-0.36, 250], [-0.45, 250], [-0.45, 0]], t0: 12, t1: 5 }],
+      noz: [{ z: 146, r: 40, f0: -0.47, f1: -0.53 }],
+      canopy: { r: 0.18, f: 0.37, w: 36, h: 50, frames: [0.76] },
+      ins: { kind: 'se', side: [0, 0.55], sr: 22, wing: [0.4, 0.6], wr: 36, wingBoth: true },
+      pitot: 60,
+      gear: [[0.32, 0], [-0.11, 108], [-0.11, -108]], gz: 92, pyl: [[-0.16, 220], [-0.16, -220], [-0.2, 310], [-0.2, -310]], pz: 116,
+    },
+  },
+  j20: {
+    name: 'J-20 Mighty Dragon', flag: 'China', L: 2040, W: 1300, H: 450, col: '#5f666d', maxSp: 10000, vTO: 4000, acc: 1850, turn: 1.02,
+    spec: {
+      st: [[0.5, 2, 2, 2, 156, 1], [0.45, 26, 22, 18, 156, 1], [0.38, 44, 38, 28, 156, 1], [0.3, 56, 52, 36, 158, 1], [0.22, 62, 56, 40, 160, 1], [0.12, 108, 46, 44, 158, 1], [0.0, 128, 44, 46, 156, 1], [-0.15, 126, 42, 46, 156, 1], [-0.3, 110, 38, 42, 156, 1], [-0.42, 82, 36, 40, 156, 0.8], [-0.47, 64, 36, 38, 156, 0.5], [-0.5, 60, 34, 36, 156, 0.2]],
+      ducts: [{ y: 92, z: 150, w: 32, h: 40, f0: 0.2, f1: 0.03, w1: 18, h1: 30, e0: 6, e1: 4, rake: 0.5, sweep: 0.5 }],
+      panels: [
+        { main: true, q: [[-0.02, 130], [-0.3, 650], [-0.34, 650], [-0.4, 130]], z0: 152, z1: 140, t0: 20, t1: 6 },
+        { q: [[0.15, 118], [0.03, 350], [-0.005, 350], [0.0, 118]], z0: 168, z1: 208, t0: 9, t1: 4, nv: 2 },
+        { q: [[0.08, 118], [-0.02, 140], [-0.06, 140], [-0.04, 118]], z0: 158, z1: 156, t0: 8, t1: 8, nu: 2, nv: 1 },
+      ],
+      fins: [{ y: 90, z: 190, cant: 0.45, q: [[-0.27, 0], [-0.38, 240], [-0.46, 240], [-0.45, 0]], t0: 11, t1: 5 }, { y: 78, z: 118, cant: 0.5, down: true, q: [[-0.28, 0], [-0.35, 70], [-0.4, 70], [-0.4, 0]], t0: 7, t1: 4 }],
+      noz: [{ y: 42, z: 156, r: 42, f0: -0.47, f1: -0.53 }],
+      canopy: { r: 0.18, f: 0.38, w: 44, h: 56, tint: '#3a3418', frames: [] },
+      belly: '#6a7178',
+      ins: { kind: 'cn', wing: [0.4, 0.65], wr: 44, fin: [0.45, 0.42], fr: 30 },
+      gear: [[0.34, 0], [-0.12, 140], [-0.12, -140]], gz: 96, bay: true, pyl: [[0.0, 60], [0.0, -60], [-0.08, 60], [-0.08, -60]],
+    },
+  },
+  j10: {
+    name: 'J-10C Vigorous Dragon', flag: 'China', L: 1690, W: 975, H: 520, col: '#aab3b9', maxSp: 9500, vTO: 3500, acc: 1750, turn: 1.22,
+    spec: {
+      st: [[0.5, 2, 2, 2, 152, 0], [0.45, 20, 20, 18, 152, 0], [0.38, 36, 36, 30, 152, 0], [0.3, 44, 48, 38, 154, 0.1], [0.2, 50, 54, 42, 156, 0.2], [0.1, 56, 50, 48, 154, 0.2], [-0.05, 62, 48, 50, 152, 0.1], [-0.25, 58, 46, 46, 152, 0], [-0.4, 50, 40, 42, 152, 0], [-0.46, 46, 38, 38, 152, 0], [-0.5, 44, 36, 36, 152, 0]],
+      ducts: [{ z: 86, w: 48, h: 32, f0: 0.21, f1: -0.03, w1: 34, h1: 24, z1: 104, e0: 4, e1: 3, rake: -0.35 }],
+      panels: [
+        { main: true, q: [[0.04, 60], [-0.31, 487], [-0.35, 487], [-0.4, 60]], z0: 130, z1: 126, t0: 18, t1: 5 },
+        { q: [[0.21, 46], [0.085, 200], [0.055, 200], [0.1, 46]], z0: 160, z1: 164, t0: 8, t1: 4, nv: 2 },
+      ],
+      fins: [{ z: 186, q: [[-0.17, 0], [-0.36, 280], [-0.45, 280], [-0.44, 0]], t0: 14, t1: 5 }, { y: 40, z: 106, cant: 0.4, down: true, q: [[-0.29, 0], [-0.34, 60], [-0.41, 60], [-0.42, 0]], t0: 6, t1: 4 }],
+      noz: [{ z: 152, r: 44, f0: -0.47, f1: -0.535 }],
+      canopy: { r: 0.19, f: 0.38, w: 40, h: 54, frames: [0.78] },
+      camo: { cols: ['#7d8c99'], scale: 220, th: [0.42, 2] },
+      ins: { kind: 'cn', wing: [0.4, 0.65], wr: 38, fin: [0.45, 0.42], fr: 30 },
+      pitot: 80,
+      gear: [[0.24, 0], [-0.11, 120], [-0.11, -120]], gz: 96, pyl: [[-0.15, 230], [-0.15, -230], [-0.2, 330], [-0.2, -330]], pz: 120,
+    },
+  },
+};
+for (const [k, J] of Object.entries(JET_SPECS)) {
+  const fw = Math.max(...J.spec.st.map((s) => s[1])), duct = Math.max(0, ...(J.spec.ducts || []).map((d) => (d.y || 0) + d.w));
+  const T = { kind: 'jet', name: J.name, flag: J.flag, L: J.L, W: J.W, H: J.H, R: 30, cl: 0, bodyH: 120, cab: [0, 0, 0], wb: J.L * 0.5, colW: Math.round(2 * Math.max(fw, duct) + 60), mass: 8, maxSp: J.maxSp, vTO: J.vTO, acc: J.acc, brake: 900, turn: J.turn, col: J.col, military: true, cannon: true, spec: J.spec };
+  T.seat = jEye(J.spec, J.L);
+  CAR_TYPES[k] = T;
+}
+
+/* ---------- ships ---------- */
+const HULL_W = (L, hw, x) => { const f = (x + L / 2) / L, bow = Math.max(0, (f - 0.55) / 0.45); return hw * (1 - Math.pow(bow, 1.6) * 0.97); };
+const HULL_DECK = (L, x, deckA, deckF) => { const f = (x + L / 2) / L; return deckA + (deckF - deckA) * f * f; };
+const SEG7 = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+/* big white hull numbers on both bows, made of seven-segment bars */
+function hullNumber(B, L, hw, str, xc, z0, h, m) {
+  const wd = h * 0.55, th = h * 0.15, gap = h * 0.28, total = str.length * wd + (str.length - 1) * gap;
+  for (const s of [-1, 1]) {
+    const dir = s > 0 ? 1 : -1; /* so the number reads left to right from either side */
+    [...str].forEach((ch, i) => {
+      const u0 = -total / 2 + i * (wd + gap), segs = SEG7[ch] || '';
+      const R = { a: [0, wd, h - th, h], b: [wd - th, wd, h / 2, h], c: [wd - th, wd, 0, h / 2], d: [0, wd, 0, th], e: [0, th, 0, h / 2], f: [0, th, h / 2, h], g: [0, wd, h / 2 - th / 2, h / 2 + th / 2] };
+      for (const sg of segs) {
+        const [a0, a1, b0, b1] = R[sg], xA = xc + dir * (u0 + a0), xB = xc + dir * (u0 + a1), y = s * (HULL_W(L, hw, (xA + xB) / 2) * 1.02 + 3);
+        B.box(Math.min(xA, xB), y - 1, z0 + b0, Math.max(xA, xB), y + 1, z0 + b1, m);
+      }
+    });
+  }
+}
+/* a bridge you can stand in: glass all round, console and a chair; returns the eye point */
+function shipBridge(B, x0, x1, y0, y1, z0, z1, m) {
+  const G = VM.tint, cy = (y0 + y1) / 2, inC = [(x0 + x1) / 2, cy, z0 - 200], wz0 = z0 + 130, wz1 = z1 - 40;
+  B.wall((u, v) => [x1, u, v], y0, y1, z0, z1, [[y0 + 40, y1 - 40, wz0, wz1, G]], m, VM.door, inC);
+  for (const y of [y0, y1]) B.wall((u, v) => [u, y, v], x0, x1, z0, z1, [[x0 + 60, x1 - 40, wz0, wz1, G]], m, VM.door, inC);
+  B.wall((u, v) => [x0, u, v], y0, y1, z0, z1, [], m, VM.door, inC);
+  B.poly([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], m, inC, VM.liner);
+  B.poly([[x0, y0, z0 + 1], [x1, y0, z0 + 1], [x1, y1, z0 + 1], [x0, y1, z0 + 1]], vm('#3a3c40', { t: 'int' }), [(x0 + x1) / 2, cy, z0 + 200]);
+  B.box(x1 - 100, y0 + 40, z0 + 1, x1 - 40, y1 - 40, z0 + 110, VM.dash);
+  for (let y = y0 + 70; y < y1 - 70; y += 90) B.box(x1 - 100.6, y - 30, z0 + 50, x1 - 100, y + 30, z0 + 100, Math.round(y / 90) % 2 ? VM.screen : VM.screenA);
+  B.box(x1 - 230, cy - 30, z0 + 1, x1 - 180, cy + 30, z0 + 80, VM.seat);
+  B.box(x1 - 20, y0 - 1, z1, x1 + 30, y1 + 1, z1 + 12, VM.dark);
+  return [x1 - 150, cy, z0 + 200];
+}
+/* sloped-sided block (stealthy superstructure) */
+function slopeBlock(B, x0, x1, w0, w1, z0, z1, m, rake = 0) {
+  const R = [[x0, -w0, z0], [x0, w0, z0], [x0 + rake, w1, z1], [x0 + rake, -w1, z1]], F = [[x1, -w0, z0], [x1, w0, z0], [x1 - rake, w1, z1], [x1 - rake, -w1, z1]];
+  B.loft([R, F], () => m, m, m);
+}
+function vlsGrid(B, x0, y0, nx, ny, cell, z, m) { for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) B.box(x0 + i * cell + 6, y0 + j * cell + 6, z, x0 + (i + 1) * cell - 6, y0 + (j + 1) * cell - 6, z + 4, m); }
+function buildShip(type, T) {
+  const B = new VB(), L = T.L, hw = T.hw || T.W / 2, sp = T.ship, grey = VM.paint, deckM = vm(sp.deck || '#5c6268'), dark = VM.dark, white = vm('#e8e8e2');
+  hullLoft(B, L, hw, -T.draft, sp.chine || 40, sp.deckF, sp.deckA, (i, j, fc) => (j === 3 ? deckM : fc[2] < -10 ? vm(sp.anti || '#6a2a24') : fc[2] < 30 ? dark : grey), 16);
+  const dz = (x) => HULL_DECK(L, x, sp.deckA, sp.deckF);
+  if (sp.num) hullNumber(B, L, hw, sp.num, L * 0.36, dz(L * 0.36) - 300, 220, vm('#f4f4f0'));
+  let eye = T.seat;
+  if (type === 'carrier') {
+    /* flight deck on a wide sponson, ski jump at the bow, two islands to starboard */
+    const fd = 1420, dm = vm('#4f5458'), side = vm('#5d6368'), iy = 1250;
+    const outline = [[-L / 2 + 150, -1500], [L * 0.33, -1500], [L * 0.45, -900], [L / 2 - 200, -620], [L / 2 - 200, 620], [L * 0.45, 900], [L * 0.33, 1500], [-L / 2 + 150, 1500]];
+    B.slab(outline, 1050, fd, side);
+    B.poly(outline.map(([x, y]) => [x, y, fd + 1]), dm, [0, 0, 0]);
+    /* ski jump */
+    const sx0 = L * 0.36, sx1 = L / 2 - 200, rr = (x, h) => [[x, -620, fd], [x, 620, fd], [x, 620, fd + h], [x, -620, fd + h]];
+    B.loft([rr(sx0, 1), rr(L * 0.4, 30), rr(L * 0.44, 110), rr(L * 0.47, 210), rr(sx1, 300)], () => dm, null, side);
+    /* deck markings: centreline, landing spots, lifts */
+    const wm = vm('#e8e8e2'), ym = vm('#f2c51b');
+    for (let x = -L / 2 + 400; x < L * 0.34; x += 500) B.box(x, -14, fd + 1, x + 300, 14, fd + 3, wm);
+    for (let k = 0; k < 6; k++) { const x = -L / 2 + 1400 + k * 1500; B.disc([x, -700, fd + 3], [0, 0, 1], 260, ym, 20); B.disc([x, -700, fd + 4], [0, 0, 1], 236, dm, 20); B.box(x - 6, -900, fd + 4, x + 6, -500, fd + 5, wm); }
+    for (const [x0, x1] of [[-5000, -3900], [-1100, -100]]) for (const [a, b, c, d] of [[x0, 900, x1, 912], [x0, 1488, x1, 1500], [x0, 900, x0 + 12, 1500], [x1 - 12, 900, x1, 1500]]) B.box(a, b, fd + 1, c, d, fd + 4, ym);
+    /* hangar openings along the hull */
+    for (const s of [-1, 1]) for (let x = -L * 0.3; x < L * 0.2; x += 1400) B.box(x, s * (hw * 1.02 + 2) - 1, 650, x + 900, s * (hw * 1.02 + 2) + 1, 950, vm('#2c2f32'));
+    /* the two islands: the forward one carries the bridge, the aft one the big radar */
+    for (const [x0, x1, top, mx] of [[L * 0.05, L * 0.16, 2850, L * 0.05 + 220], [-L * 0.2, -L * 0.09, 3050, -L * 0.145]]) {
+      const w0 = 250, w1 = 190, half = (z) => w0 - (w0 - w1) * (z - fd) / (top - fd);
+      B.loft([[[x0, iy - w0, fd], [x0, iy + w0, fd], [x0 + 60, iy + w1, top], [x0 + 60, iy - w1, top]], [[x1, iy - w0, fd], [x1, iy + w0, fd], [x1 - 60, iy + w1, top], [x1 - 60, iy - w1, top]]], () => grey, grey, grey);
+      for (let z = fd + 320; z < top - 120; z += 280) for (const s of [-1, 1]) B.box(x0 + 160, iy + s * half(z + 30) - 1.5, z, x1 - 160, iy + s * half(z + 30) + 1.5, z + 60, VM.tint);
+      B.cyl([mx, iy, top], [mx, iy, top + 600], 40, grey, 8, null, null, 26);
+      B.box(mx - 30, iy - 260, top + 420, mx + 30, iy + 260, top + 440, dark);
+    }
+    eye = shipBridge(B, L * 0.105, L * 0.17, iy - 230, iy + 230, 2850, 3170, grey);
+    B.sph([L * 0.05 + 220, iy, 3500], 110, 110, 110, white, 12);
+    for (const [x, y] of [[L * 0.44, 700], [-L * 0.47, -1300], [-L * 0.47, 1300]]) { B.cyl([x, y, fd], [x, y, fd + 120], 50, white, 10); B.sph([x, y, fd + 150], 50, 50, 46, white, 8); }
+    B.box(-L / 2 + 10, -300, 1000, -L / 2 + 30, 300, 1200, vm('#e8e8e2', { em: 200, grp: 6 }));
+  } else if (type === 'burke') {
+    /* chamfered forward block with the phased-array faces, bridge, tripod mast, two thin funnels, aft hangar */
+    const z0 = dz(600), arr = vm('#6b7378');
+    const oct = (c, n, r) => { const [a, b] = decalAxes(n, [0, 0, 1]), P = []; for (let k = 0; k < 8; k++) { const t = (k + 0.5) / 8 * TAU; P.push(vadd(vadd(c, a, Math.cos(t) * r), b, Math.sin(t) * r)); } B.poly(P, arr, vadd(c, n, -1)); };
+    B.slab([[200, -440], [1350, -440], [1550, -240], [1550, 240], [1350, 440], [200, 440]], z0, 1140, grey);
+    for (const s of [-1, 1]) oct([1451, s * 341, 860], [0.7071, s * 0.7071, 0], 130);
+    eye = shipBridge(B, 700, 1350, -400, 400, 1140, 1440, grey);
+    for (const s of [-1, 1]) B.box(1150, s * 400, 1140, 1340, s * 560, 1160, grey);
+    for (const s of [-1, 1]) B.cyl([560, s * 220, 1440], [800, 0, 2300], 14, grey, 5);
+    B.cyl([380, 0, 1440], [800, 0, 2300], 14, grey, 5);
+    B.box(760, -320, 2000, 840, 320, 2030, grey); B.box(780, -200, 2200, 820, 200, 2220, grey); B.cyl([800, 0, 2300], [800, 0, 2700], 9, grey, 6);
+    for (const x of [-250, -1250]) { slopeBlock(B, x - 260, x + 260, 110, 80, dz(x) - 20, 1550, grey, 60); B.box(x - 200, -70, 1550, x + 200, 70, 1580, dark); }
+    B.slab([[-2200, -230], [-2000, -430], [-700, -430], [-700, 430], [-2000, 430], [-2200, 230]], dz(-1500) - 20, 1080, grey);
+    for (const s of [-1, 1]) oct([-2101, s * 331, 820], [-0.7071, s * 0.7071, 0], 120);
+    vlsGrid(B, 1700, -240, 5, 6, 80, dz(1900) + 1, vm('#4a4e52')); vlsGrid(B, -2700, -240, 5, 6, 80, dz(-2500) + 1, vm('#4a4e52'));
+    B.disc([-3250, 0, dz(-3250) + 4], [0, 0, 1], 260, white, 24); B.disc([-3250, 0, dz(-3250) + 5], [0, 0, 1], 236, deckM, 24);
+    for (const [x, zb] of [[1250, 1440], [-1900, 1080]]) { B.cyl([x, 0, zb], [x, 0, zb + 120], 46, white, 10); B.sph([x, 0, zb + 150], 46, 46, 44, white, 8); }
+    B.box(L * 0.5 - 160, -30, dz(L * 0.45) + 1, L * 0.5 - 120, 30, dz(L * 0.45) + 70, dark);
+  } else if (type === 'slava') {
+    /* twin forward gun, rows of huge missile tubes, tall tower mast, big stack, aft radar dome */
+    const z0 = dz(600);
+    slopeBlock(B, -400, 1700, 300, 280, z0, 1180, grey, 20);
+    eye = shipBridge(B, 900, 1720, -300, 300, 1180, 1480, grey);
+    for (const s of [-1, 1]) for (const yy of [370, 490]) for (const zz of [dz(0) + 70, dz(0) + 190]) {
+      const a = [-1500, s * yy, zz], b = [1300, s * yy, zz + 240];
+      B.cyl(a, b, 58, grey, 10); B.disc(vadd(b, [1, 0, 0], 0.5), [0.996, 0, 0.086], 52, dark, 10);
+    }
+    slopeBlock(B, 300, 900, 260, 120, 1180, 2450, grey, 160);
+    B.cyl([600, 0, 2450], [600, 0, 3000], 12, grey, 6);
+    slopeBlock(B, -1500, -500, 300, 240, dz(-1000) - 20, 1850, grey, 80); B.box(-1440, -230, 1850, -560, 230, 1900, dark);
+    slopeBlock(B, -2900, -1500, 420, 380, dz(-2200) - 20, 1000, grey, 30);
+    B.sph([-2200, 0, 1200], 230, 230, 220, white, 12); B.cyl([-2200, 0, 1000], [-2200, 0, 1060], 150, grey, 10);
+    for (let k = 0; k < 8; k++) B.box(2100 + (k % 4) * 90, -170 + Math.floor(k / 4) * 230, dz(2250) + 1, 2170 + (k % 4) * 90, -70 + Math.floor(k / 4) * 230, dz(2250) + 6, dark);
+    B.disc([-3600, 0, dz(-3600) + 4], [0, 0, 1], 240, white, 24); B.disc([-3600, 0, dz(-3600) + 5], [0, 0, 1], 216, deckM, 24);
+    B.box(L * 0.5 - 160, -30, dz(L * 0.45) + 1, L * 0.5 - 120, 30, dz(L * 0.45) + 70, dark);
+  } else if (type === 'type055') {
+    /* clean sloped superstructure, integrated mast with flat radar faces on four sides, big VLS fields */
+    const z0 = dz(600), arr = vm('#5e666d');
+    slopeBlock(B, -2600, 1500, 470, 360, z0, 1200, grey, 60);
+    eye = shipBridge(B, 1000, 1500, -330, 330, 1200, 1470, grey);
+    slopeBlock(B, 300, 1000, 330, 200, 1200, 2500, grey, 120);
+    const yz = (z) => 330 - 130 * (z - 1200) / 1300 + 3, xf = (z) => 1000 - 120 * (z - 1200) / 1300 + 3, xb = (z) => 300 + 120 * (z - 1200) / 1300 - 3, mid = [650, 0, 1900];
+    for (const s of [-1, 1]) B.poly([[430, s * yz(1700), 1700], [870, s * yz(1700), 1700], [850, s * yz(2300), 2300], [450, s * yz(2300), 2300]], arr, mid);
+    B.poly([[xf(1700), -230, 1700], [xf(1700), 230, 1700], [xf(2300), 180, 2300], [xf(2300), -180, 2300]], arr, mid);
+    B.poly([[xb(1700), -230, 1700], [xb(1700), 230, 1700], [xb(2300), 180, 2300], [xb(2300), -180, 2300]], arr, mid);
+    B.cyl([650, 0, 2500], [650, 0, 3000], 14, grey, 6); B.box(600, -160, 2700, 700, 160, 2720, grey);
+    slopeBlock(B, -900, -300, 220, 160, 1200, 1700, grey, 90); B.box(-860, -150, 1700, -340, 150, 1730, dark);
+    vlsGrid(B, 1750, -300, 7, 8, 75, dz(2000) + 1, vm('#545a60')); vlsGrid(B, -2400, -300, 6, 8, 75, 1201, vm('#545a60'));
+    B.disc([-3350, 0, dz(-3350) + 4], [0, 0, 1], 260, white, 24); B.disc([-3350, 0, dz(-3350) + 5], [0, 0, 1], 236, deckM, 24);
+    for (const [x, y, zb] of [[1520, 0, 1470], [-2650, 260, 1200], [-2650, -260, 1200]]) { B.cyl([x, y, zb], [x, y, zb + 120], 46, white, 10); B.sph([x, y, zb + 150], 46, 46, 44, white, 8); }
+    B.box(L * 0.5 - 160, -30, dz(L * 0.45) + 1, L * 0.5 - 120, 30, dz(L * 0.45) + 70, dark);
+  }
+  /* bow lights and a masthead light */
+  for (const s of [-1, 1]) { const x = L * 0.12, y = s * (HULL_W(L, hw, x) * 1.02 + 2); B.box(x - 25, y - 1, dz(x) - 60, x + 25, y + 1, dz(x) - 30, vm(s > 0 ? '#20c040' : '#d02020', { em: 200, grp: 6 })); }
+  return { B, meta: { eye: eye.slice() } };
+}
+/* turrets that turn with the aim: the stealthy single 5-inch, and a twin 130 mm */
+function buildTurret2() {
+  const B = new VB(), m = VM.paint;
+  B.loft([[-160, 140, 0], [-140, 130, 80], [40, 110, 100], [170, 70, 70], [200, 50, 10]].map(([x, w, z]) => [[x, -w, 0], [x, w, 0], [x, w * 0.8, z || 4], [x, -w * 0.8, z || 4]]), () => m, m, m);
+  return B;
+}
+function buildTurret3() {
+  const B = new VB(), m = VM.paint;
+  B.loft([[-220, 220, 0], [-200, 210, 150], [90, 200, 170], [230, 150, 110], [250, 140, 10]].map(([x, w, z]) => [[x, -w, 0], [x, w, 0], [x, w * 0.92, z || 4], [x, -w * 0.92, z || 4]]), () => m, m, m);
+  return B;
+}
+const SHIP_TYPES = {
+  carrier: { name: 'HMS Queen Doris (carrier)', flag: 'UK', L: 14000, W: 3000, hw: 1300, H: 3900, mass: 220, maxSp: 1300, acc: 70, steer: 0.22, draft: 380, spin: 0.025, col: '#7c8389', seat: [2230, 1250, 3050],
+    ship: { deckA: 1100, deckF: 1200, chine: 60 }, radar: [-2030, 1250, 3560, 260], deckJets: [[3200, 950, -2.5], [4400, 850, -2.5], [-4500, 600, 0.6], [-5800, 600, 0.6]] },
+  burke: { name: 'USS Bald Eagle (destroyer)', flag: 'USA', L: 7600, W: 1000, H: 2700, mass: 70, maxSp: 1600, acc: 125, steer: 0.3, draft: 340, spin: 0.04, col: '#8a9298', seat: [1200, 0, 1340],
+    ship: { deckA: 420, deckF: 600, num: '51', anti: '#2c2e33' }, gun: true, gunX: 0.35, gunZ: 0, turret: 'turret2', radar: [800, 0, 2460, 110] },
+  slava: { name: 'Admiral Grumpov (cruiser)', flag: 'Russia', L: 8600, W: 1100, H: 2900, mass: 90, maxSp: 1450, acc: 105, steer: 0.27, draft: 360, spin: 0.035, col: '#7f8a8f', seat: [1570, 0, 1380],
+    ship: { deckA: 430, deckF: 620, num: '121' }, gun: true, gunX: 0.36, gunZ: 0, guns: 2, turret: 'turret3', radar: [600, 0, 2860, 300] },
+  type055: { name: 'Type 055 Tianlong (destroyer)', flag: 'China', L: 8000, W: 1060, H: 2900, mass: 85, maxSp: 1550, acc: 115, steer: 0.29, draft: 350, spin: 0.038, col: '#8c949a', seat: [1350, 0, 1400],
+    ship: { deckA: 430, deckF: 610, num: '101', anti: '#5a2a26' }, gun: true, gunX: 0.35, gunZ: 0, turret: 'turret2', radar: [650, 0, 2960, 120] },
+};
+for (const [k, S] of Object.entries(SHIP_TYPES)) {
+  const T = Object.assign({ kind: 'boat', R: 1, cl: 0, bodyH: 500, cab: [0, 0, 0], wb: S.L * 0.55, brake: 200, grip: 0.8, military: true, navy: true, procs: 'warship' }, S);
+  if (T.gun) T.gunZ = HULL_DECK(T.L, T.L * T.gunX, T.ship.deckA, T.ship.deckF) + 10;
+  CAR_TYPES[k] = T;
+}
+/* the original destroyer, described the same way */
+Object.assign(CAR_TYPES.warship, { navy: true, procs: 'warship', gunX: 0.26, gunZ: 530, radar: [960, 0, 2000, 200], flag: 'UK' });
+
+/* ---------- where they live: the RAF apron and the naval anchorage ---------- */
+const _fleetInit = Fleet.init;
+Fleet.init = function () {
+  _fleetInit.call(this);
+  const add = (type, x, y, yaw) => this.specs.push({ type, x: x * MPC, y: y * MPC, yaw, c: null });
+  for (const [t, x, y] of [['f22', 1605, 222], ['f35', 1605, 256], ['f16', 1605, 288], ['su57', 1605, 330], ['mig29', 1605, 368], ['rafale', 1732, 230], ['gripen', 1732, 262], ['j20', 1732, 300], ['j10', 1732, 345]]) add(t, x, y, 0);
+  add('carrier', 1850, 1180, Math.PI / 2); add('burke', 1775, 1200, Math.PI / 2); add('slava', 1655, 1110, Math.PI / 2); add('type055', 1610, 1110, Math.PI / 2);
+};
+/* the RAF scramble sometimes sends its F-35s */
+const _jetSpawn = JetAI.spawn;
+JetAI.spawn = function (...a) {
+  const _add = Cars.add;
+  Cars.add = function (type, ...b) { if (type === 'fighter' && chance(0.4)) type = 'f35'; return _add.call(this, type, ...b); };
+  try { return _jetSpawn.apply(this, a); } finally { Cars.add = _add; }
 };
 
 /* ---- 19_peds.js ---- */
@@ -10188,7 +10763,7 @@ const Casino = {
     this.refresh();
   },
   refresh() {
-    $('#csQuid').textContent = fmtQ(Game.quid);
+    $('#csQuid').textContent = wallet();
     /* roulette */
     $$('#rlChips [data-chip]').forEach((b) => b.classList.toggle('on', +b.dataset.chip === this.chip));
     if (!this.tableBuilt) {
@@ -11402,7 +11977,7 @@ const Game = {
     if (p.inCar) {
       const c = p.inCar;
       if (c.T.kind === 'jet') { this.jetCam(c, dt); return; }
-      if (c.type === 'warship') { c.gunYaw = clamp(angDiff(Cam.yaw, c.yaw), -2.7, 2.7); c.gunPitch = clamp(Cam.pitch + (Cars.cam === 'chase' ? 0.28 : 0.05), -0.05, 0.75); }
+      if (c.T.gun) { c.gunYaw = clamp(angDiff(Cam.yaw, c.yaw), -2.7, 2.7); c.gunPitch = clamp(Cam.pitch + (Cars.cam === 'chase' ? 0.28 : 0.05), -0.05, 0.75); }
       if (Cars.cam === 'cockpit') {
         const [sx, sy, sz] = c.driverSeat();
         Cam.x = sx; Cam.y = sy; Cam.z = sz; Cam.yaw = c.yaw + Input.look.carYaw; Cam.pitch = c.pitch + Input.look.carPitch - 0.06; Cam.roll = c.roll * 0.5;
@@ -11493,12 +12068,12 @@ const Game = {
     return true;
   },
   fireShip() {
-    const p = this.player, c = p && p.inCar; if (!c || c.type !== 'warship' || !c.alive || this.realTime < (c.shellT || 0)) return;
+    const p = this.player, c = p && p.inCar; if (!c || !c.T.gun || !c.alive || this.realTime < (c.shellT || 0)) return;
     const S = Procs.sys(c); if (S && !S.arm) { if (!this.safeT || this.realTime > this.safeT) { this.safeT = this.realTime + 3; UI.toast('Weapons are TIGHT. Release them on the panel (X).'); } return; }
     c.shellT = this.realTime + 1.3;
-    const T = c.T, ga = c.yaw + (c.gunYaw || 0), gp = c.gunPitch || 0.1, k = T.L * 0.26;
+    const T = c.T, ga = c.yaw + (c.gunYaw || 0), gp = c.gunPitch || 0.1, k = T.L * (T.gunX ?? 0.26), gz = (T.gunZ ?? 530) + 30;
     const dx = Math.cos(ga) * Math.cos(gp), dy = Math.sin(ga) * Math.cos(gp), dz = Math.sin(gp);
-    Guns.shell(p, c.x + Math.cos(c.yaw) * k + dx * 560, c.y + Math.sin(c.yaw) * k + dy * 560, c.z + 560 + dz * 560, dx, dy, dz, c);
+    Guns.shell(p, c.x + Math.cos(c.yaw) * k + dx * 560, c.y + Math.sin(c.yaw) * k + dy * 560, c.z + gz + dz * 560, dx, dy, dz, c);
     this.crime(p, 2, c.x, c.y, true);
   },
   /* ---- interaction ---- */
@@ -11549,7 +12124,7 @@ const Game = {
     } else if (!c.quest && c.mode === 'parked' && !c.forsale && !c.T.dead) { if (chance(0.4)) c.alarmT = 4; this.crime(p, 0.3, c.x, c.y); }
     if (c.forsale) { this.crime(p, 0.8, c.x, c.y, true); FX.text(c.x, c.y, c.z + 200, 'DAVE WILL NOT BE PLEASED', '#ffd23f', 16); }
     if (c.slot) { c.slot.car = null; c.slot.taken = true; c.slot = null; }
-    if (c.military && !c.stolen) { c.stolen = true; this.setWanted(Math.max(this.wanted, c.T.kind ? 5 : 4)); UI.banner('Military property', c.T.kind === 'jet' ? 'You’ve nicked a fighter jet. W/S throttle, point the camera to fly, Space or click to fire.' : c.type === 'warship' ? 'You’ve nicked a warship. Click or Space fires the deck gun.' : 'That belongs to the Army.', 3.2); }
+    if (c.military && !c.stolen) { c.stolen = true; this.setWanted(Math.max(this.wanted, c.T.kind ? 5 : 4)); UI.banner('Military property', c.T.kind === 'jet' ? 'You’ve nicked a fighter jet. W/S throttle, point the camera to fly, Space or click to fire.' : c.T.navy ? (c.T.gun ? 'You’ve nicked a warship. Click or Space fires the deck gun.' : 'You’ve nicked an aircraft carrier. Try not to hit the pier.') : 'That belongs to the Army.', 3.2); }
     c.mode = 'player'; c.player = true; c.ai = null; c.siren = false;
     if (c.T.kind === 'jet') { Input.flight.yaw = c.yaw; Input.flight.pitch = c.air ? c.pitch : 0; Cars.cam = 'chase'; }
     p.inCar = c; p.vx = p.vy = 0; Cars.player = c; this.lastCar = c;
@@ -11982,7 +12557,7 @@ Scene.overlay = function (o, dt) {
     o.strokeStyle = 'rgba(255,255,255,0.75)'; o.beginPath(); o.arc(Cam.cw / 2, Cam.ch / 2, 4, 0, TAU); o.stroke();
     return;
   }
-  if (p.inCar && p.inCar.type === 'warship') { o.strokeStyle = 'rgba(255,255,255,0.8)'; o.lineWidth = 2; o.beginPath(); o.moveTo(Cam.cw / 2 - 12, Cam.ch / 2); o.lineTo(Cam.cw / 2 + 12, Cam.ch / 2); o.moveTo(Cam.cw / 2, Cam.ch / 2 - 12); o.lineTo(Cam.cw / 2, Cam.ch / 2 + 12); o.stroke(); }
+  if (p.inCar && p.inCar.T.gun) { o.strokeStyle = 'rgba(255,255,255,0.8)'; o.lineWidth = 2; o.beginPath(); o.moveTo(Cam.cw / 2 - 12, Cam.ch / 2); o.lineTo(Cam.cw / 2 + 12, Cam.ch / 2); o.moveTo(Cam.cw / 2, Cam.ch / 2 - 12); o.lineTo(Cam.cw / 2, Cam.ch / 2 + 12); o.stroke(); }
   /* gun crosshair */
   const gun = p.weapon && p.weapon.gun;
   if (gun && gun.scope && Input.aimZoom && g.camMode === 'fp' && p.upright && !p.inCar) {
@@ -12017,22 +12592,26 @@ const SB_SPOTS = [
   ['The pier casino', () => [70000, 102300]], ['Seafront', () => [64000, 94500]], ['Town centre', () => { const s = Q.shop('pub'); return s ? [s.x - 600, s.y + 400] : [60000, 60000]; }],
   ['RAF Muddleton apron', () => [165000, 30000]], ['End of the runway', () => [186200, 82000]], ['Naval dock', () => [170600, 99000]], ['Muddleton Moor', () => [40000, 4000]],
 ];
+/* sandbox money: a bottomless wallet that spending never touches */
+const SB_QUID = 1e9;
 const Sandbox = {
   open: false, spawned: [],
   start() {
     Game.resetWorld();
-    Game.quid = 5000; Game.xp = 0; Game.level = 5; Game.owned = []; Game.bargain = 1;
+    Game.quid = SB_QUID; Game.xp = 0; Game.level = 5; Game.owned = []; Game.bargain = 1;
+    /* no quests: nobody hands out jobs, nothing is waiting in the journal */
     Quests.init({ flags: { sandbox: true } });
+    for (const id in Quests.st) Quests.st[id] = { s: 'off' };
+    Quests.npcs = {}; Quests.active = null;
     Sky.setTime(11); Sky.day = 1; Sky.rain = 0; Sky.rainT = 0; Sky.cloud = 0.5;
     Game.sandbox = { god: true, noCops: true, quick: false, infAmmo: true };
     Game.makePlayer(165000, 30000, 0);
     Game.player.weapon = WEAPONS.rifle;
-    Quests.spawnNPCs();
     Game.enter();
-    UI.banner('Sandbox', Input.touch ? 'Everything’s unlocked. Tap Toybox to spawn things.' : 'Everything’s unlocked. Press B for the toybox.', 3);
+    UI.banner('Sandbox', `Infinite money, no quests. ${Input.touch ? 'Tap Toybox to spawn things.' : 'Press B for the toybox.'}`, 3);
     document.body.classList.add('sandbox');
   },
-  stop() { Game.sandbox = null; document.body.classList.remove('sandbox'); this.close(); },
+  stop() { if (Game.sandbox) Game.quid = 0; Game.sandbox = null; document.body.classList.remove('sandbox'); this.close(); },
   toggle() { if (this.open) this.close(); else this.show(); },
   show() {
     if (!Game.sandbox || Game.mode !== 'play') return;
@@ -12047,12 +12626,12 @@ const Sandbox = {
     const tg = (k, label) => `<label class="chk"><input type="checkbox" data-tg="${k}" ${S[k] ? 'checked' : ''}> ${label}</label>`;
     $('#tbBody').innerHTML = `
       <h3>Cars</h3><div class="tbr">${cars.map((t) => b('car', t, nm(t))).join('')}</div>
-      <h3>Boats</h3><div class="tbr">${boats.map((t) => b('car', t, nm(t))).join('')}</div>
-      <h3>Aircraft</h3><div class="tbr">${jets.map((t) => b('car', t, nm(t))).join('')}</div>
+      <h3>Boats and warships</h3><div class="tbr">${boats.map((t) => b('car', t, nm(t) + (CAR_TYPES[t].flag ? ` <small>${CAR_TYPES[t].flag}</small>` : ''))).join('')}</div>
+      <h3>Aircraft</h3><div class="tbr">${jets.map((t) => b('car', t, nm(t) + (CAR_TYPES[t].flag ? ` <small>${CAR_TYPES[t].flag}</small>` : ''))).join('')}</div>
       <h3>Guns</h3><div class="tbr">${guns.map((k) => b('wpn', k, WEAPONS[k].name)).join('')}</div>
       <h3>Swords and things</h3><div class="tbr">${blades.map((k) => b('wpn', k, WEAPONS[k].name)).join('')}</div>
       <h3>People</h3><div class="tbr">${b('npc', 'civ', 'Locals ×5')}${b('npc', 'thug', 'Angry lads ×3')}${b('npc', 'soldier', 'Soldiers ×3')}${b('npc', 'bobby', 'Police ×3')}${b('npc', 'boss', 'A boss')}</div>
-      <h3>World</h3><div class="tbr">${b('time', 7, 'Morning')}${b('time', 13, 'Afternoon')}${b('time', 19.5, 'Sunset')}${b('time', 23, 'Night')}${b('rain', 1, 'Rain')}${b('rain', 0, 'Dry')}${b('stars', 3, '3 stars')}${b('stars', 6, '6 stars')}${b('stars', 0, 'Clear stars')}${b('cash', 1000, '+£1,000')}${b('clear', 0, 'Clear what I spawned')}</div>
+      <h3>World</h3><div class="tbr">${b('time', 7, 'Morning')}${b('time', 13, 'Afternoon')}${b('time', 19.5, 'Sunset')}${b('time', 23, 'Night')}${b('rain', 1, 'Rain')}${b('rain', 0, 'Dry')}${b('stars', 3, '3 stars')}${b('stars', 6, '6 stars')}${b('stars', 0, 'Clear stars')}${b('clear', 0, 'Clear what I spawned')}</div>
       <h3>Go to</h3><div class="tbr">${SB_SPOTS.map(([n], i) => b('tp', i, n)).join('')}</div>
       <h3>Rules</h3><div class="tbr">${tg('god', 'God mode')}${tg('noCops', 'No police')}${tg('infAmmo', 'Infinite ammo')}${tg('quick', 'Skip start-up checklists')}</div>`;
   },
@@ -12062,9 +12641,21 @@ const Sandbox = {
     sfx('uiClick');
     if (a === 'car') {
       const T = CAR_TYPES[v]; let x = p.x + fx * (T.L / 2 + 500), y = p.y + fy * (T.L / 2 + 500);
-      if (T.kind === 'boat') { const wet = (X, Y) => World.water(X, Y) - World.height(X, Y) > T.draft + 20; if (!wet(x, y)) { const spot = v === 'warship' ? [172600, 108000] : [73500, 97500]; x = spot[0]; y = spot[1]; p.teleport(v === 'warship' ? 170600 : 70600, v === 'warship' ? 99000 : 96200, Math.PI / 2); } }
+      if (T.kind === 'boat') {
+        /* warships always come alongside the end of the naval jetty (one at a time); small boats go to the beach if you're on dry land */
+        const wet = (X, Y) => World.water(X, Y) - World.height(X, Y) > T.draft + 20, big = T.L > 3000;
+        if (big || !wet(x, y)) {
+          if (big) { for (const o of this.spawned) if (o.T && o.T.L > 3000 && !o.player) Cars.remove(o); this.spawned = this.spawned.filter((o) => !(o.T && o.T.L > 3000 && !o.player)); }
+          const spot = big ? [170600, 113400 + T.L / 2] : [73500, 97500]; x = spot[0]; y = spot[1]; p.teleport(big ? 170600 : 70600, big ? 112400 : 96200, Math.PI / 2);
+        }
+      }
       if (T.kind === 'jet') { const clear = World.height(x, y) > -50 && !World.solidAt(x, y, World.height(x, y) + 200); if (!clear || !BASE.inside(x, y)) { x = 186200; y = 80000 - this.spawned.length * 10; p.teleport(x + 1100, y, Math.PI); } }
       if (!p.inCar && p.state !== 'alive') return;
+      /* don't park it on top of something you spawned a moment ago: shuffle sideways until there's room */
+      if (!(T.kind === 'boat' && T.L > 3000)) {
+        const a = T.kind === 'jet' ? -Math.PI / 2 : p.face, sx = Math.cos(a + Math.PI / 2), sy = Math.sin(a + Math.PI / 2), clash = () => Cars.list.some((o) => o !== p.inCar && Math.hypot(o.x - x, o.y - y) < (Math.max(o.T.L, o.T.W) + Math.max(T.L, T.W)) * 0.45);
+        for (let k = 0; k < 10 && clash(); k++) { x += sx * (T.W + 400); y += sy * (T.W + 400); }
+      }
       if (p.inCar) { p.inCar.speed = 0; g.exitCar(); }
       const c = Cars.add(v, x, y, T.kind === 'jet' ? -Math.PI / 2 : p.face, { mode: 'parked' }); c.persist = true; c.stolen = true; this.spawned.push(c);
       this.close(); UI.toast(`${T.name} delivered. Walk up and press F.`, 2);
@@ -12081,7 +12672,6 @@ const Sandbox = {
     } else if (a === 'time') { Sky.setTime(+v); this.close(); }
     else if (a === 'rain') { Sky.rain = +v ? 0.9 : 0; Sky.rainT = +v ? 300 : 0; this.close(); }
     else if (a === 'stars') { const nc = g.sandbox.noCops; g.sandbox.noCops = false; g.setWanted(+v); g.sandbox.noCops = nc && !+v; if (+v) UI.toast('Police switched back on for this.', 2); this.close(); }
-    else if (a === 'cash') { g.addQuid(+v, true); }
     else if (a === 'clear') { for (const o of this.spawned) { if (o.T) { if (!o.player) Cars.remove(o); } else { o.keep = false; o.gone = true; } } this.spawned = []; g.fighters = g.fighters.filter((f) => !f.gone); this.close(); }
     else if (a === 'tp') { const [x, y] = SB_SPOTS[+v][1](); if (p.inCar) { p.inCar.speed = 0; g.exitCar(); } p.teleport(x, y, p.face); this.close(); }
   },
@@ -12098,6 +12688,10 @@ Game.crime = function (...a) { if (this.sandbox && this.sandbox.noCops) return; 
 Game.addHeat = function (...a) { if (this.sandbox && this.sandbox.noCops) return; return _addHeat.apply(this, a); };
 Game.setWanted = function (n) { if (this.sandbox && this.sandbox.noCops && n > 0) return; return _setWanted.call(this, n); };
 Game.save = function () { if (this.sandbox) return; return _save.call(this); };
+const _addQuid = Game.addQuid;
+Game.addQuid = function (v, show) { if (this.sandbox) { this.quid = SB_QUID; if (v > 0 && show !== false) sfx('uiCash', { vol: 0.6 }); return; } return _addQuid.call(this, v, show); };
+const _qStart = Quests.start;
+Quests.start = function (id) { if (Game.sandbox) { UI.toast('No quests in the sandbox. Press B for the toybox.'); return; } return _qStart.call(this, id); };
 const _takeHit = Fighter.prototype.takeHit;
 Fighter.prototype.takeHit = function (o) { if (this.isPlayer && Game.sandbox && Game.sandbox.god) { o = Object.assign({}, o, { dmg: 0, imp: (o.imp || 0) * 0.3 }); } return _takeHit.call(this, o); };
 const _firePlayer = Game.firePlayer;
@@ -12451,7 +13045,7 @@ const Input = {
       const T2 = this.tilt; if (T2.on && T2.ok && T2.roll !== null) { F.yaw = angNorm(F.yaw + clamp((T2.roll - T2.roll0) / 25, -1.5, 1.5) * 1.5 * dt * s); F.pitch = clamp(F.pitch - clamp((T2.pitch - T2.pitch0) / 25, -1.5, 1.5) * 1.0 * dt * s, -1.2, 1.25); }
       return;
     }
-    if (car.type === 'warship' && (this.mouse.lEdge || this.edges.Space || this.tEdges.fire)) Game.fireShip();
+    if (car.T.gun && (this.mouse.lEdge || this.edges.Space || this.tEdges.fire)) Game.fireShip();
     else if (p.weapon && p.weapon.gun && (!kind || car.T.open)) { const W = p.weapon; if ((this.mouse.l && W.gun.auto) || this.mouse.lEdge || (this.tFire && W.gun.auto) || this.tEdges.fire) { if (Cars.cam !== 'cockpit') { Cars.cam = 'cockpit'; Game.camMode = ''; UI.toast('Drive-by: lean out and shoot. Look with the mouse.', 2); } else Game.firePlayer(); } }
     let thr = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0);
     let steer = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0);
@@ -12477,6 +13071,7 @@ const MIX = [['master', 'Master'], ['music', 'Music'], ['sfx', 'Hits, cars, deat
 const HYPE_LEVELS = [[0, 'Curtains twitching'], [20, 'Neighbours peering'], [45, 'Phones out'], [70, 'Proper crowd'], [90, 'Talk of the town']];
 const NURSE_LINES = ['A nurse put a plaster on it and told you to stop being silly.', 'They glued the bits back on. Mostly in the right places.', 'Four hours in the waiting room, then a paracetamol. Classic.', 'The doctor said you were lucky. You did not feel lucky.'];
 const SHOP_HELLO = { chippy: 'Salt and vinegar on everything, love?', pub: 'What can I get you? No swords on the bar.', corner: 'Open all hours. Mostly.', bakery: 'Fresh this morning. Or yesterday morning.', pawn: 'Pre-loved weapons. No questions asked.', chemist: 'For cuts, bruises and missing bits.', sports: 'Sports equipment. For sport. Obviously.', diy: 'Everything for the garden. And the garden wars.', pound: 'Everything a quid! Some things 10p.', cafe: 'Sit anywhere. Not there.', icecream: 'It’s never too cold for a 99.', kebab: 'Chilli sauce? Garlic? Both? Both.', hospital: 'Take a ticket. Your number is 4,000.', police: 'Have you come to hand yourself in?', garage: 'Dave wipes his hands on a rag that makes them dirtier.', arcade: 'Bleeps, bloops and the smell of chips.' };
+const wallet = () => (Game.sandbox ? '∞' : fmtQ(Game.quid));
 const fmtQ = (v) => (v > 0 && v < 1 ? Math.round(v * 100) + 'p' : '£' + (Math.round(v * 100) % 100 ? v.toFixed(2) : Math.round(v)));
 const fmtT = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
 
@@ -12580,7 +13175,7 @@ const UI = {
       g.paused = true; Input.releasePointer();
       $('#pauseTip').textContent = pick(PAUSE_TIPS);
       const done = QDEFS.filter((d) => Quests.st[d.id] && Quests.st[d.id].s === 'done').length;
-      const rows = [['Level', g.level], ['Quid', fmtQ(g.quid)], ['Day', Sky.day], ['Quests', `${done} / ${QDEFS.length}`], ['Gnomes', `${Quests.gnomes.length} / ${GNOMES.length}`], ['Sorted', g.stats.kills]];
+      const rows = [['Level', g.level], ['Quid', wallet()], ['Day', Sky.day], ['Quests', g.sandbox ? 'off' : `${done} / ${QDEFS.length}`], ['Gnomes', `${Quests.gnomes.length} / ${GNOMES.length}`], ['Sorted', g.stats.kills]];
       $('#pauseStats').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
       this.open('pause');
     } else { this.closeAll(); g.paused = false; if (fromClick && !Input.touch) Input.requestPointer(); }
@@ -12597,10 +13192,11 @@ const UI = {
     }
     const avail = QDEFS.filter((d) => Quests.st[d.id].s === 'avail'), done = QDEFS.filter((d) => Quests.st[d.id].s === 'done'), locked = QDEFS.filter((d) => Quests.st[d.id].s === 'locked');
     h += '<h3>Quests</h3>';
-    if (!avail.length && !cur) h += '<p class="note">Nobody needs you right now. Explore, or finish something to unlock more.</p>';
+    if (Game.sandbox) h += '<p class="note">This is the sandbox: no quests, and your wallet never runs out. Press B (or Toybox) to spawn jets, warships, people and weapons.</p>';
+    else if (!avail.length && !cur) h += '<p class="note">Nobody needs you right now. Explore, or finish something to unlock more.</p>';
     for (const d of avail) h += `<div class="q"><span class="tagl">New</span><b>${esc(d.title)}</b><p>${esc(d.blurb)} Talk to ${esc(npcName(d.giver))} in ${esc(where(d.giver))}.</p></div>`;
     for (const d of done) h += `<div class="q done"><span class="tagl">Done</span><b>${esc(d.title)}</b></div>`;
-    if (locked.length) h += `<p class="note">${locked.length} more quest${locked.length === 1 ? '' : 's'} unlock${locked.length === 1 ? 's' : ''} as you help people.</p>`;
+    if (locked.length && !Game.sandbox) h += `<p class="note">${locked.length} more quest${locked.length === 1 ? '' : 's'} unlock${locked.length === 1 ? 's' : ''} as you help people.</p>`;
     h += '<h3>Odd jobs</h3>';
     h += `<div class="q"><b>Taxi</b><p>Get in any black cab and press E. Del hangs about by the taxi rank.</p></div>`;
     h += `<div class="q"><b>Ice cream round</b><p>Mr Wobbly lends his van out on the prom. Drive it and press E.</p></div>`;
@@ -12612,7 +13208,7 @@ const UI = {
     h += `<div class="q${Quests.flags.excalibur ? ' done' : ''}"><b>The sword in the stone</b><p>${Quests.flags.excalibur ? 'Excalibur is yours. Slightly rusty.' : `On the island in the boating lake. It wants a proper hero: level 6 (you’re level ${Game.level}).`}</p></div>`;
     const s = Game.stats;
     h += '<h3>Gary’s record</h3>';
-    h += `<dl class="pstats">${[['Level', Game.level], ['Day', Sky.day], ['Quid', fmtQ(Game.quid)], ['Locals sorted', s.kills], ['Bits removed', s.limbs + s.heads], ['Bosses', s.bosses], ['Times died', s.deaths], ['Times nicked', s.arrests], ['Things hit in cars', s.crashes]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+    h += `<dl class="pstats">${[['Level', Game.level], ['Day', Sky.day], ['Quid', wallet()], ['Locals sorted', s.kills], ['Bits removed', s.limbs + s.heads], ['Bosses', s.bosses], ['Times died', s.deaths], ['Times nicked', s.arrests], ['Things hit in cars', s.crashes]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
     $('#jBody').innerHTML = h;
   },
   enterGame() {
@@ -12715,7 +13311,7 @@ const UI = {
   shop(cur) {
     const el = $('#shop');
     if (!cur) { el.classList.remove('on'); return; }
-    $('#shopName').textContent = cur.s.name; $('#shopQuid').textContent = fmtQ(Game.quid);
+    $('#shopName').textContent = cur.s.name; $('#shopQuid').textContent = wallet();
     $('#shopLine').textContent = SHOP_HELLO[cur.t] || 'Can I help you?';
     const fx = (it) => {
       if (it[0].startsWith('w:')) { const W = WEAPONS[it[0].slice(2)]; return W ? `Weapon: ${W.cut ? 'sharp' : W.stab ? 'pointy' : 'blunt'}, ${W.L} cm, ${W.m < 0.9 ? 'light' : W.m < 1.6 ? 'hefty' : 'very heavy'}` : ''; }
@@ -12845,7 +13441,7 @@ const UI = {
     this.set('wn', $('#wName'), GW ? `${GW.name} ${p.reloadT > 0 ? '(reloading)' : `${(p.mags && p.mags[GW.id] !== undefined ? p.mags[GW.id] : GW.gun.mag)}/${GW.gun.mag}`}` : p.weapon ? p.weapon.name : (p.sev.armR && p.sev.armL ? 'No arms' : 'Fists'));
     if (p.sev.legR || p.sev.legL) chips.push(['red', p.sev.legR && p.sev.legL ? 'No legs' : 'One leg short']);
     if (p.chute) chips.push(['blu', 'Parachuting']);
-    this.set('quid', $('#quid'), fmtQ(g.quid));
+    this.set('quid', $('#quid'), wallet());
     if (this.last.wanted !== g.wanted) { this.last.wanted = g.wanted; $$('#stars i').forEach((el, i) => el.classList.toggle('on', i < g.wanted)); }
     const srch = g.wanted > 0 && !!g.searching; if (this.last.srch !== srch) { this.last.srch = srch; $('#stars').classList.toggle('search', srch); }
     this.set('clock', $('#clock'), `Day ${Sky.day}, ${Sky.clock()}${Sky.rain > 0.35 ? ', raining' : Sky.rain > 0.12 ? ', drizzle' : ''}`);
@@ -12888,12 +13484,13 @@ const UI = {
       this.set('mph', $('#mph'), String(Math.round(Math.abs(jet ? c.spd || 0 : c.speed) * 0.0224)));
       this.set('cname', $('#carName'), c.questName || c.T.name);
       this.set('chp', $('#carFill'), clamp(c.hp, 0, 100) + '%', 'width');
-      this.set('radio', $('#radioTxt'), jet ? `ALT ${Math.max(0, Math.round((c.z - World.height(c.x, c.y)) / 100))} m · THR ${Math.round((c.throttle || 0) * 100)}%${c.stall ? ' · STALL' : ''}` : c.type === 'warship' ? `Deck gun ${Game.realTime < (c.shellT || 0) ? 'loading' : 'ready'} · 📻 ${RADIO[Input.radio][1]}` : '📻 ' + RADIO[Input.radio][1]);
+      this.set('radio', $('#radioTxt'), jet ? `ALT ${Math.max(0, Math.round((c.z - World.height(c.x, c.y)) / 100))} m · THR ${Math.round((c.throttle || 0) * 100)}%${c.stall ? ' · STALL' : ''}` : c.T.gun ? `Deck gun ${Game.realTime < (c.shellT || 0) ? 'loading' : 'ready'} · 📻 ${RADIO[Input.radio][1]}` : '📻 ' + RADIO[Input.radio][1]);
     }
     /* hints */
     if (!Input.touch) {
       const h = !Settings.tips ? '' : p.inCar && p.inCar.T.kind === 'jet' ? '<kbd>W</kbd><kbd>S</kbd> throttle · mouse to fly · <kbd>Space</kbd> cannon · <kbd>RMB</kbd>/<kbd>E</kbd> missile · <kbd>R</kbd> flares · <kbd>G</kbd> gear · <kbd>Q</kbd> panel · <kbd>V</kbd> camera · <kbd>F</kbd> eject'
-        : p.inCar && p.inCar.type === 'warship' ? '<kbd>W</kbd><kbd>S</kbd> engines <kbd>A</kbd><kbd>D</kbd> helm · look with the mouse · <kbd>Space</kbd> or click fires the deck gun · <kbd>F</kbd> get off'
+        : p.inCar && p.inCar.T.gun ? '<kbd>W</kbd><kbd>S</kbd> engines <kbd>A</kbd><kbd>D</kbd> helm · look with the mouse · <kbd>Space</kbd> or click fires the deck gun · <kbd>F</kbd> get off'
+        : p.inCar && p.inCar.T.navy ? '<kbd>W</kbd><kbd>S</kbd> engines <kbd>A</kbd><kbd>D</kbd> helm · look with the mouse · <kbd>F</kbd> get off'
         : p.inCar ? '<kbd>W</kbd><kbd>S</kbd> drive <kbd>A</kbd><kbd>D</kbd> steer <kbd>Space</kbd> handbrake <kbd>H</kbd> horn <kbd>R</kbd> radio <kbd>V</kbd> camera <kbd>F</kbd> get out'
         : GW ? '<kbd>LMB</kbd> fire · <kbd>RMB</kbd> aim · <kbd>X</kbd> throw it · <kbd>E</kbd> use · <kbd>F</kbd> car · <kbd>M</kbd> map'
         : Input.combat ? 'Mouse: sword · <kbd>LMB</kbd> grip · <kbd>Wheel</kbd> reach · <kbd>Q</kbd> half · <kbd>RMB</kbd> shove · <kbd>R</kbd> lower'
@@ -12907,7 +13504,7 @@ const UI = {
     /* minimap at ~20fps */
     this.miniT -= dt; if (this.miniT <= 0) { this.miniT = 0.05; this.drawMini(); }
   },
-  syncControlsLite() { const p = Game.player, c = p && p.inCar, gun = !!(p && p.weapon && p.weapon.gun), armed = !!(c ? c.T.cannon || c.type === 'warship' || ((!c.T.kind || c.T.open) && gun) : gun), jet = !!(c && c.T.kind === 'jet'); const k = `${!!c}${Input.stance}${armed}${jet}`; if (this.last.ctl !== k) { this.last.ctl = k; this.syncControls(); document.body.classList.toggle('armed', armed); document.body.classList.toggle('jet', jet); } },
+  syncControlsLite() { const p = Game.player, c = p && p.inCar, gun = !!(p && p.weapon && p.weapon.gun), armed = !!(c ? c.T.cannon || c.T.gun || ((!c.T.kind || c.T.open) && gun) : gun), jet = !!(c && c.T.kind === 'jet'); const k = `${!!c}${Input.stance}${armed}${jet}`; if (this.last.ctl !== k) { this.last.ctl = k; this.syncControls(); document.body.classList.toggle('armed', armed); document.body.classList.toggle('jet', jet); } },
   drawMini() {
     const cv = $('#mini'), img = World.mapCanvas, p = Game.player; if (!img || !p) return;
     const g = cv.getContext('2d'), S = cv.width, Hh = S / 2;

@@ -1,6 +1,6 @@
 # Average British Street
 
-A first-person open-world stickman gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, jets and boats, a six-star wanted level, a pier casino, an AI Lab and locals with minds of their own.
+A first-person open-world stickman gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, fighter jets from six countries, warships and a carrier, a six-star wanted level, a pier casino, an AI Lab and locals with minds of their own.
 
 **Play it:** once GitHub Pages is switched on (below), the game lives at https://jygyr85bw2-oss.github.io/britishstreet/.
 
@@ -19,10 +19,12 @@ To update the game later, upload a new `index.html` over the old one.
 
 - An open seaside town with terraced streets, shops, a pier casino, a park, an RAF base and a naval dock.
 - Fights with deliberately awkward Half Sword style sword controls, limb removal and upgrade cards, plus guns.
-- Drivable cars, jets with missiles and complicated start-ups, boats from jet skis to a warship.
+- Drivable cars, jets with missiles and complicated start-ups, boats from jet skis to warships.
+- Fighter jets from the UK, USA (F-22, F-35, F-16), Russia (Su-57, MiG-29), France (Rafale), Sweden (Gripen) and China (J-20, J-10) parked on the RAF apron.
+- Warships at the naval dock: a British destroyer and aircraft carrier, a US destroyer, a Russian cruiser and a Chinese destroyer. Most have a working deck gun.
 - A 1 to 6 star wanted level with police, armed police, soldiers and jets.
 - Locals with their own personalities: they walk at their own pace, give way, look both ways, go home, knock on doors, window shop, gather round fights, fight dirty or surrender. Press E to chat to anyone.
-- Extra modes: sandbox, a two-player side-on duel, an AI Lab where a neural network learns to fight from scratch, casino night, a model garage and a Sound Lab.
+- Extra modes: a sandbox with infinite money and no quests, a two-player side-on duel, an AI Lab where a neural network learns to fight from scratch, casino night, a model garage and a Sound Lab.
 
 ## Controls (keyboard and mouse)
 
