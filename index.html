@@ -142,7 +142,7 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
         <tr><td><kbd>E</kbd> / <kbd>X</kbd></td><td>Talk, shop, pick up, use / throw what you&rsquo;re holding.</td></tr>
         <tr><td><kbd>F</kbd></td><td>Get in the nearest car. If someone&rsquo;s driving it, they get out. Angrily.</td></tr>
         <tr><td><kbd>M</kbd> / <kbd>J</kbd></td><td>Town map / journal of quests.</td></tr>
-        <tr><td>Guns</td><td>With a gun, the crosshair is where you shoot. <kbd>Left click</kbd> fires, <kbd>Right click</kbd> aims down the sights. It reloads itself when empty.</td></tr>
+        <tr><td>Guns</td><td>With a gun, the crosshair is where you shoot. <kbd>Left click</kbd> fires. Hold <kbd>Right click</kbd> (or tap <b>Aim</b> on a touch screen) to bring the gun up and look down its sights: steadier shots, a little zoom, slower walking. The sniper rifle&rsquo;s scope fills the view. It reloads itself when empty.</td></tr>
         <tr><td><kbd>A</kbd> then <kbd>D</kbd></td><td>On the floor? Mash them alternately to get up.</td></tr>
         <tr><td><kbd>Esc</kbd> or <kbd>P</kbd></td><td>Pause.</td></tr>
       </tbody></table>
@@ -802,6 +802,9 @@ body.onfoot .tb.foot[hidden],body.driving .tb.drv[hidden]{display:none}
 #tbRadio{right:calc(76px + env(safe-area-inset-right));bottom:calc(178px + env(safe-area-inset-bottom))}
 #tbFire{display:none;right:calc(92px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:72px;height:72px;background:rgba(212,32,42,.85);font-size:15px}
 body.armed #tbFire{display:block}
+#tbAim{display:none;right:calc(100px + env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom));width:56px;height:56px;font-size:13px}
+body.armed:not(.driving) #tbAim{display:block}
+#tbAim.lit{background:rgba(242,210,27,.85);color:#111}
 #tbMis,#tbFlare,#tbTilt{display:none;width:64px;height:48px;font-size:13px}
 body.jet #tbMis,body.jet #tbFlare,body.jet #tbTilt{display:block}
 body.jet #tbHB,body.jet #tbHorn,body.jet #tbRadio{display:none!important}
@@ -855,6 +858,7 @@ body.driving #tbFire{right:calc(200px + env(safe-area-inset-right));bottom:calc(
   <button class="tb drv sm" id="tbCam" type="button">Cam</button>
   <button class="tb drv sm" id="tbRadio" type="button">Radio</button>
   <button class="tb" id="tbFire" type="button">Fire</button>
+  <button class="tb" id="tbAim" type="button">Aim</button>
   <button class="tb" id="tbMis" type="button">Missile</button>
   <button class="tb" id="tbFlare" type="button">Flares</button>
   <button class="tb" id="tbTilt" type="button">Tilt</button>
@@ -4534,6 +4538,7 @@ function drawParts2D(ctx, W, ax, ay, bx, by, s) {
   for (const p of parts) {
     const t = p[0];
     if (t === 'c') { const a = P(p[1], p[5] || 0), b = P(p[2], p[5] || 0); ctx.strokeStyle = '#111'; ctx.lineWidth = p[3] * 2 * s + 2; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); ctx.strokeStyle = css(p[4]); ctx.lineWidth = p[3] * 2 * s; ctx.stroke(); }
+    else if (t === 'tube' || t === 'cc') { const a = P(p[1], p[6] || 0), b = P(p[2], p[6] || 0); ctx.strokeStyle = css(p[5]); ctx.lineWidth = Math.max(p[3], p[4]) * 2 * s; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
     else if (t === 'cy' || t === 'cz') { const a = P(p[1], p[2]), b = P(p[1], t === 'cy' ? p[3] : p[2] + 0.01); ctx.strokeStyle = css(t === 'cy' ? p[5] : p[6]); ctx.lineWidth = (t === 'cy' ? p[4] : p[5]) * 2 * s + 1; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
     else if (t === 'b') { const a = P(p[1], (p[6] || 0) - p[3] / 2), b = P(p[2], (p[6] || 0) - p[3] / 2), c = P(p[2], (p[6] || 0) + p[3] / 2), d = P(p[1], (p[6] || 0) + p[3] / 2); ctx.fillStyle = css(p[5]); ctx.strokeStyle = '#111'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...c); ctx.lineTo(...d); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     else if (t === 'bb') { const a = P(p[1], p[2]), b = P(p[3], p[4]); ctx.strokeStyle = css(p[7]); ctx.lineWidth = p[5] * s * 1.2 + 1; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
@@ -5203,6 +5208,15 @@ class Fighter {
     else if (this.t.taunt > 0) { const w = Math.sin(this.tAll * 14); O.x = ox + fx * 12 * s + rx * (12 + w * 10) * s; O.y = oy + fy * 12 * s + ry * (12 + w * 10) * s; O.z = oz + 42 * s; }
     else if (this.swim) { const w = Math.sin(this.tAll * 4); O.x = ox + fx * 20 * s + rx * w * 14 * s; O.y = oy + fy * 20 * s + ry * w * 14 * s; O.z = oz - 6 * s; }
     else if (!this.weapon) { O.x = ox + fx * 26 * s + rx * 2 * s; O.y = oy + fy * 26 * s + ry * 2 * s; O.z = oz - 8 * s; }
+    else if (this.weapon.gun && SIGHTS[this.weapon.id] && (c.grip || this.aimDir)) {
+      /* both hands on a gun: the other one holds the foregrip */
+      const S = SIGHTS[this.weapon.id], H = this.hand, T = this.tip; let X0 = T.x - H.x, X1 = T.y - H.y, X2 = T.z - H.z; const xl = Math.hypot(X0, X1, X2) || 1; X0 /= xl; X1 /= xl; X2 /= xl;
+      let Z0 = X1, Z1 = -X0; const zl = Math.hypot(Z0, Z1) || 1; Z0 /= zl; Z1 /= zl; const Y0 = Z1 * X2, Y1 = -Z0 * X2, Y2 = Z0 * X1 - Z1 * X0;
+      let gx = S.off[0]; const at = (g) => [H.x + (X0 * g + Y0 * S.off[1]) * s + Z0 * S.off[2] * s, H.y + (X1 * g + Y1 * S.off[1]) * s + Z1 * S.off[2] * s, H.z + (X2 * g + Y2 * S.off[1]) * s];
+      let P = at(gx); for (let n = 0; n < 10 && Math.hypot(P[0] - ox, P[1] - oy, P[2] - oz) > ARM * s * 0.96 && gx > Math.min(8, S.off[0]); n++) { gx -= 3; P = at(gx); }
+      const pdd = Math.hypot(P[0] - ox, P[1] - oy, P[2] - oz), rr = ARM * s * 0.96; if (pdd > rr) P = [ox + (P[0] - ox) * rr / pdd, oy + (P[1] - oy) * rr / pdd, oz + (P[2] - oz) * rr / pdd];
+      O.x = P[0]; O.y = P[1]; O.z = P[2];
+    }
     else { O.x = ox + fx * 16 * s + rx * 5 * s; O.y = oy + fy * 16 * s + ry * 5 * s; O.z = oz - 38 * s; }
   }
   armStep(h) {
@@ -5911,10 +5925,16 @@ const Body = {
     }
     /* arms and legs */
     const fx = Math.cos(f.face), fy = Math.sin(f.face), fem = L.fem;
+    /* hands on a raised gun lie along it, fingers forward, rather than following the forearm */
+    let gun = null;
+    if (f.weapon && f.weapon.gun && f.upright && f.aimDir && SIGHTS[f.weapon.id]) {
+      let gx = f.tip.x - f.hand.x, gy = f.tip.y - f.hand.y, gz = f.tip.z - f.hand.z; const gl = Math.hypot(gx, gy, gz) || 1; gx /= gl; gy /= gl; gz /= gl;
+      let ux = -gz * gx, uy = -gz * gy, uz = 1 - gz * gz; const ul = Math.hypot(ux, uy, uz) || 1; gun = [gx, gy, gz, ux / ul, uy / ul, uz / ul];
+    }
     for (let a = 0; a < 2; a++) {
       const part = a ? 'armL' : 'armR', sh = a ? J_SHL : J_SHR, el = a ? J_ELL : J_ELR, ha = a ? J_HAL : J_HAR;
       if (f.sev[part] && !f.cut[part]) { const k = sh * 3; INST.sphere(J[k], J[k + 1], J[k + 2], 4.5 * s, FX.colU(false)); continue; }
-      if (this.limb(J, sh, el, ha, fx, fy, 0, Pn.armProf, Pn.armCols, Pn.SL2, f.sev[part] ? f.cut[part] : null, wound) && lod < 2) this.hand(J, el, ha, 0, s, fem, pal, lod, f.face);
+      if (this.limb(J, sh, el, ha, fx, fy, 0, Pn.armProf, Pn.armCols, Pn.SL2, f.sev[part] ? f.cut[part] : null, wound) && lod < 2) this.hand(J, el, ha, 0, s, fem, pal, lod, f.face, gun);
     }
     for (let a = 0; a < 2; a++) {
       const part = a ? 'legL' : 'legR', hi = a ? J_HIL : J_HIR, kn = a ? J_KNL : J_KNR, ft = a ? J_FTL : J_FTR, cut = f.sev[part] ? f.cut[part] : null;
@@ -5939,8 +5959,9 @@ const Body = {
     if (!fp && !f.sev.head) this.head(f, J[0], J[1], J[2], f.state === 'alive' ? headYaw(f) : f.face, tx, ty, tz, s, st, L, pal, lod, f.state === 'dead', f.t.dazed > 0 && f.state !== 'dead', flash);
     else if (f.sev.head) { const k = J_NECK * 3; INST.sphere(J[k] + tx * 4 * s, J[k + 1] + ty * 4 * s, J[k + 2] + tz * 4 * s, 4.6 * s, FX.colU(false)); }
   },
-  hand(J, el, ha, sd, s, fem, pal, lod, face) {
+  hand(J, el, ha, sd, s, fem, pal, lod, face, gun) {
     const ek = el * 3, hk = ha * 3;
+    if (gun) { const sc = s * (fem ? 0.88 : 1); this.stamp(this.T.hand[lod], J[hk] - gun[0] * 2.5 * sc, J[hk + 1] - gun[1] * 2.5 * sc, J[hk + 2] - gun[2] * 2.5 * sc, gun[0], gun[1], gun[2], gun[3], gun[4], gun[5], sc, pal); return; }
     let Xx = J[hk] - J[ek], Xy = J[hk + 1] - J[ek + 1], Xz = J[hk + 2] - J[ek + 2]; const xl = Math.hypot(Xx, Xy, Xz) || 1; Xx /= xl; Xy /= xl; Xz /= xl;
     /* thumb towards the sky, or forwards when the forearm points straight up or down */
     let Yx = 0, Yy = 0, Yz = 1; if (Math.abs(Xz) > 0.85) { Yx = Math.cos(face); Yy = Math.sin(face); Yz = 0; }
@@ -5987,6 +6008,7 @@ const Body = {
 /* ---------- the entry points the game calls ---------- */
 const INK3 = hexc('#1d1e22');
 function drawFighter3D(f, fp) {
+  if (fp && f.adsHide) return; /* looking through a scope: your own arms and gun are out of the picture */
   Body.draw(f, fp);
   const J = f.J, s = f.sc, st = f.style;
   if (f.weapon && (f.upright || f.state === 'down')) weapon3D(f.weapon, f.hand.x, f.hand.y, f.hand.z, f.tip.x, f.tip.y, f.tip.z, f.blood, s);
@@ -6070,6 +6092,26 @@ function wmCyl(M, a, b, r, col, ext, bl, seg = 10, r2) {
     for (let i = 0; i < seg; i++) wmTri(M, c0, k0 + i, k0 + (i + 1) % seg, cen);
   }
 }
+/* a triangle wound so its face points along d */
+function wmTriD(M, a, b, c, d) {
+  const P = M.P, ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], vx = P[c * 3] - P[a * 3], vy = P[c * 3 + 1] - P[a * 3 + 1], vz = P[c * 3 + 2] - P[a * 3 + 2];
+  const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+  if (nx * d[0] + ny * d[1] + nz * d[2] < 0) M.I.push(a, c, b); else M.I.push(a, b, c);
+}
+/* a hollow tube along x (sight housings, peep rings): outside, inside and both end rings, so you can look through it */
+function wmTube(M, x0, x1, ro, ri, oy, oz, col, seg = 18) {
+  const V = (x, r, t, nx, ny, nz) => wmV(M, x, oy + Math.cos(t) * r, oz + Math.sin(t) * r, nx, ny, nz, col, BEXT, 0);
+  for (const [r, sg] of [[ro, 1], [ri, -1]]) {
+    const base = M.P.length / 3;
+    for (let i = 0; i < seg; i++) { const t = i / seg * TAU; V(x0, r, t, 0, Math.cos(t) * sg, Math.sin(t) * sg); V(x1, r, t, 0, Math.cos(t) * sg, Math.sin(t) * sg); }
+    for (let i = 0; i < seg; i++) { const j = (i + 1) % seg, p = base + i * 2, q = base + j * 2, tm = (i + 0.5) / seg * TAU, d = [0, Math.cos(tm) * sg, Math.sin(tm) * sg]; wmTriD(M, p, q, p + 1, d); wmTriD(M, q, q + 1, p + 1, d); }
+  }
+  for (const [x, sg] of [[x0, -1], [x1, 1]]) {
+    const base = M.P.length / 3;
+    for (let i = 0; i < seg; i++) { const t = i / seg * TAU; V(x, ro, t, sg, 0, 0); V(x, ri, t, sg, 0, 0); }
+    for (let i = 0; i < seg; i++) { const j = (i + 1) % seg, p = base + i * 2, q = base + j * 2; wmTriD(M, p, q, p + 1, [sg, 0, 0]); wmTriD(M, q, q + 1, p + 1, [sg, 0, 0]); }
+  }
+}
 /* flat-shaded convex loft through cross-sections (each an array of [x,y,z]), with end caps or a point */
 function wmLoft(M, secs, col, ext, bl, cen) {
   const n = secs.length;
@@ -6095,19 +6137,8 @@ function wmLoft(M, secs, col, ext, bl, cen) {
 /* a diamond cross-section at x: edges along y, ridge along z */
 const diamond = (x, w, t, oy = 0, oz = 0) => [[x, oy + w / 2, oz], [x, oy + w * 0.12, oz + t / 2], [x, oy - w * 0.12, oz + t / 2], [x, oy - w / 2, oz], [x, oy - w * 0.12, oz - t / 2], [x, oy + w * 0.12, oz - t / 2]];
 const rect = (x, w, t, oy = 0, oz = 0, bev = 0.18) => { const b = Math.min(w, t) * bev, hw = w / 2, ht = t / 2; return [[x, oy + hw, oz + ht - b], [x, oy + hw - b, oz + ht], [x, oy - hw + b, oz + ht], [x, oy - hw, oz + ht - b], [x, oy - hw, oz - ht + b], [x, oy - hw + b, oz - ht], [x, oy + hw - b, oz - ht], [x, oy + hw, oz - ht + b]]; };
-/* extra detail for the guns, appended to their part lists ('tg' trigger guard, 'tr' trigger, 'ring' muzzle band) */
-const WP_EXTRA = (() => {
-  const C = hexc, steel = C('#bfc6cc'), blk = C('#18191b'), dk = C('#2a2c30');
-  return {
-    revolver: [['tg', 0.5, -3.2, 3.2, dk], ['tr', 0.2, -3, blk], ['ring', 23.2, 24, 1.15, steel, 1.6], ['b', 22, 23.5, 0.4, 1.6, blk, 2.7], ['b', -7.5, -5.5, 1.6, 1.4, blk, 3.2]],
-    shotgun: [['tg', -1.5, -4, 3.4, dk], ['tr', -1.5, -3.6, blk], ['ring', 93, 95, 1.45, steel, 1.1, -1.25], ['ring', 93, 95, 1.45, steel, 1.1, 1.25], ['s', 94.6, 0.55, C('#d8b060'), 2.5]],
-    rifle: [['tg', -6, -6, 3.6, blk], ['tr', -6, -5.6, blk], ['ring', 74, 79, 1.35, blk, 0.8], ['b', 6, 9, 1, 2.8, blk, 3.2], ['b', 72, 74, 0.6, 2.4, blk, 2.4], ['b', 10, 16, 5, 3, dk, -0.8, 0]],
-    carbine: [['tg', -8, -6, 3.6, blk], ['tr', -8, -5.6, blk], ['ring', 57, 61, 1.3, blk, 0.6], ['b', 2, 5, 1, 2.6, blk, 3.0], ['b', 50, 52, 0.6, 2.2, blk, 2.2]],
-    smg: [['tg', 2, -5, 3.2, blk], ['tr', 2, -4.6, blk], ['ring', 32, 34.5, 1.2, blk, 0.5], ['b', 10, 12, 0.6, 2, blk, 2.4]],
-    sniper: [['tg', -4, -6, 3.6, blk], ['tr', -4, -5.6, blk], ['ring', 108, 112.5, 1.3, blk, 0.7], ['ring', -9, -6, 3.1, blk, 5.6], ['ring', 19, 22.5, 3.1, blk, 5.6], ['s', 22.6, 2.2, C('#2a6b9a'), 5.6]],
-    rpg: [['tg', 6, -5, 3.4, blk], ['tr', 6, -4.6, blk], ['ring', -42, -38, 6.2, C('#2a3020'), 0], ['k', 100, 128, 9, 9, C('#4a5030')], ['b', 10, 30, 2, 4, blk, 7.2]],
-  };
-})();
+/* extra detail appended to some part lists (the guns now carry their own) */
+const WP_EXTRA = {};
 function wmBuild(W) {
   const parts = (WP[W.id] || []).concat(WP_EXTRA[W.id] || []), M = wmNew(), tex = [], L = W.L, glowE = (BEXT | 6 << 8 | 110) >>> 0;
   for (const p of parts) {
@@ -6149,10 +6180,14 @@ function wmBuild(W) {
         }
         break;
       }
+      case 'cc': wmCyl(M, [p[1], p[6] || 0, p[7] || 0], [p[2], p[6] || 0, p[7] || 0], p[3], p[5], BEXT, 0, 14, p[4]); break;
+      case 'tube': wmTube(M, p[1], p[2], p[3], p[4], p[6] || 0, p[7] || 0, p[5]); break;
+      case 'dot': wmCyl(M, [p[1], p[4] || 0, p[5] || 0], [p[1] + 0.04, p[4] || 0, p[5] || 0], p[2], p[3], (BEXT | 6 << 8 | 255) >>> 0, 0, 10); break;
       case 'tr': wmLoft(M, [rect(p[1], 0.6, 0.7, -1.4), rect(p[1] + 0.4, 0.5, 0.6, p[2])], p[3], BEXT, 0, [p[1] + 0.2, (p[2] - 1.4) / 2, 0]); break;
     }
   }
-  const n = M.P.length / 3;
+  const n = M.P.length / 3, G = SIGHTS[W.id] && SIGHTS[W.id].grip;
+  if (G) for (let i = 0; i < n; i++) { M.P[i * 3] -= G[0]; M.P[i * 3 + 1] -= G[1]; }
   return { P: new Float32Array(M.P), N: new Float32Array(M.N), C: new Uint32Array(M.C), E: new Uint32Array(M.E), B: new Uint8Array(M.B), I: new Uint32Array(M.I), n, tex };
 }
 /* draw a weapon between hand H and tip T (world cm). up hint for blade roll */
@@ -6562,16 +6597,87 @@ Object.assign(WEAPONS, {
   rpg: { name: 'Rocket Launcher', L: 105, m: 6, r: 5, dmg: 16, kb: 1.4, draw: 'gun', price: 2000, gun: { dmg: 0, rate: 1.2, auto: false, spread: 0.004, pellets: 1, range: 40000, mag: 1, reload: 2.8, recoil: 0.12, snd: 'shotShotgun', sever: 0, rocket: true } },
 });
 for (const k of ['revolver', 'shotgun', 'rifle', 'carbine', 'smg', 'sniper', 'rpg']) { const w = WEAPONS[k]; w.id = k; w.cut = 0; w.stab = 0; w.stun = 1; }
+/* the guns as part lists, in weapon space: x along the gun from the grip (cm), y up, z to the left.
+   Every gun has real sights; SIGHTS says where your eye goes to look down them. */
 {
-  const C = hexc, steel = C('#bfc6cc'), blk = C('#18191b'), wood = C('#7a4a26'), olive = C('#3c4430');
-  WP.revolver = [['c', 3, 24, 0.9, steel, 1.6], ['c', -1, 6, 2.3, steel, 0.4], ['b', -5, 3, 4.2, 2.4, blk, 0.6], ['cy', -3.5, -10.5, -1, 2, wood], ['b', -6, -3.5, 2, 1.2, blk, 2.8]];
-  WP.shotgun = [['c', 6, 95, 1.3, steel, 1.1, -1.25], ['c', 6, 95, 1.3, steel, 1.1, 1.25], ['b', -6, 7, 4.6, 4.2, blk], ['b', -42, -6, 5.5, 3.8, wood, -2.6], ['cy', -4, -6.5, 0, 1.7, wood], ['b', 14, 40, 3.4, 3.8, wood, -1.6]];
-  WP.rifle = [['b', -28, 20, 7.5, 4.2, olive, -0.8], ['c', 20, 78, 1.05, blk, 0.8], ['cy', 3, -11.5, -2.5, 1.9, blk], ['b', -14, -7, 9, 3, blk, -7.5], ['c', -2, 16, 1.9, blk, 5.8], ['b', -30, -26, 9, 4.2, blk, -0.5]];
-  WP.smg = [['b', -6, 14, 5.5, 3.4, blk, -0.6], ['c', 14, 34, 0.9, blk, 0.5], ['cy', 0, -11, -2, 1.8, blk], ['b', 4, -6, 3, 2.6, blk, -9], ['b', -14, -6, 4, 2.4, blk, 1.5]];
-  WP.sniper = [['b', -40, 24, 6.5, 3.6, olive, -0.8], ['c', 24, 112, 0.9, blk, 0.7], ['c', -8, 22, 2.6, blk, 5.6], ['cy', 2, -11.5, -2.5, 1.9, blk], ['b', -44, -36, 8, 3.6, olive, -0.4]];
-  WP.rpg = [['c', -40, 70, 5.5, olive, 0], ['c', 70, 105, 7.5, olive, 0], ['b', 4, -8, 5, 3, blk, -7], ['b', -10, -16, 4.5, 3, blk, -7], ['c', 2, 14, 2.2, blk, 6.5]];
-  WP.carbine = [['b', -30, 16, 6.5, 4, blk, -0.6], ['c', 16, 60, 1, blk, 0.6], ['cy', 2, -11, -2.5, 1.8, blk], ['b', -12, -5, 10, 3, blk, -8], ['b', -42, -30, 6, 3.4, blk, -1.4]];
+  const C = hexc, steel = C('#bfc6cc'), blued = C('#33383e'), blk = C('#18191b'), dk = C('#2a2c30'), wood = C('#7a4a26'), olive = C('#3c4430'), od = C('#4a4f3a'), bore = C('#050505'), brass = C('#d8b060');
+  WP.revolver = [
+    ['c', 4, 23.6, 0.85, blued, 1.7], ['b', 4, 23.6, 0.7, 1.0, blued, 2.55], ['c', 6, 15, 0.45, blued, 0.55], ['ring', 23.2, 23.6, 0.95, steel, 1.7], ['c', 23.6, 23.65, 0.36, bore, 1.7],
+    ['c', 0.6, 4.6, 1.95, steel, 0.5], ['c', 0.2, 0.6, 1.5, blued, 0.5], ['c', 4.6, 5.0, 1.5, blued, 0.5],
+    ['b', -2, 6, 2.2, 1.4, blued, -1.3], ['b', -2, 0.2, 4.4, 1.6, blued, 0.6], ['b', -1.6, 4.6, 0.55, 1.3, blued, 2.72],
+    ['b', -2.8, -1.4, 1.2, 0.7, blued, 2.3],
+    ['bb', -1.2, -0.6, -4.4, -9.6, 2.8, 2.5, wood], ['b', -5.2, -3.4, 0.5, 2.6, blued, -9.6],
+    ['tg', 0.5, -3.2, 3.4, blued], ['tr', 1.0, -3.0, blk],
+    /* rear notch and front blade: the tops line up at y 3.4 */
+    ['b', -1.4, -0.2, 0.4, 0.38, blued, 3.2, 0.41], ['b', -1.4, -0.2, 0.4, 0.38, blued, 3.2, -0.41], ['b', 22.4, 23.4, 0.9, 0.3, blued, 2.95],
+  ];
+  WP.shotgun = [
+    ['c', 8, 95, 1.3, blued, 1.1, -1.3], ['c', 8, 95, 1.3, blued, 1.1, 1.3], ['c', 94.95, 95.02, 1.0, bore, 1.1, -1.3], ['c', 94.95, 95.02, 1.0, bore, 1.1, 1.3],
+    ['b', 8, 94.6, 0.6, 1.1, blued, 2.55], ['s', 94.2, 0.42, brass, 3.05],
+    ['b', -7, 8, 4.4, 4.0, C('#6a6058'), 0.4], ['b', 18, 42, 2.4, 3.8, wood, -0.9],
+    ['bb', -7, 0.4, -24, -2.2, 4.4, 3.6, wood], ['bb', -24, -2.2, -42, -3.8, 6.4, 3.8, wood], ['b', -43.2, -41.8, 7, 3.8, blk, -4.0],
+    ['tg', -2, -3.6, 4.4, blued], ['tr', -1.2, -3.2, blk], ['tr', 0.6, -3.2, blk],
+    ['b', -8.5, -6.8, 1.0, 0.8, blued, 2.6, 0.9], ['b', -8.5, -6.8, 1.0, 0.8, blued, 2.6, -0.9],
+  ];
+  WP.rifle = [
+    ['b', -30, 14, 6.8, 4.0, olive, 0.4], ['b', -33, -30, 9.4, 4.2, blk, -0.6], ['b', 14, 40, 5.2, 4.2, dk, 0.6], ['b', 18, 38, 0.4, 4.3, blk, -0.6],
+    ['c', 40, 72, 0.9, blk, 1.0], ['c', 44, 47, 1.4, blk, 1.0], ['c', 72, 78, 1.25, blk, 1.0], ['c', 77.95, 78.02, 0.6, bore, 1.0],
+    ['b', -24, 14, 1.0, 2.0, blk, 4.3],
+    ['bb', 3, -2.4, 0.6, -11.5, 3.0, 2.6, blk], ['bb', -12, -3.0, -14.8, -14.5, 3.6, 2.4, blk], ['b', -9, -5, 1.4, 0.8, blk, 1.6, 2.4],
+    ['tg', 0.5, -4.2, 6.5, blk], ['tr', 2.0, -3.8, blk],
+    /* a short sight with an illuminated dot */
+    ['b', -1, 8, 1.6, 1.8, blk, 5.3], ['tube', -3, 0, 2.6, 2.42, C('#202224'), 8.4], ['tube', 0, 8, 2.42, 2.28, blk, 8.4], ['tube', 8, 11.5, 2.9, 2.72, blk, 8.4], ['dot', 11.2, 0.13, C('#ff2020'), 8.4],
+  ];
+  WP.carbine = [
+    ['b', -8, 9, 3.6, 2.6, blk, -1.0], ['b', -10, 10, 3.2, 2.8, blk, 2.0], ['b', -10, 30, 0.9, 2.3, dk, 4.0], ['b', 10, 31, 3.8, 3.6, dk, 1.6],
+    ['c', 31, 56, 0.7, blk, 1.6], ['c', 56, 60, 1.0, blk, 1.6], ['c', 59.95, 60.02, 0.45, bore, 1.6],
+    ['bb', 1.5, -1.8, -1.0, -10.5, 3.0, 2.4, blk], ['bb', 6.0, -2.5, 8.0, -13.5, 3.4, 2.2, blk],
+    ['c', -24, -10, 1.3, blk, 2.0], ['b', -31, -19, 6.6, 3.2, dk, 0.5], ['b', -32, -31, 7.6, 3.4, blk, 0.2], ['b', -11.5, -9.5, 0.6, 3.4, blk, 3.2],
+    ['tg', 0.2, -3.4, 5.4, blk], ['tr', 1.5, -3.0, blk],
+    /* front post between its ears, rear peep ring: both centred on y 6.7 */
+    ['b', 38, 40.5, 4.2, 1.3, blk, 3.6], ['b', 38.9, 39.5, 1.1, 0.32, blk, 6.15], ['b', 38.4, 40.0, 1.6, 0.3, blk, 6.3, 0.9], ['b', 38.4, 40.0, 1.6, 0.3, blk, 6.3, -0.9],
+    ['b', -8.6, -6.6, 1.6, 1.2, blk, 5.25], ['tube', -8, -7.2, 0.95, 0.26, blk, 6.7],
+  ];
+  WP.smg = [
+    ['b', -10, 16, 4.6, 3.0, blk, 1.0], ['c', 16, 18, 1.3, blk, 1.4], ['c', 18, 33, 0.7, blk, 1.4], ['c', 33, 34, 0.9, blk, 1.4], ['c', 33.95, 34.02, 0.42, bore, 1.4],
+    ['bb', 3, -1.0, 1.4, -12.5, 3.4, 2.6, blk], ['b', -0.2, 3.0, 1.0, 2.4, dk, -13.2],
+    ['b', -23, -10, 0.7, 2.6, dk, 2.4], ['b', -23, -10, 0.7, 2.6, dk, -1.2], ['b', -24, -22, 5.2, 3.0, blk, 0.6],
+    ['s', 7, 0.65, blk, 3.6], ['tg', 3.6, -3.6, 4.2, blk], ['tr', 4.8, -3.2, blk],
+    ['b', -8.5, -7, 0.9, 0.42, blk, 3.75, 0.48], ['b', -8.5, -7, 0.9, 0.42, blk, 3.75, -0.48],
+    ['b', 13.5, 14.5, 0.9, 0.3, blk, 3.75], ['b', 13.2, 14.8, 1.2, 0.3, blk, 3.9, 0.7], ['b', 13.2, 14.8, 1.2, 0.3, blk, 3.9, -0.7],
+  ];
+  WP.sniper = [
+    ['b', -40, 34, 5.6, 3.6, olive, -0.8], ['b', -46, -40, 9.0, 3.8, blk, -1.8], ['b', -36, -14, 2.2, 3.0, olive, 3.1],
+    ['c', -10, 16, 1.6, blk, 2.4], ['c', 16, 106, 1.0, blk, 2.4], ['c', 104, 112, 1.5, blk, 2.4], ['c', 111.95, 112.02, 0.6, bore, 2.4],
+    ['cz', -5, 2.4, 0, -4.2, 0.4, steel], ['s', -5, 0.85, blk, 2.4, -4.4],
+    ['bb', -4, -2.4, -7, -11, 3.2, 2.6, olive], ['b', -1, 5, 4.4, 2.4, blk, -5.0],
+    ['c', 30, 52, 0.4, blk, -3.6, 1.0], ['c', 30, 52, 0.4, blk, -3.6, -1.0],
+    ['tg', -6, -4.8, 5, blk], ['tr', -4.4, -4.4, blk],
+    ['b', -6, -3, 2.8, 2.2, blk, 4.4], ['b', 12, 15, 2.8, 2.2, blk, 4.4],
+    ['c', -8, 18, 1.5, blk, 6.6], ['cc', -14, -8, 2.2, 1.5, blk, 6.6], ['cc', 18, 24, 1.5, 2.7, blk, 6.6], ['c', 24, 30, 2.7, blk, 6.6], ['c', 30, 30.1, 2.4, C('#2a6b9a'), 6.6],
+    ['cy', 5, 6.6, 9.4, 1.0, blk], ['cz', 5, 6.6, 0, -2.9, 1.0, blk],
+  ];
+  WP.rpg = [
+    ['c', -36, 58, 2.4, od, 0], ['cc', -45, -36, 4.6, 2.4, blk, 0], ['c', -4, 20, 3.0, wood, 0], ['c', -4.5, -4, 3.1, blk, 0], ['c', 20, 20.5, 3.1, blk, 0],
+    ['cc', 58, 66, 2.4, 1.6, C('#3a3f30'), 0], ['cc', 66, 72, 1.6, 4.3, C('#556b3a'), 0], ['c', 72, 86, 4.3, C('#556b3a'), 0], ['k', 86, 103, 8.6, 8.6, C('#556b3a'), 0], ['c', 102, 105, 0.6, brass, 0],
+    ['bb', 1.5, -2.2, -0.5, -11, 3.0, 2.4, blk], ['bb', -12, -2.2, -14, -10, 3.0, 2.4, blk], ['tg', 0.8, -3.2, 4.2, blk], ['tr', 2.0, -2.9, blk],
+    ['b', 6, 7.2, 2.8, 0.36, blk, 4.0, 0.56], ['b', 6, 7.2, 2.8, 0.36, blk, 4.0, -0.56], ['b', 5.5, 7.6, 0.8, 2.0, blk, 2.4],
+    ['b', 40, 41, 3.0, 0.34, blk, 3.9], ['b', 39.5, 41.5, 0.8, 1.6, blk, 2.4],
+  ];
 }
+/* aiming down the sights: where the eye sits (x behind the grip, y on the sight line), where the other hand holds the gun,
+   how far the view zooms, how long the gun takes to come up, and what kind of sight it is */
+const SIGHTS = {
+  revolver: { grip: [-2.4, -4.2], eye: [-42, 3.4], off: [-3.4, -8.6, 2.4], zoom: 0.82, time: 0.14, kind: 'iron' },
+  shotgun: { grip: [-8, -2.2], eye: [-36, 3.25], off: [30, -2.6, 0], zoom: 0.8, time: 0.22, kind: 'bead' },
+  rifle: { grip: [2.0, -4.6], eye: [-20, 8.4], off: [28, -2.4, 0], zoom: 0.58, time: 0.2, kind: 'dot' },
+  carbine: { grip: [0.6, -4.0], eye: [-27, 6.7], off: [22, -1.6, 0], zoom: 0.7, time: 0.18, kind: 'iron' },
+  smg: { grip: [2.2, -3.6], eye: [-30, 4.2], off: [11, -2.2, 0], zoom: 0.76, time: 0.15, kind: 'iron' },
+  sniper: { grip: [-4.8, -5.2], eye: [-24, 6.6], off: [26, -3.8, 0], zoom: 0.2, time: 0.3, kind: 'scope' },
+  rpg: { grip: [0.9, -4.6], eye: [-21, 5.4], off: [14, -3.0, 0], zoom: 0.6, time: 0.28, kind: 'iron' },
+};
+/* the hand holds the pistol grip: the mesh is shifted so the grip sits on the hand, and eye and foregrip are measured from it */
+for (const S of Object.values(SIGHTS)) { const [gx, gy] = S.grip; S.eye = [S.eye[0] - gx, S.eye[1] - gy]; S.off = [S.off[0] - gx, S.off[1] - gy, S.off[2]]; }
 const Guns = {
   CANNON: { dmg: 38, rate: 0.07, spread: 0.012, pellets: 1, range: 60000, explosive: 260, snd: 'shotCannon', sever: 2, tracer: true },
   SHELL: { speed: 9000, blast: 900, dmg: 110 },
@@ -11962,7 +12068,7 @@ const Game = {
   /* ---- cameras ---- */
   camera(dt) {
     const p = this.player;
-    Cam.fov = Settings.fov * (Input.aimZoom && p && !p.inCar && p.weapon && p.weapon.gun ? (p.weapon.gun.scope ? 0.2 : 0.62) : 1);
+    Cam.fov = Settings.fov * (p && !p.inCar ? Aim.zoom() : 1);
     Sky.fogMul = lerp(Sky.fogMul || 1, p && p.inCar && p.inCar.T.kind === 'jet' && p.inCar.air ? 1.7 : 1, Math.min(1, dt * 0.8));
     if (this.mode === 'menu') {
       this.menuT += dt;
@@ -12048,7 +12154,7 @@ const Game = {
     const W = p.weapon, mags = this.gunState(W);
     if (p.lastGun !== W) { p.lastGun = W; p.reloadT = 0; }
     if (p.reloadT > 0) { p.reloadT -= dt; if (p.reloadT <= 0) { mags[W.id] = W.gun.mag; sfx('uiClick', { vol: 0.4, rate: 0.7 }); } }
-    if (!p.inCar && p.upright && (Input.combat || Input.aimZoom)) { const cp = Math.cos(Cam.pitch); p.aimDir = [Math.cos(Cam.yaw) * cp, Math.sin(Cam.yaw) * cp, Math.sin(Cam.pitch)]; }
+    if (!p.inCar && p.upright && (Input.combat || Input.aimHeld)) { const cp = Math.cos(Cam.pitch); p.aimDir = [Math.cos(Cam.yaw) * cp, Math.sin(Cam.yaw) * cp, Math.sin(Cam.pitch)]; }
     else p.aimDir = null;
   },
   firePlayer() {
@@ -12058,12 +12164,12 @@ const Game = {
     if (mags[W.id] <= 0) { p.reloadT = G.reload; sfx('uiClick', { vol: 0.5, rate: 0.5 }); return false; }
     p.gunT = this.realTime + G.rate; mags[W.id]--;
     const cp = Math.cos(Cam.pitch), dx = Math.cos(Cam.yaw) * cp, dy = Math.sin(Cam.yaw) * cp, dz = Math.sin(Cam.pitch);
-    const sway = (p.t.dazed > 0 ? 0.03 : 0) + (len2(p.vx, p.vy) > 200 ? 0.012 : 0) + (p.stam < 20 ? 0.015 : 0) + (Input.aimZoom ? -0.004 : 0.004);
+    const ads = car ? 0 : Aim.k, sway = ((p.t.dazed > 0 ? 0.03 : 0) + (len2(p.vx, p.vy) > 200 ? 0.012 : 0) + (p.stam < 20 ? 0.015 : 0)) * (1 - ads * 0.5) + (1 - ads) * 0.006 + (car ? 0 : Aim.spread(G));
     if (G.rocket) { Missiles.launch(p, car || null, Cam.x + dx * 60, Cam.y + dy * 60, Cam.z - 4 + dz * 60, dx, dy, dz, null, Missiles.ROCKET, 3000); FX.smoke(Cam.x - dx * 80, Cam.y - dy * 80, Cam.z, 4, 0.8, 60); }
-    else Guns.fire(p, Cam.x, Cam.y, Cam.z - 4, dx, dy, dz, G, { weapon: W, extraSpread: Math.max(0, sway + (car ? 0.012 : 0)), car: car || undefined });
-    if (car) { Input.look.carPitch = clamp(Input.look.carPitch + G.recoil * 0.6, -0.6, 0.5); Input.look.carIdle = 0; } else { Input.look.pitch = clamp(Input.look.pitch + G.recoil * (0.7 + Math.random() * 0.6), -1.35, 1.25); Input.look.yawT += rand(-G.recoil, G.recoil) * 0.35; }
-    Cam.shake(G.recoil * 3);
-    if (p.tip) { p.tip.pz -= 4; }
+    else Guns.fire(p, Cam.x, Cam.y, Cam.z - 4, dx, dy, dz, G, { weapon: W, extraSpread: Math.max(-G.spread * 0.8, sway + (car ? 0.012 : 0)), car: car || undefined });
+    if (car) { Input.look.carPitch = clamp(Input.look.carPitch + G.recoil * 0.6, -0.6, 0.5); Input.look.carIdle = 0; } else { const rk = 1 - ads * 0.4; Input.look.pitch = clamp(Input.look.pitch + G.recoil * rk * (0.7 + Math.random() * 0.6), -1.35, 1.25); Input.look.yawT += rand(-G.recoil, G.recoil) * 0.35 * rk; Aim.fired(G); }
+    Cam.shake(G.recoil * (3 - ads * 1.5));
+    if (p.tip && !ads) { p.tip.pz -= 4; }
     if (mags[W.id] <= 0) p.reloadT = G.reload;
     return true;
   },
@@ -12560,19 +12666,24 @@ Scene.overlay = function (o, dt) {
   if (p.inCar && p.inCar.T.gun) { o.strokeStyle = 'rgba(255,255,255,0.8)'; o.lineWidth = 2; o.beginPath(); o.moveTo(Cam.cw / 2 - 12, Cam.ch / 2); o.lineTo(Cam.cw / 2 + 12, Cam.ch / 2); o.moveTo(Cam.cw / 2, Cam.ch / 2 - 12); o.lineTo(Cam.cw / 2, Cam.ch / 2 + 12); o.stroke(); }
   /* gun crosshair */
   const gun = p.weapon && p.weapon.gun;
-  if (gun && gun.scope && Input.aimZoom && g.camMode === 'fp' && p.upright && !p.inCar) {
+  if (gun && Aim.scoped() && g.camMode === 'fp' && p.upright && !p.inCar) {
     const cx = Cam.cw / 2, cy = Cam.ch / 2, r = Math.min(Cam.cw, Cam.ch) * 0.42;
     o.fillStyle = '#000'; o.beginPath(); o.rect(0, 0, Cam.cw, Cam.ch); o.arc(cx, cy, r, 0, TAU, true); o.fill('evenodd');
+    const lg = o.createRadialGradient(cx, cy, r * 0.6, cx, cy, r); lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,0.55)'); o.fillStyle = lg; o.beginPath(); o.arc(cx, cy, r, 0, TAU); o.fill();
     o.strokeStyle = '#000'; o.lineWidth = 1.5; o.beginPath(); o.moveTo(cx - r, cy); o.lineTo(cx + r, cy); o.moveTo(cx, cy - r); o.lineTo(cx, cy + r); o.stroke();
+    o.fillStyle = '#000'; for (let i = 1; i <= 4; i++) for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { o.beginPath(); o.arc(cx + ax * i * r * 0.025, cy + ay * i * r * 0.025, 1.6, 0, TAU); o.fill(); }
+    o.fillStyle = 'rgba(255,40,30,0.9)'; o.beginPath(); o.arc(cx, cy, 1.8, 0, TAU); o.fill();
     o.lineWidth = 4; o.beginPath(); o.moveTo(cx - r, cy); o.lineTo(cx - r * 0.12, cy); o.moveTo(cx + r * 0.12, cy); o.lineTo(cx + r, cy); o.moveTo(cx, cy + r * 0.12); o.lineTo(cx, cy + r); o.stroke();
     return;
   }
   if (gun && g.camMode === 'cockpit' && p.inCar && (!p.inCar.T.kind || p.inCar.T.open)) { o.strokeStyle = 'rgba(255,255,255,0.9)'; o.lineWidth = 2; const cx = Cam.cw / 2, cy = Cam.ch / 2; o.beginPath(); o.arc(cx, cy, 10, 0, TAU); o.moveTo(cx - 16, cy); o.lineTo(cx - 6, cy); o.moveTo(cx + 6, cy); o.lineTo(cx + 16, cy); o.stroke(); }
   if (gun && g.camMode === 'fp' && p.upright && !p.inCar) {
-    const cx = Cam.cw / 2, cy = Cam.ch / 2, sp = (gun.spread + (Input.aimZoom ? 0 : 0.006) + (len2(p.vx, p.vy) > 200 ? 0.012 : 0)) * Cam.ch * 1.2 + 4;
-    o.strokeStyle = p.reloadT > 0 ? 'rgba(255,120,100,0.8)' : 'rgba(255,255,255,0.9)'; o.lineWidth = 2;
+    /* down the sights the sights are the crosshair, so it fades out */
+    const fade = 1 - clamp(Aim.k / 0.55, 0, 1); if (fade <= 0) return;
+    const cx = Cam.cw / 2, cy = Cam.ch / 2, sp = (gun.spread + 0.006 + (len2(p.vx, p.vy) > 200 ? 0.012 : 0)) * Cam.ch * 1.2 + 4;
+    o.globalAlpha = fade; o.strokeStyle = p.reloadT > 0 ? 'rgba(255,120,100,0.8)' : 'rgba(255,255,255,0.9)'; o.lineWidth = 2;
     o.beginPath(); for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { o.moveTo(cx + ax * sp, cy + ay * sp); o.lineTo(cx + ax * (sp + 9), cy + ay * (sp + 9)); } o.stroke();
-    o.fillStyle = 'rgba(255,255,255,0.9)'; o.fillRect(cx - 1, cy - 1, 2, 2);
+    o.fillStyle = 'rgba(255,255,255,0.9)'; o.fillRect(cx - 1, cy - 1, 2, 2); o.globalAlpha = 1;
     return;
   }
   /* first-person weapon cursor */
@@ -12731,6 +12842,72 @@ Game.interactScan = function () {
   if (best && (!this.inter || bd + 70 < (this.inter.d ?? 999))) this.inter = { x: best.x, y: best.y, d: bd, label: `Talk to ${best.name}`, fn: () => smallTalk(best) };
 };
 
+/* ---- 22d_aim.js ---- */
+/* ================= aiming down the sights =================
+   Hold right click (or the Aim button on a touch screen) with a gun: it comes up to your eye with its sights on the
+   middle of the screen, both hands on it. The view zooms a little, shots go tighter, you walk slower, and a scope
+   fills the view. Physics still runs the arms; this lays the gun exactly where the sights need it just before drawing. */
+const Aim = {
+  t: 0, k: 0, kick: 0, W: null, bob: 0,
+  sight() { const p = Game.player; return p && p.weapon && p.weapon.gun ? SIGHTS[p.weapon.id] || null : null; },
+  can() {
+    const p = Game.player, S = this.sight();
+    return !!(S && Input.aimHeld && !p.inCar && p.upright && p.state === 'alive' && Game.mode === 'play' && Game.camMode === 'fp' && !(p.reloadT > 0) && !p.swim);
+  },
+  update(dt) {
+    const p = Game.player, S = this.sight();
+    if (!p || (p.weapon || null) !== this.W) { this.W = p ? p.weapon || null : null; this.t = 0; }
+    const time = S ? S.time : 0.2;
+    this.t = this.can() ? Math.min(1, this.t + dt / time) : Math.max(0, this.t - dt / (time * 0.8));
+    this.k = this.t * this.t * (3 - 2 * this.t);
+    this.kick = Math.max(0, this.kick - dt * 7);
+    if (p) this.bob += dt * (1.3 + Math.min(3, len2(p.vx, p.vy) / 120));
+  },
+  zoom() { const S = this.sight(); return S ? lerp(1, S.zoom, this.k) : 1; },
+  scoped() { const S = this.sight(); return !!(S && S.kind === 'scope' && this.t > 0.9); },
+  /* aiming steadies the shot: most of the gun's own spread goes (not a shotgun's pellets) */
+  spread(G) { return this.k * (G.pellets > 1 ? -G.spread * 0.25 : -G.spread * 0.75); },
+  fired(G) { this.kick = Math.min(1.4, this.kick + 0.35 + G.recoil * 6); },
+  pose() {
+    const p = Game.player;
+    if (p) p.adsHide = false;
+    if (!p || this.k <= 0.001 || p.inCar || !p.upright || !p.weapon) return;
+    const W = p.weapon, S = SIGHTS[W.id]; if (!S) return;
+    const s = p.sc, e = this.k, L = W.L * s;
+    /* the line of sight, and the gun frame that lines up with it (recoil tips the muzzle up and pushes it back) */
+    const cy = Math.cos(Cam.yaw), sy = Math.sin(Cam.yaw), cp = Math.cos(Cam.pitch), sp = Math.sin(Cam.pitch);
+    const F = [cy * cp, sy * cp, sp], U = [-sp * cy, -sp * sy, cp], Z = [sy, -cy, 0];
+    const kk = this.kick, ka = kk * (0.03 + W.gun.recoil * 0.5), ca = Math.cos(ka), sa = Math.sin(ka);
+    const X = [F[0] * ca + U[0] * sa, F[1] * ca + U[1] * sa, F[2] * ca + U[2] * sa], Y = [U[0] * ca - F[0] * sa, U[1] * ca - F[1] * sa, U[2] * ca - F[2] * sa];
+    const moving = Math.min(1, len2(p.vx, p.vy) / 200), wob = Math.sin(this.bob * 2) * 0.25 * moving + Math.sin(this.bob * 0.7) * 0.06, side = Math.cos(this.bob) * 0.3 * moving;
+    const back = kk * (2 + W.gun.recoil * 25);
+    const ex = S.eye[0] - back, ey = S.eye[1];
+    const H = [0, 1, 2].map((i) => [Cam.x, Cam.y, Cam.z][i] - X[i] * ex * s - Y[i] * ey * s + U[i] * wob * s + Z[i] * side * s);
+    /* blend from wherever the arms had the gun */
+    const h = p.hand, t = p.tip;
+    let dx = t.x - h.x, dy = t.y - h.y, dz = t.z - h.z; const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
+    let gx = lerp(dx, X[0], e), gy = lerp(dy, X[1], e), gz = lerp(dz, X[2], e); const gl = Math.hypot(gx, gy, gz) || 1; gx /= gl; gy /= gl; gz /= gl;
+    const hx = lerp(h.x, H[0], e), hy = lerp(h.y, H[1], e), hz = lerp(h.z, H[2], e);
+    setP(h, hx, hy, hz); setP(t, hx + gx * L, hy + gy * L, hz + gz * L);
+    /* the other hand on the foregrip, slid back if it can't reach */
+    const oj = (p.weaponArm === 0 ? J_SHL : J_SHR) * 3, J = p.J, reach = ARM * s * 0.96;
+    let ox = S.off[0];
+    const offAt = (x) => [0, 1, 2].map((i) => [hx, hy, hz][i] + X[i] * x * s + Y[i] * S.off[1] * s + Z[i] * S.off[2] * s);
+    let O = offAt(ox);
+    for (let n = 0; n < 12 && Math.hypot(O[0] - J[oj], O[1] - J[oj + 1], O[2] - J[oj + 2]) > reach && ox > Math.min(8, S.off[0]); n++) { ox -= 3; O = offAt(ox); }
+    const od = Math.hypot(O[0] - J[oj], O[1] - J[oj + 1], O[2] - J[oj + 2]); if (od > reach) O = [0, 1, 2].map((i) => J[oj + i] + (O[i] - J[oj + i]) * reach / od);
+    const o = p.off; setP(o, lerp(o.x, O[0], e), lerp(o.y, O[1], e), lerp(o.z, O[2], e));
+    p.finishPose();
+    p.adsHide = this.scoped();
+  },
+};
+const _aimCamera = Game.camera;
+Game.camera = function (dt) {
+  Aim.update(dt);
+  _aimCamera.call(this, dt);
+  Aim.pose();
+};
+
 /* ---- 23_input.js ---- */
 /* ================= input: mouse look, keyboard, touch ================= */
 const EDGE_X = 0.8, EDGE_Y = 0.84;
@@ -12741,7 +12918,7 @@ const Input = {
   wheel: 0, locked: false, lockFailed: false, lockWanted: false, lockNoteShown: false, touch: false, lastTouch: -9999,
   look: { yaw: 0, yawT: 0, pitch: 0, carYaw: 0, carPitch: 0, carIdle: 0 },
   cur: { x: 0.3, y: 0.05, r: 0.5 }, combat: false, stance: false, radio: 0,
-  drive: { thr: 0, steer: 0, hb: false }, flight: { yaw: 0, pitch: 0, fire: false, auto: true }, aimZoom: false,
+  drive: { thr: 0, steer: 0, hb: false }, flight: { yaw: 0, pitch: 0, fire: false, auto: true }, aimZoom: false, aimHeld: false, tAim: false,
   sticks: { L: { id: null, x: 0, y: 0, cx: 0, cy: 0, r: 56 }, R: { id: null, x: 0, y: 0, cx: 0, cy: 0, r: 56 } },
   pad: { id: null, x: 0, y: 0 },
   tGrip: true, tHalf: false, tBlock: false, tGas: false, tBrake: false, tHB: false,
@@ -12823,8 +13000,9 @@ const Input = {
       this.cur.y = clamp(this.cur.y - dy * 0.0029 * s * iy * (Cam.cw / Math.max(1, Cam.ch)), -1, 1);
       if (Settings.combatLook === 'easy') this.look.yawT += dx * 0.0011 * s;
     } else {
-      this.look.yawT += dx * 0.0024 * s;
-      this.look.pitch = clamp(this.look.pitch - dy * 0.0024 * s * iy, -1.35, 1.25);
+      const z = Aim.k > 0 ? Math.pow(Aim.zoom(), 0.85) : 1;
+      this.look.yawT += dx * 0.0024 * s * z;
+      this.look.pitch = clamp(this.look.pitch - dy * 0.0024 * s * iy * z, -1.35, 1.25);
     }
   },
   keyAction(k, e) {
@@ -12916,7 +13094,7 @@ const Input = {
         const s = Settings.sens * 1.9, iy = Settings.invertY ? -1 : 1;
         if (p.inCar && p.inCar.T.kind === 'jet') { this.flight.yaw = angNorm(this.flight.yaw + dx * 0.0045 * s); this.flight.pitch = clamp(this.flight.pitch - dy * 0.0045 * s * iy, -1.2, 1.25); }
         else if (p.inCar) { this.look.carYaw = clamp(this.look.carYaw + dx * 0.004 * s, -2.4, 2.4); this.look.carPitch = clamp(this.look.carPitch - dy * 0.004 * s * iy, -0.6, 0.5); this.look.carIdle = 0; }
-      else { this.look.yawT += dx * 0.0042 * s; this.look.pitch = clamp(this.look.pitch - dy * 0.0042 * s * iy, -1.35, 1.25); }
+      else { const z = Aim.k > 0 ? Math.pow(Aim.zoom(), 0.85) : 1; this.look.yawT += dx * 0.0042 * s * z; this.look.pitch = clamp(this.look.pitch - dy * 0.0042 * s * iy * z, -1.35, 1.25); }
       });
       const pend = (e) => { if (e.pointerId === this.pad.id) this.pad.id = null; };
       pad.addEventListener('pointerup', pend); pad.addEventListener('pointercancel', pend); pad.addEventListener('lostpointercapture', pend);
@@ -12946,6 +13124,7 @@ const Input = {
     btn('tbCam', () => this.toggleCam());
     btn('tbRadio', () => this.cycleRadio());
     btn('tbFire', () => { this.tFire = true; this.tEdges.fire = true; }, () => { this.tFire = false; });
+    btn('tbAim', () => { this.tAim = !this.tAim; });
     btn('tbMis', () => { this.tEdges.mis = true; });
     btn('tbFlare', () => { this.tEdges.flare = true; });
     btn('tbTilt', () => this.toggleTilt());
@@ -13008,20 +13187,25 @@ const Input = {
     if (p.upright) { c.faceAng = Lk.yaw; p.pitch = Lk.pitch; } else { c.faceAng = undefined; }
     /* guns: the camera aims, the mouse fires */
     const W = p.weapon, gun = W && W.gun;
-    this.aimZoom = !!(gun && (this.touch ? false : this.mouse.r) && p.upright);
+    if (!gun) this.tAim = false;
+    this.aimHeld = !!(gun && (this.touch ? this.tAim : this.mouse.r) && p.upright);
+    this.aimZoom = this.aimHeld && Aim.t > 0.35;
+    /* down the sights you walk, carefully */
+    if (Aim.k > 0) { const sl = 1 - Aim.k * 0.5; c.mf *= sl; c.ms *= sl; c.sprint = false; }
+    $('#tbAim') && $('#tbAim').classList.toggle('lit', this.tAim);
     if (gun) {
       if (this.touch ? this.tFire || this.tEdges.fire : this.mouse.l || this.mouse.lEdge) this.combat = true;
       const wantFire = this.touch ? ((this.tFire && W.gun.auto) || this.tEdges.fire) : ((this.mouse.l && W.gun.auto) || this.mouse.lEdge);
       if (wantFire && p.upright) Game.firePlayer();
     }
     /* hands */
-    c.fp = true; c.carry = !this.combat && !this.aimZoom;
-    if (gun && (this.combat || this.aimZoom)) { c.fpx = this.aimZoom ? 0.02 : 0.16; c.fpy = this.aimZoom ? -0.1 : -0.2; c.fpr = 0.95; }
+    c.fp = true; c.carry = !this.combat && !this.aimHeld;
+    if (gun && (this.combat || this.aimHeld)) { c.fpx = this.aimZoom ? 0.02 : 0.16; c.fpy = this.aimZoom ? -0.1 : -0.2; c.fpr = 0.95; }
     else if (this.combat) { c.fpx = this.cur.x; c.fpy = this.cur.y; c.fpr = this.cur.r; }
     else { c.fpx = 0.55; c.fpy = -0.72; c.fpr = 0.4; }
     if (this.touch) { c.grip = this.combat && this.tGrip; c.half = this.tHalf && this.combat; c.block = this.tBlock; }
     else { c.grip = this.combat && (this.mouse.l || (this.stance && !!(K.ControlLeft || K.ControlRight))); c.half = !!K.KeyQ && this.combat; c.block = this.mouse.r && !gun; }
-    if (gun && (this.combat || this.aimZoom)) { c.grip = true; c.half = false; }
+    if (gun && (this.combat || this.aimHeld)) { c.grip = true; c.half = false; }
     if ((this.mouse.rEdge && !gun) || E.KeyG) e.shove = true;
     if (E.Space || T.lunge) e.lunge = true;
     if (E.KeyC || T.kick) e.kick = true;
@@ -13492,7 +13676,7 @@ const UI = {
         : p.inCar && p.inCar.T.gun ? '<kbd>W</kbd><kbd>S</kbd> engines <kbd>A</kbd><kbd>D</kbd> helm · look with the mouse · <kbd>Space</kbd> or click fires the deck gun · <kbd>F</kbd> get off'
         : p.inCar && p.inCar.T.navy ? '<kbd>W</kbd><kbd>S</kbd> engines <kbd>A</kbd><kbd>D</kbd> helm · look with the mouse · <kbd>F</kbd> get off'
         : p.inCar ? '<kbd>W</kbd><kbd>S</kbd> drive <kbd>A</kbd><kbd>D</kbd> steer <kbd>Space</kbd> handbrake <kbd>H</kbd> horn <kbd>R</kbd> radio <kbd>V</kbd> camera <kbd>F</kbd> get out'
-        : GW ? '<kbd>LMB</kbd> fire · <kbd>RMB</kbd> aim · <kbd>X</kbd> throw it · <kbd>E</kbd> use · <kbd>F</kbd> car · <kbd>M</kbd> map'
+        : GW ? '<kbd>LMB</kbd> fire · hold <kbd>RMB</kbd> aim down the sights · <kbd>X</kbd> throw it · <kbd>E</kbd> use · <kbd>F</kbd> car · <kbd>M</kbd> map'
         : Input.combat ? 'Mouse: sword · <kbd>LMB</kbd> grip · <kbd>Wheel</kbd> reach · <kbd>Q</kbd> half · <kbd>RMB</kbd> shove · <kbd>R</kbd> lower'
           : '<kbd>R</kbd> sword up · <kbd>E</kbd> talk/use · <kbd>F</kbd> car · <kbd>M</kbd> map · <kbd>J</kbd> journal · <kbd>Esc</kbd> pause';
       this.set('hints', $('#hints'), h, 'innerHTML');

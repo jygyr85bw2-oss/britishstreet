@@ -20,6 +20,7 @@ To update the game later, upload a new `index.html` over the old one.
 - An open seaside town with terraced streets, shops, a pier casino, a park, an RAF base and a naval dock.
 - Fights with deliberately awkward Half Sword style sword controls, limb removal and upgrade cards, plus guns.
 - Drivable cars, jets with missiles and complicated start-ups, boats from jet skis to warships.
+- Seven guns with real sights: hold right click (or tap Aim) to bring one up and look down it; the sniper rifle has a proper scope.
 - Fighter jets from the UK, USA (F-22, F-35, F-16), Russia (Su-57, MiG-29), France (Rafale), Sweden (Gripen) and China (J-20, J-10) parked on the RAF apron.
 - Warships at the naval dock: a British destroyer and aircraft carrier, a US destroyer, a Russian cruiser and a Chinese destroyer. Most have a working deck gun.
 - A 1 to 6 star wanted level with police, armed police, soldiers and jets.
