@@ -1,0 +1,31 @@
+# Average British Street
+
+A first-person open-world stickman gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, jets and boats, a six-star wanted level, a pier casino, an AI Lab and locals with minds of their own.
+
+**Play it:** once GitHub Pages is switched on (below), the game lives at https://jygyr85bw2-oss.github.io/britishstreet/.
+
+The whole game is one file, `index.html`. There is nothing to install or build: open it in a browser, or host it anywhere that serves static files.
+
+## Put it on GitHub Pages
+
+1. On github.com, create a new **public** repository (for example `average-british-street`).
+2. Upload `index.html`, `.nojekyll` and this `README.md` to it (Add file → Upload files → Commit changes).
+3. Open the repository's **Settings → Pages**. Under *Build and deployment*, set **Source** to *Deploy from a branch*, pick the `main` branch and the `/ (root)` folder, then **Save**.
+4. After a minute or two the page shows your site's address. Share that link.
+
+To update the game later, upload a new `index.html` over the old one.
+
+## What's in it
+
+- An open seaside town with terraced streets, shops, a pier casino, a park, an RAF base and a naval dock.
+- Fights with deliberately awkward Half Sword style sword controls, limb removal and upgrade cards, plus guns.
+- Drivable cars, jets with missiles and complicated start-ups, boats from jet skis to a warship.
+- A 1 to 6 star wanted level with police, armed police, soldiers and jets.
+- Locals with their own personalities: they walk at their own pace, give way, look both ways, go home, knock on doors, window shop, gather round fights, fight dirty or surrender. Press E to chat to anyone.
+- Extra modes: sandbox, a two-player side-on duel, an AI Lab where a neural network learns to fight from scratch, casino night, a model garage and a Sound Lab.
+
+## Controls (keyboard and mouse)
+
+WASD to move, the mouse to swing the sword (left button to grip, wheel for reach), E to talk or use, F to get in a car, M for the map, J for the journal, Esc to pause. On phones and tablets the game shows touch controls.
+
+Saves, your trained AI and imported models are kept in your own browser on your own device.
