@@ -27,7 +27,7 @@ To update the game later, upload a new `index.html` over the old one.
 - Locals with their own personalities: they walk at their own pace, give way, look both ways, go home, knock on doors, window shop, gather round fights, fight dirty or surrender. Press E to chat to anyone.
 - A life to run: food, sleep and weekly rent; shift work with promotions; houses and businesses to buy.
 - Deeper fights and crime: parries, weapon wear, bandages, two estate gangs, evidence and police appeals, burglary, roadblocks with stingers.
-- Faster cars with very little grip: wheelspin, slides, handbrake turns, brakes that lock in the rain, and a manual gearbox in every car (stall it, crunch it, bounce it off the limiter). Plus petrol and parts that break.
+- Faster cars with very little grip: wheelspin, slides, handbrake turns, brakes that lock in the rain, and a manual gearbox in every car with an H-pattern stick and a clutch (stall it, crunch it, bounce it off the limiter). Plus petrol and parts that break.
 - Getting drunk: pints, shots and cans, double vision, staggering, being sick, drinking contests, drink-driving, blackouts and hangovers.
 - Gambling: roulette, fruit machine, blackjack, video poker, Crown and Anchor, Higher or Lower, greyhound racing at the bookies, scratchcards and Find the Lady.
 - Random street encounters: muggings, pickpockets, stabbings, bag snatches, drunks, hustlers and the odd lucky find.

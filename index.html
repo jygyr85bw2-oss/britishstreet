@@ -170,7 +170,8 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
         <tr><td><kbd>Space</kbd></td><td>Handbrake. Excellent for handbrake turns and hitting lamp posts.</td></tr>
         <tr><td><kbd>H</kbd> / <kbd>R</kbd> / <kbd>V</kbd></td><td>Horn / change radio station / cockpit or chase camera.</td></tr>
         <tr><td><kbd>F</kbd></td><td>Get out. Do it at speed and you&rsquo;ll bail out onto the tarmac.</td></tr>
-        <tr><td><kbd>Shift</kbd> / <kbd>Ctrl</kbd></td><td>Change up / down a gear. Every car is a manual: the gas finds first from a standstill and holding the brake finds reverse, but the rest is up to you. Change up near the red line. Too high a gear and she bogs down; stop in third or above and she stalls (knock it down to first, then press the gas). Too low a gear at speed locks the wheels and costs you engine. Touch: Gear ▲ and ▼.</td></tr>
+        <tr><td>Gear stick</td><td>Every car is a manual with a proper H-pattern stick: 1, 3 and 5 across the top, 2, 4 and R across the bottom. Drag the knob through the gates (mouse or finger), or hold <kbd>C</kbd> for the clutch and move the mouse. While you hold the stick or the clutch the engine is disengaged; push the knob right into a gate to engage, let go short and it springs back to neutral. <kbd>Shift</kbd> / <kbd>Ctrl</kbd> change one gear up or down and the stick follows. The gas finds first from a standstill and holding the brake finds reverse.</td></tr>
+        <tr><td>Gearbox</td><td>Change up near the red line. Too high a gear and she bogs down; stop in third or above and she stalls (clutch in, or knock it into first, then press the gas). Too low a gear at speed locks the wheels and costs you engine, and the gearbox won&rsquo;t take one that&rsquo;s far too low: that gate stays shut until you come back to neutral.</td></tr>
         <tr><td>Grip</td><td>There isn&rsquo;t much. Floor it in first and the wheels spin; turn in too fast and the front ploughs on; lift or brake mid-corner and the back steps out (steer into the slide). The wheel takes a moment to wind on and gives less lock at speed. Rain, grass and sand are worse, and in the wet the brakes lock.</td></tr>
         <tr><td>Petrol</td><td>Cars burn petrol. Fill up at a petrol station (purple on the map) or Dave&rsquo;s, or carry a jerry can from the DIY shop. Crashes knock the engine, pop tyres and smash headlights: Dave fixes the lot, and tyre weld patches a flat at the roadside (<kbd>E</kbd> in the car).</td></tr>
         <tr><td><kbd>E</kbd></td><td>In a black cab: taxi work. In Mr Wobbly&rsquo;s van: an ice cream round.</td></tr>
@@ -858,9 +859,18 @@ body.onfoot .tb.foot[hidden],body.driving .tb.drv[hidden]{display:none}
 #tbHB{right:calc(110px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom))}
 #tbHorn{right:calc(14px + env(safe-area-inset-right));bottom:calc(146px + env(safe-area-inset-bottom))}
 #tbCam{right:calc(176px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom))}
-#tbGearUp,#tbGearDn{display:none;font-size:11px;background:rgba(40,60,90,.8)}body.roadcar #tbGearUp,body.roadcar #tbGearDn{display:block}
-#tbGearUp{right:calc(196px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom))}
-#tbGearDn{right:calc(196px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
+#gearStick{position:fixed;right:calc(300px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:118px;height:118px;z-index:7;display:none;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;border-radius:24px;background:radial-gradient(circle at 50% 42%,rgba(46,48,52,.86),rgba(12,13,15,.9));box-shadow:inset 0 0 0 2px rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.35)}
+body.roadcar #gearStick{display:block}body.paused #gearStick{display:none}
+#gearStick.held{cursor:grabbing}#gearStick.clutch{box-shadow:inset 0 0 0 2px #9fd3ff,0 6px 18px rgba(0,0,0,.35)}
+#gearStick svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#gearStick .slot{fill:none;stroke:#040405;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+#gearStick .slot2{fill:none;stroke:#26282c;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+#gearStick text{font:800 11px var(--ui);fill:#8b9097;text-anchor:middle}#gearStick text.on{fill:#ffd23f}#gearStick text.shut{fill:#ff5a4a}
+#gearStick .shaft{stroke:#a6a8ad;stroke-width:3.2;stroke-linecap:round}#gearStick .boot{fill:#0b0b0c;stroke:rgba(255,255,255,.14);stroke-width:1.5}
+#gearStick .gk{position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#74777d,#1c1d20 72%);box-shadow:0 3px 7px rgba(0,0,0,.65),inset 0 0 0 2px rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;pointer-events:none}
+#gearStick .gk b{font:400 15px/1 var(--display);color:#fff}#gearStick .gk.in b{color:#ffd23f}
+#gearStick .gs-hint{position:absolute;left:-10px;right:-10px;bottom:-17px;text-align:center;font:800 9px var(--ui);color:#cfd3d6;text-shadow:0 1px 0 #000;white-space:nowrap}#gearStick .gs-hint kbd{font-size:9px;padding:0 4px}
+body.touchmode #gearStick{right:calc(196px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:104px;height:104px}body.touchmode #gearStick .gs-hint{display:none}
 #tbRadio{right:calc(76px + env(safe-area-inset-right));bottom:calc(178px + env(safe-area-inset-bottom))}
 #tbFire{display:none;right:calc(92px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:72px;height:72px;background:rgba(212,32,42,.85);font-size:15px}
 body.armed #tbFire{display:block}
@@ -873,7 +883,7 @@ body.jet #tbHB,body.jet #tbHorn,body.jet #tbRadio{display:none!important}
 #tbMis{right:calc(110px + env(safe-area-inset-right));bottom:calc(120px + env(safe-area-inset-bottom));background:rgba(212,120,32,.85)}
 #tbFlare{right:calc(14px + env(safe-area-inset-right));bottom:calc(146px + env(safe-area-inset-bottom))}
 #tbTilt{right:calc(76px + env(safe-area-inset-right));bottom:calc(200px + env(safe-area-inset-bottom))}#tbTilt.on{background:rgba(63,224,112,.8);color:#111}
-body.driving #tbFire{right:calc(252px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom))}
+body.driving #tbFire{right:calc(312px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom))}
 .tb.mash{width:116px;height:116px;font-size:17px;top:46%;margin-top:-58px;background:rgba(212,32,42,.8)}
 #tbUpL{left:22%}#tbUpR{right:22%}
 @media (orientation:portrait){
@@ -895,9 +905,8 @@ body.driving #tbFire{right:calc(252px + env(safe-area-inset-right));bottom:calc(
   #tbHorn{right:14px;bottom:calc(146px + env(safe-area-inset-bottom))}
   #tbCam{right:186px;bottom:calc(30px + env(safe-area-inset-bottom))}
   #tbRadio{right:186px;bottom:calc(90px + env(safe-area-inset-bottom))}
-  #tbGearDn{right:14px;bottom:calc(204px + env(safe-area-inset-bottom))}
-  #tbGearUp{right:14px;bottom:calc(258px + env(safe-area-inset-bottom))}
-  body.driving #tbFire{right:110px;bottom:calc(196px + env(safe-area-inset-bottom))}
+  body.driving #tbFire{right:124px;bottom:calc(196px + env(safe-area-inset-bottom))}
+  body.touchmode #gearStick{right:12px;bottom:calc(200px + env(safe-area-inset-bottom))}
   #tbUpL{left:8%}#tbUpR{right:8%}
 }
 </style>
@@ -921,8 +930,6 @@ body.driving #tbFire{right:calc(252px + env(safe-area-inset-right));bottom:calc(
   <button class="tb drv sm" id="tbHB" type="button">H/brake</button>
   <button class="tb drv sm" id="tbHorn" type="button">Horn</button>
   <button class="tb drv sm" id="tbCam" type="button">Cam</button>
-  <button class="tb drv sm" id="tbGearUp" type="button" aria-label="Change up a gear">Gear ▲</button>
-  <button class="tb drv sm" id="tbGearDn" type="button" aria-label="Change down a gear">Gear ▼</button>
   <button class="tb drv sm" id="tbRadio" type="button">Radio</button>
   <button class="tb" id="tbFire" type="button">Fire</button>
   <button class="tb" id="tbAim" type="button">Aim</button>
@@ -7695,6 +7702,7 @@ const Cars = {
         const A = q(a0), B = q(a1); INST.cylAB(A[0], A[1], A[2], B[0], B[1], B[2], 1.8, hexc('#18181a'));
       }
       INST.cylAB(p[0], p[1], p[2], p[0] + F[0] * 30, p[1] + F[1] * 30, p[2] - 10, 2.2, hexc('#18181a'));
+      if (c.gb && c.player && !T.bus && !T.float && typeof GearStick !== 'undefined') GearStick.draw3d(c, P, F, R, U, dashX, seatY, cl + bh);
       if (!T.box && !T.bus && !T.float && !T.tractor) { const [cx2, cl3, ch] = T.cab; box(cx2, 0, cl + bh + ch - 6, cl3 * 0.9, W * 0.8, 3, hexc('#3a3a3e')); }
     }
   },
@@ -8389,7 +8397,7 @@ function carInterior(B, T, a0, a1, belt, roof, cl, hw, rear, o = {}) {
   B.box(dashX - 54, -14, belt - 30, dashX - 46, 14, belt - 4, VM.intDark);
   B.box(dashX - 54.6, -10, belt - 22, dashX - 54, 10, belt - 12, VM.screen);
   B.box(ex - 30, -10, fl, dashX - 50, 10, fl + 22, VM.dash);
-  B.cyl([ex + 12, 0, fl + 22], [ex + 16, 0, fl + 38], 1.6, VM.intChrome, 6); B.box(ex + 13, -3, fl + 36, ex + 19, 3, fl + 42, VM.intDark);
+  /* the gear stick is drawn live (24k_gearstick.js) so it moves through its gates */
   /* front seats */
   for (const sy of o.single ? [ey] : [ey, -ey]) {
     B.box(ex - 34, sy - 23, fl + 14, ex + 14, sy + 23, fl + 30, VM.seat);
@@ -8401,7 +8409,7 @@ function carInterior(B, T, a0, a1, belt, roof, cl, hw, rear, o = {}) {
   const rx = o.rx !== undefined ? o.rx : a1 - 30;
   B.box(rx - 2, -11, roof - 15, rx + 2, 11, roof - 7, VM.intDark); B.box(rx - 1, -1.5, roof - 7, rx + 1, 1.5, roof - 1, VM.intDark);
   for (const s of [-1, 1]) B.obox(rx - 12, s * ey, roof - 6, 10, 18, 1.2, 0.5, 0, VM.liner);
-  const meta = { eye: [ex, ey, ez], swheel: [ex + 38, ey, belt - 2], gauge: [gx - 0.6, ey, belt + 0.5], dashX };
+  const meta = { eye: [ex, ey, ez], swheel: [ex + 38, ey, belt - 2], gauge: [gx - 0.6, ey, belt + 0.5], dashX, stick: ey === 0 ? null : [Math.min(ex + 36, dashX - 52), Math.sign(ey) * 6, fl + 22], stickUp: clamp(ez - fl - 40, 30, 46), stickLean: Math.sign(ey) };
   return { B, meta };
 }
 /* boxy vans and buses: walls with real window holes */
@@ -8688,6 +8696,7 @@ function drawCarM(c, inside) {
     const th = Math.PI * 1.25 - k * Math.PI * 1.5, cpt = P(g[0] - 0.6, g[1] + dy, g[2]), tip = vadd(vadd(cpt, R, Math.cos(th) * -5), U, Math.sin(th) * 5);
     INST.cylAB(cpt[0], cpt[1], cpt[2], tip[0], tip[1], tip[2], 0.45, hexc('#e83020'), EXT(255, Sky.night > 0.3 ? 200 : 0));
   }
+  if (m.stick && c.player && c.gb && typeof GearStick !== 'undefined') GearStick.draw3dM(c, P, U, m.stick, m.stickUp, m.stickLean);
 }
 function drawJetM(c, inside) {
   const M = Models.get(c.type); if (!M || !M.ext) return drawJet(c, inside);
@@ -13749,7 +13758,7 @@ const UI = {
       const h = !Settings.tips ? '' : p.inCar && p.inCar.T.kind === 'jet' ? '<kbd>W</kbd><kbd>S</kbd> throttle · mouse to fly · <kbd>Space</kbd> cannon · <kbd>RMB</kbd>/<kbd>E</kbd> missile · <kbd>R</kbd> flares · <kbd>G</kbd> gear · <kbd>Q</kbd> panel · <kbd>V</kbd> camera · <kbd>F</kbd> eject'
         : p.inCar && p.inCar.T.gun ? '<kbd>W</kbd><kbd>S</kbd> engines <kbd>A</kbd><kbd>D</kbd> helm · look with the mouse · <kbd>Space</kbd> or click fires the deck gun · <kbd>F</kbd> get off'
         : p.inCar && p.inCar.T.navy ? '<kbd>W</kbd><kbd>S</kbd> engines <kbd>A</kbd><kbd>D</kbd> helm · look with the mouse · <kbd>F</kbd> get off'
-        : p.inCar ? '<kbd>W</kbd><kbd>S</kbd> drive <kbd>A</kbd><kbd>D</kbd> steer <kbd>Space</kbd> handbrake <kbd>Shift</kbd><kbd>Ctrl</kbd> gears <kbd>H</kbd> horn <kbd>R</kbd> radio <kbd>V</kbd> camera <kbd>F</kbd> get out'
+        : p.inCar ? '<kbd>W</kbd><kbd>S</kbd> drive <kbd>A</kbd><kbd>D</kbd> steer <kbd>Space</kbd> handbrake <kbd>C</kbd>+mouse gear stick <kbd>Shift</kbd><kbd>Ctrl</kbd> up/down <kbd>H</kbd> horn <kbd>R</kbd> radio <kbd>V</kbd> camera <kbd>F</kbd> get out'
         : GW ? '<kbd>LMB</kbd> fire · hold <kbd>RMB</kbd> aim down the sights · <kbd>X</kbd> throw it · <kbd>E</kbd> use · <kbd>F</kbd> car · <kbd>M</kbd> map'
         : Input.combat ? 'Mouse: sword · <kbd>LMB</kbd> grip · <kbd>Wheel</kbd> reach · <kbd>Q</kbd> half · hold <kbd>RMB</kbd> guard (parry) · <kbd>G</kbd> shove · <kbd>R</kbd> lower'
           : '<kbd>R</kbd> sword up · <kbd>E</kbd> talk/use · <kbd>F</kbd> car · <kbd>M</kbd> map · <kbd>J</kbd> journal · <kbd>Esc</kbd> pause';
@@ -14082,31 +14091,33 @@ const CarSys = {
     if (G.shiftT > 0) G.shiftT -= h;
     if (G.limT > 0) G.limT -= h;
     if (G.grindT > 0) G.grindT -= h;
+    /* the clutch is down while you hold C or have hold of the gear stick */
+    const clutch = !!(G.clutch || G.drag);
     /* at a standstill: hold the brake and it finds reverse, press the gas and it finds first */
     const still = v < 60;
-    if (thr < 0 && still && G.gear >= 0 && !S.off) { G.revT += h; if (G.revT > 0.3) { G.gear = -1; G.shiftT = 0.25; G.revT = 0; this.clunk(); } }
+    if (thr < 0 && still && G.gear >= 0 && !S.off && !clutch) { G.revT += h; if (G.revT > 0.3) { G.gear = -1; G.shiftT = 0.25; G.revT = 0; this.clunk(); } }
     else G.revT = 0;
-    if (thr > 0 && still && G.gear <= 0 && !S.off) { G.gear = 1; G.shiftT = 0.2; this.clunk(); }
+    if (thr > 0 && still && G.gear <= 0 && !S.off && !clutch) { G.gear = 1; G.shiftT = 0.2; this.clunk(); }
     let gas = 0, brake = 0;
     if (G.gear === -1) { if (thr < 0) gas = -thr; else if (thr > 0) brake = thr; }
     else if (thr > 0) gas = thr; else if (thr < 0) brake = -thr;
     /* the rev counter */
     let rpm = this.rpmAt(c, G.gear, v);
-    if (G.gear === 0 || S.off) rpm = S.off ? 0 : lerp(G.rpm, gas ? 0.95 : 0.12, Math.min(1, h * (gas ? 3 : 2)));
+    if (G.gear === 0 || S.off || clutch) rpm = S.off ? 0 : lerp(G.rpm, gas ? 0.95 : 0.12, Math.min(1, h * (gas ? 3 : 2)));
     else if (G.gear <= 2) rpm = Math.max(rpm, gas ? 0.3 + gas * 0.08 : 0.12); /* slipping the clutch */
     G.rpm = lerp(G.rpm, Math.min(1.15, rpm), Math.min(1, h * 14));
     /* stalls: crawling in third or above, or stopping in gear */
-    if (!S.off && G.gear >= 3 && v < 110 && rpm < 0.12) this.stall(c, G.gear >= 3 && gas ? 'Stalled. Pulling away in ' + this.name(G.gear) + '? Knock it down to first (Ctrl).' : 'Stalled. You stopped in ' + this.name(G.gear) + '.');
+    if (!S.off && !clutch && G.gear >= 3 && v < 110 && rpm < 0.12) this.stall(c, G.gear >= 3 && gas ? 'Stalled. Pulling away in ' + this.name(G.gear) + '? Knock it down to first (Ctrl).' : 'Stalled. You stopped in ' + this.name(G.gear) + '.');
     if (S.off) {
       if (S.crankT > 0) { S.crankT -= h; if (S.crankT <= 0) { S.off = false; FX.text(c.x, c.y, c.z + c.T.H + 40, 'VROOM', '#c9c9c9', 13); } }
       else if (gas > 0) {
-        if (G.gear <= 2) { S.crankT = 0.8; sfx('uiClick', { vol: 0.5, rate: 0.4 }); FX.text(c.x, c.y, c.z + c.T.H + 40, 'rur-rur-rur', '#c9c9c9', 13); }
-        else if (Game.realTime > S.warned) { S.warned = Game.realTime + 3; UI.toast('It won’t start in ' + this.name(G.gear) + '. Ctrl to change down to first.', 2.4); }
+        if (G.gear <= 2 || clutch) { S.crankT = 0.8; sfx('uiClick', { vol: 0.5, rate: 0.4 }); FX.text(c.x, c.y, c.z + c.T.H + 40, 'rur-rur-rur', '#c9c9c9', 13); }
+        else if (Game.realTime > S.warned) { S.warned = Game.realTime + 3; UI.toast('It won’t start in ' + this.name(G.gear) + '. Hold the clutch (C), or knock it into first.', 2.4); }
       }
       return { drive: 0, brake, gas: 0 };
     }
     let k = 0;
-    if (G.gear !== 0 && G.shiftT <= 0 && gas > 0) {
+    if (!clutch && G.gear !== 0 && G.shiftT <= 0 && gas > 0) {
       const r = Math.min(rpm, 1);
       k = (G.gear === -1 ? 1.25 : tq[G.gear - 1]) * (0.7 + 0.9 * r - 0.75 * r * r);
       if (rpm >= 1) { k = 0; if (G.limT <= 0) { G.limT = 0.14; G.rpm = 0.93; } } /* bouncing off the limiter */
@@ -14114,7 +14125,7 @@ const CarSys = {
     }
     let drive = gas * k * H.A * (G.gear === -1 ? -1 : 1);
     /* engine braking when you lift off */
-    if (!gas && G.gear > 0 && G.shiftT <= 0 && v > 60) drive -= Math.sign(vf) * H.A * 0.1 * tq[G.gear - 1] * Math.min(1, rpm);
+    if (!clutch && !gas && G.gear > 0 && G.shiftT <= 0 && v > 60) drive -= Math.sign(vf) * H.A * 0.1 * tq[G.gear - 1] * Math.min(1, rpm);
     return { drive, brake, gas };
   },
   name(g) { return g === -1 ? 'reverse' : g === 0 ? 'neutral' : ['first', 'second', 'third', 'fourth', 'fifth'][g - 1]; },
@@ -14125,23 +14136,33 @@ const CarSys = {
     FX.text(c.x, c.y, c.z + c.T.H + 40, 'STALLED', '#c9c9c9', 15); sfx('hitBlunt', { vol: 0.4, rate: 0.5 });
     if (c.player && Game.realTime > (S.stallMsg || 0)) { S.stallMsg = Game.realTime + 8; UI.toast(msg + ' Then press the gas to start her up.', 3.2); }
   },
-  shift(c, d) {
-    const G = c.gb; if (!G) return;
+  /* put it in a gear: false if the gearbox won't have it */
+  select(c, n) {
+    const G = c.gb; if (!G) return false;
+    if (n === G.gear) return true;
     const S = c.cs, v = Math.abs(c.speed);
-    let n = G.gear + d;
-    if (n > G.n || n < -1) return;
-    if (n === -1 && v > 120) return this.grind(c, 'Not into reverse at this speed. You’ll leave the gearbox on the road.');
-    if (n === 1 && G.gear === -1 && v > 120) return this.grind(c, 'Stop first, then first.');
-    if (d < 0 && n >= 1) {
-      const r = this.rpmAt(c, n, v);
-      if (r > 1.3) return this.grind(c, `CRUNCH. ${this.name(n)[0].toUpperCase() + this.name(n).slice(1)} at this speed? The gearbox says no.`);
+    if (n === -1 && v > 120) { this.grind(c, 'Not into reverse at this speed. You’ll leave the gearbox on the road.'); return false; }
+    if (n >= 1 && c.speed < -120) { this.grind(c, 'You’re still rolling backwards. Stop first.'); return false; }
+    if (n >= 1) {
+      const r = this.rpmAt(c, n, v), nm = this.name(n);
+      if (r > 1.3) { this.grind(c, `CRUNCH. ${nm[0].toUpperCase() + nm.slice(1)} at this speed? The gearbox says no.`); return false; }
       if (r > 1.02) { /* a money shift: the engine screams and the driven wheels lock for a moment */
         S.engine = Math.max(0, S.engine - 6); Handling.spec(c).lock = 0.35;
         FX.text(c.x, c.y, c.z + c.T.H + 40, 'SCREEEAM', '#ff8a3d', 15); Cam.shake(c.player ? 0.25 : 0);
         if (c.player && Game.realTime > (S.moneyMsg || 0)) { S.moneyMsg = Game.realTime + 12; UI.toast('Too low a gear for this speed: the wheels lock and the engine screams. That cost you some engine.', 3); }
       }
     }
-    G.gear = n; G.shiftT = n === 0 ? 0 : 0.18; this.clunk();
+    G.gear = n; G.shiftT = n === 0 ? 0 : 0.18; if (n !== 0) this.clunk();
+    return true;
+  },
+  /* Shift and Ctrl: one gear up or down, through neutral to reverse */
+  shift(c, d) {
+    const G = c.gb; if (!G || G.drag) return;
+    let n = G.gear + d;
+    /* from neutral on the move, Shift finds a gear that suits the speed */
+    if (G.gear === 0 && d > 0) { const v = Math.abs(c.speed); n = 1; while (n < G.n && this.rpmAt(c, n, v) > 0.92) n++; }
+    if (n > G.n || n < -1) return;
+    this.select(c, n);
   },
   grind(c, msg) {
     const G = c.gb; if (G.grindT > 0) return; G.grindT = 0.5;
@@ -15708,21 +15729,6 @@ Game.camera = function (dt) {
   if (k > 0.6) { const j = (k - 0.6) * 0.004; Cam.pitch += rand(-j, j); Cam.yaw += rand(-j, j); }
 };
 
-/* touch: two gear buttons beside the pedals, shown only in a road car */
-(function gearButtons() {
-  const up = document.getElementById('tbGearUp'), dn = document.getElementById('tbGearDn');
-  const bind = (el, d) => {
-    if (!el) return;
-    el.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); e.stopPropagation(); el.classList.add('pressed');
-      const p = Game.player; if (Game.mode === 'play' && p && CarSys.road(p.inCar)) { CarSys.init(p.inCar); CarSys.shift(p.inCar, d); }
-    });
-    const u = () => el.classList.remove('pressed');
-    el.addEventListener('pointerup', u); el.addEventListener('pointercancel', u); el.addEventListener('contextmenu', (e) => e.preventDefault());
-  };
-  bind(up, 1); bind(dn, -1);
-})();
-
 /* ---- 24j_drunk.js ---- */
 /* ================= getting drunk =================
    A drink goes into your stomach and soaks into your blood over half a minute or so (shots and whisky
@@ -16070,6 +16076,160 @@ Game.interactScan = function () {
   if (this.inter || !p || p.inCar || !(Life.inv.cans > 0) || Drunk.idleT < 1.2 || this.inCombat() || !Drunk.active()) return;
   this.inter = { x: p.x, y: p.y, d: 500, label: `Crack open a can (B) · ${Life.inv.cans} left`, fn: () => Drunk.crackCan() };
 };
+
+/* ---- 24k_gearstick.js ---- */
+/* ================= the gear stick: an H-pattern you push through the gates =================
+     1   3   5          bus and tractor:   1   3
+     |---|---|                             |---|
+     2   4   R                             2   R
+   Drag the knob on screen (mouse or finger), or hold C for the clutch and move the mouse. While you hold
+   the stick or the clutch the engine is disengaged. Push the knob all the way into a gate to engage that
+   gear; let go short of one and it springs back to neutral. The gearbox refuses a gear it can't take at
+   this speed and the gate stays shut until you come back to neutral. Shift and Ctrl still change one gear
+   at a time, and the stick follows. The same stick moves between the seats in the cockpit. */
+const GEAR_H = {
+  5: { cols: [-1, 0, 1], at: { '-1,-1': 1, '-1,1': 2, '0,-1': 3, '0,1': 4, '1,-1': 5, '1,1': -1 } },
+  3: { cols: [-1, 1], at: { '-1,-1': 1, '-1,1': 2, '1,-1': 3, '1,1': -1 } },
+};
+const GS_R = 40; /* gate half-size in the widget's 120-unit box */
+const GearStick = {
+  el: null, knob: null, svg: null, shaft: null, layout: 0, last: '', car: null, ptr: null,
+  H(G) { return GEAR_H[G.n === 3 ? 3 : 5]; },
+  pos(G, g) { if (g === 0) return [0, 0]; for (const k in this.H(G).at) if (this.H(G).at[k] === g) return k.split(',').map(Number); return [0, 0]; },
+  gearAt(G, col, sy) { return this.H(G).at[`${col},${sy}`]; },
+  nearest(G, x) { let b = 0, bd = 9; for (const c of this.H(G).cols) { const d = Math.abs(c - x); if (d < bd) { bd = d; b = c; } } return b; },
+  state(c) { const G = c.gb; if (G.kx === undefined) { const [x, y] = this.pos(G, G.gear); G.kx = x; G.ky = y; } return G; },
+  /* move the knob toward a point, staying inside the slots */
+  aim(c, tx, ty) {
+    const G = this.state(c);
+    tx = clamp(tx, -1, 1); ty = clamp(ty, -1, 1);
+    let kx, ky;
+    if (Math.abs(G.ky) > 0.15) { /* in a gate: up and down only, unless you come back to the middle */
+      if (Math.abs(ty) > 0.18 || Math.abs(tx - G.kx) < 0.3) { kx = G.kx; ky = ty; } else { kx = tx; ky = 0; }
+    } else { /* across the neutral plane, and into a gate when you're lined up with one */
+      const col = this.nearest(G, tx);
+      if (Math.abs(ty) > 0.18 && Math.abs(tx - col) < 0.35) { kx = col; ky = ty; } else { kx = tx; ky = 0; }
+    }
+    if (Math.abs(ky) > 0.15) {
+      const want = this.gearAt(G, kx, Math.sign(ky));
+      if (want === undefined) ky = 0;
+      else if (G.block === want) ky = Math.sign(ky) * Math.min(Math.abs(ky), 0.45);
+      else if (Math.abs(ky) >= 0.75 && G.gear !== want && !CarSys.select(c, want)) { G.block = want; ky = Math.sign(ky) * 0.45; }
+    } else G.block = null;
+    if (Math.abs(ky) < 0.6 && G.gear !== 0) CarSys.select(c, 0);
+    G.kx = kx; G.ky = ky;
+  },
+  grab(c) { const G = this.state(c); G.drag = true; },
+  letGo(c) {
+    const G = c && c.gb; if (!G) return;
+    G.drag = false; G.grab = false;
+    if (G.gear !== 0 && Math.abs(G.ky) >= 0.6) G.ky = Math.sign(G.ky);
+    else { if (G.gear !== 0) CarSys.select(c, 0); G.block = null; }
+  },
+  /* not being held: the knob travels to wherever the gear is, through the neutral plane */
+  animate(c, dt) {
+    const G = this.state(c); if (G.drag) return;
+    const [tx, ty] = this.pos(G, G.gear), sp = dt * 9, step = (a, b) => a + clamp(b - a, -sp, sp);
+    if (Math.abs(G.kx - tx) > 0.01 && Math.abs(G.ky) > 0.01) G.ky = step(G.ky, 0);
+    else if (Math.abs(G.kx - tx) > 0.01) { G.kx = step(G.kx, tx); G.ky = 0; }
+    else { G.kx = tx; G.ky = step(G.ky, ty); }
+  },
+  /* ---------- the on-screen stick ---------- */
+  build() {
+    if (this.el) return;
+    const el = document.createElement('div');
+    el.id = 'gearStick'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Gear stick: drag the knob through the gates');
+    el.innerHTML = '<svg viewBox="-60 -60 120 120" aria-hidden="true"><g class="slots"></g><line class="shaft" x1="0" y1="0" x2="0" y2="0"/><circle class="boot" r="9"/></svg><div class="gk"><b>N</b></div><small class="gs-hint"><kbd>C</kbd> clutch · <kbd>Q</kbd> free mouse</small>';
+    document.body.appendChild(el);
+    this.el = el; this.knob = el.querySelector('.gk'); this.svg = el.querySelector('.slots'); this.shaft = el.querySelector('.shaft');
+    const toStick = (e) => { const r = el.getBoundingClientRect(), s = r.width / 120; return [(e.clientX - (r.left + r.width / 2)) / s / GS_R, (e.clientY - (r.top + r.height / 2)) / s / GS_R]; };
+    el.addEventListener('pointerdown', (e) => {
+      const p = Game.player, c = p && p.inCar; if (Game.mode !== 'play' || !CarSys.road(c)) return;
+      e.preventDefault(); e.stopPropagation(); AudioSys.init();
+      try { el.setPointerCapture(e.pointerId); } catch { /* fine without */ }
+      this.ptr = e.pointerId; CarSys.init(c); this.grab(c); el.classList.add('held');
+      const [x, y] = toStick(e); this.aim(c, x, y);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== this.ptr) return; const p = Game.player, c = p && p.inCar; if (!CarSys.road(c)) return;
+      e.preventDefault(); const [x, y] = toStick(e); this.aim(c, x, y);
+    });
+    const up = (e) => { if (e.pointerId !== this.ptr) return; this.ptr = null; el.classList.remove('held'); const p = Game.player; this.letGo(p && p.inCar); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  },
+  drawGates(G) {
+    const H = this.H(G), xs = H.cols.map((c) => c * GS_R), x0 = Math.min(...xs), x1 = Math.max(...xs);
+    const d = `M${x0} 0H${x1}${xs.map((x) => `M${x} ${-GS_R}V${GS_R}`).join('')}`;
+    let s = `<path class="slot" d="${d}"/><path class="slot2" d="${d}"/>`;
+    for (const k in H.at) { const [cx, cy] = k.split(',').map(Number), g = H.at[k]; s += `<text x="${cx * GS_R}" y="${cy * (GS_R + 13) + 4}" data-g="${g}">${g === -1 ? 'R' : g}</text>`; }
+    this.svg.innerHTML = s; this.layout = G.n;
+  },
+  update(dt) {
+    const p = Game.player, c = p && p.inCar, road = CarSys.road(c) && Game.mode === 'play';
+    if (this.car && this.car !== c) { const O = this.car.gb; if (O) { O.drag = O.grab = O.clutch = false; } this.car = null; }
+    if (!road) return;
+    this.build(); CarSys.init(c); this.car = c;
+    const G = this.state(c);
+    if (this.layout !== G.n) { this.drawGates(G); this.last = ''; }
+    this.animate(c, dt);
+    const key = `${Math.round(G.kx * 50)}|${Math.round(G.ky * 50)}|${G.gear}|${c.cs.off ? 1 : 0}|${G.block}|${G.clutch ? 1 : 0}`;
+    if (key === this.last) return; this.last = key;
+    const lx = 50 + G.kx * GS_R / 1.2, ly = 50 + G.ky * GS_R / 1.2;
+    this.knob.style.left = `${lx}%`; this.knob.style.top = `${ly}%`;
+    this.shaft.setAttribute('x2', (G.kx * GS_R).toFixed(1)); this.shaft.setAttribute('y2', (G.ky * GS_R).toFixed(1));
+    this.knob.firstChild.textContent = c.cs.off ? '–' : G.gear === -1 ? 'R' : G.gear === 0 ? 'N' : String(G.gear);
+    this.knob.classList.toggle('in', G.gear !== 0);
+    for (const t of this.svg.querySelectorAll('text')) { const g = +t.dataset.g; t.classList.toggle('on', g === G.gear); t.classList.toggle('shut', g === G.block); }
+    this.el.classList.toggle('clutch', !!(G.clutch || G.drag));
+  },
+  /* ---------- C: the clutch, and the mouse moves the stick while you hold it ---------- */
+  clutch(down) {
+    const p = Game.player, c = p && p.inCar; if (!CarSys.road(c)) return;
+    CarSys.init(c); const G = this.state(c);
+    if (down) { G.clutch = true; G.grab = true; G.drag = true; G.px = G.kx; G.py = G.ky; }
+    else { G.clutch = false; if (G.grab) this.letGo(c); }
+  },
+  mouse(dx, dy) {
+    const p = Game.player, c = p && p.inCar; if (!CarSys.road(c) || !c.gb || !c.gb.grab) return false;
+    const G = c.gb;
+    G.px = clamp(G.px + dx / 70, -1.2, 1.2); G.py = clamp(G.py + dy / 70, -1.2, 1.2);
+    this.aim(c, G.px, G.py);
+    G.px = G.kx + clamp(G.px - G.kx, -0.4, 0.4); G.py = G.ky + clamp(G.py - G.ky, -0.4, 0.4);
+    return true;
+  },
+  /* ---------- in the cockpit: a lever, a boot and a knob between the seats ---------- */
+  draw3dM(c, P, U, base, up, lean) {
+    const G = c.gb; if (G.kx === undefined) return;
+    /* leaning back toward the driver, like a real one; the knob travels with the gates */
+    const [bx, by, bz] = base, b = P(bx, by, bz), t = P(bx - 5 - G.ky * 7, by + lean * 4 + G.kx * 6, bz + up), held = G.drag || G.clutch;
+    INST.coneAB(b[0], b[1], b[2], b[0] + U[0] * 9, b[1] + U[1] * 9, b[2] + U[2] * 9, 8, hexc('#161618'), undefined, 3);
+    INST.cylAB(b[0], b[1], b[2], t[0], t[1], t[2], 1.3, hexc('#b8bcc2'));
+    INST.cylAB(t[0] - U[0] * 2, t[1] - U[1] * 2, t[2] - U[2] * 2, t[0] + U[0] * 0.5, t[1] + U[1] * 0.5, t[2] + U[2] * 0.5, 2.3, hexc('#d6d9de'));
+    INST.sphere(t[0] + U[0] * 2.6, t[1] + U[1] * 2.6, t[2] + U[2] * 2.6, 3.5, hexc(held ? '#6a6d74' : '#41434a'));
+  },
+  draw3d(c, P, F, R, U, dashX, seatY, floor) {
+    const G = c.gb; if (!G || G.kx === undefined) return;
+    const bx = dashX - 28, by = seatY - c.T.W * 0.22, bz = floor;
+    const base = P(bx, by, bz), top = P(bx - G.ky * 6, by + G.kx * 5, bz + 17);
+    INST.coneAB(base[0], base[1], base[2], base[0] + U[0] * 7, base[1] + U[1] * 7, base[2] + U[2] * 7, 6, hexc('#1c1c1e'), undefined, 2.5);
+    INST.cylAB(base[0], base[1], base[2], top[0], top[1], top[2], 1.1, hexc('#9a9ca0'));
+    INST.sphere(top[0], top[1], top[2] + 1.5, 3.6, hexc(G.drag || G.clutch ? '#3a3a3e' : '#151517'));
+  },
+};
+const _frameGS = Game.frame;
+Game.frame = function (dt) { _frameGS.call(this, dt); GearStick.update(dt); };
+const _mouseGS = Input.mouseDelta;
+Input.mouseDelta = function (dx, dy) { if (GearStick.mouse(dx, dy)) return; return _mouseGS.call(this, dx, dy); };
+window.addEventListener('keydown', (e) => { if (e.code === 'KeyC' && !e.repeat && Game.mode === 'play' && !Game.paused) GearStick.clutch(true); });
+window.addEventListener('keyup', (e) => { if (e.code === 'KeyC') GearStick.clutch(false); });
+/* Q in a road car frees the mouse pointer so you can grab the knob; click the road to look around again */
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'KeyQ' || e.repeat || Game.mode !== 'play' || Game.paused) return;
+  const p = Game.player; if (!p || !CarSys.road(p.inCar)) return;
+  if (document.pointerLockElement) { Input.releasePointer(); UI.toast('Mouse free: grab the gear stick and drag it through the gates. Click the road to look around again.', 3); }
+});
+window.addEventListener('blur', () => GearStick.clutch(false));
 
 /* ---- 25_main.js ---- */
 /* ================= boot + main loop ================= */
