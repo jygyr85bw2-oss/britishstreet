@@ -2,7 +2,7 @@
 
 A first-person open-world stickman gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, fighter jets from six countries, warships and a carrier, a six-star wanted level, a pier casino, an AI Lab and locals with minds of their own.
 
-**Play it:** once GitHub Pages is switched on (below), the game lives at `https://YOUR-USERNAME.github.io/REPO-NAME/`.
+**Play it:** https://jygyr85bw2-oss.github.io/britishstreet/
 
 The whole game is one file, `index.html`. There is nothing to install or build: open it in a browser, or host it anywhere that serves static files.
 
