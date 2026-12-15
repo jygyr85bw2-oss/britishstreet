@@ -170,7 +170,8 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
         <tr><td><kbd>Space</kbd></td><td>Handbrake. Excellent for handbrake turns and hitting lamp posts.</td></tr>
         <tr><td><kbd>H</kbd> / <kbd>R</kbd> / <kbd>V</kbd></td><td>Horn / change radio station / cockpit or chase camera.</td></tr>
         <tr><td><kbd>F</kbd></td><td>Get out. Do it at speed and you&rsquo;ll bail out onto the tarmac.</td></tr>
-        <tr><td><kbd>G</kbd></td><td>Switch between automatic and manual gears. In manual, <kbd>Shift</kbd> changes up and <kbd>Ctrl</kbd> down. Too high a gear and she bogs down; too low and she hits the limiter.</td></tr>
+        <tr><td><kbd>Shift</kbd> / <kbd>Ctrl</kbd></td><td>Change up / down a gear. Every car is a manual: the gas finds first from a standstill and holding the brake finds reverse, but the rest is up to you. Change up near the red line. Too high a gear and she bogs down; stop in third or above and she stalls (knock it down to first, then press the gas). Too low a gear at speed locks the wheels and costs you engine. Touch: Gear ▲ and ▼.</td></tr>
+        <tr><td>Grip</td><td>There isn&rsquo;t much. Floor it in first and the wheels spin; turn in too fast and the front ploughs on; lift or brake mid-corner and the back steps out (steer into the slide). The wheel takes a moment to wind on and gives less lock at speed. Rain, grass and sand are worse, and in the wet the brakes lock.</td></tr>
         <tr><td>Petrol</td><td>Cars burn petrol. Fill up at a petrol station (purple on the map) or Dave&rsquo;s, or carry a jerry can from the DIY shop. Crashes knock the engine, pop tyres and smash headlights: Dave fixes the lot, and tyre weld patches a flat at the roadside (<kbd>E</kbd> in the car).</td></tr>
         <tr><td><kbd>E</kbd></td><td>In a black cab: taxi work. In Mr Wobbly&rsquo;s van: an ice cream round.</td></tr>
         <tr><td>Boats</td><td>Same as cars. Jet skis by the pier, speedboats at the slipway, RIBs and a warship at the naval dock. On the warship, <kbd>Space</kbd> or a click fires the deck gun where you&rsquo;re looking.</td></tr>
@@ -180,6 +181,7 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
         <tr><td>Jets</td><td><kbd>W</kbd>/<kbd>S</kbd> throttle. Point the camera with the mouse (or <kbd>A</kbd>/<kbd>D</kbd> and arrow keys) and the jet follows. Full throttle down the runway, then pull up. <kbd>Space</kbd> or click fires the cannon. <kbd>F</kbd> in the air ejects you, with a parachute.</td></tr>
       </tbody></table>
       <div class="tip"><b>Drive on the left.</b> Roundabouts go clockwise. Hitting people, police cars or the sea all have consequences.</div>
+      <div class="tip"><b>Don’t drink and drive.</b> The wheel wanders, you react late, and if a copper sees you weaving you get a star.</div>
     </div>
     <h3>Things nobody tells you</h3>
     <div class="tip"><b>Damage is speed.</b> A slow poke does nothing. The tip of a whipped sword does loads. Heads take the most.</div>
@@ -193,6 +195,7 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
     <div class="tip"><b>RAF Muddleton</b> is east of town. Trespassers get a warning, then soldiers. The jets and the warship are right there, though.</div>
     <div class="tip"><b>The Golden Pier Casino</b> is at the end of the pier: roulette, a fruit machine, blackjack, video poker, Crown and Anchor, and Higher or Lower. The bookies on the high street (gold on the map) run greyhound races and sell scratchcards, and so do corner shops. Casino Night on the menu is just the casino, with its own pot of money.</div>
     <div class="tip"><b>The streets aren’t safe.</b> Every so often something happens: a mugger with a knife wants your wallet (pay up, talk him down, fight or run), a pickpocket lifts your cash (catch him and you get it back), a handbag gets snatched, a drunk wants a fight, or someone comes up behind you with a knife. Hold your guard facing him and you catch his wrist; otherwise you’re shanked and bleeding. Nights and the estates are worse. Not everything is bad: hustlers run Find the Lady (don’t bet big, he cheats), chuggers want a minute for the donkeys, and sometimes you find a tenner.</div>
+    <div class="tip"><b>The pub.</b> Bitter, lager, scrumpy, wine, whisky and shots at the Rose &amp; Crown, cans from the corner shop (<kbd>B</kbd> cracks one open anywhere), tonic wine at the chemist. Drink soaks in over half a minute: tipsy, merry, drunk, hammered, wrecked. The world sways and doubles, you stagger and fall over, you hit harder and feel less, and lads take offence. Too much and you’re sick, then you black out and wake up somewhere: at home, in a cell, or in A&amp;E. Try the drinking contest (£10 to win £30), or get a round in. Then there’s the hangover: a fry-up, a cuppa or paracetamol helps.</div>
     <div class="tip"><b>More guns:</b> a machine pistol at Cash 4 Gold, and a sniper rifle (right click for the scope) and rocket launcher at Dave’s.</div>
     <div class="tip"><b>Sandbox</b> (from the menu) unlocks everything: press <kbd>B</kbd> or tap Toybox to spawn cars, boats, jets, guns and people, change the weather and switch off the police.</div>
     <div class="tip"><b>Back Alley Duel</b> is a side-on two-player fight on one screen: each player has their own buttons on their own side. Or play the computer, or the AI you trained.</div>
@@ -855,6 +858,9 @@ body.onfoot .tb.foot[hidden],body.driving .tb.drv[hidden]{display:none}
 #tbHB{right:calc(110px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom))}
 #tbHorn{right:calc(14px + env(safe-area-inset-right));bottom:calc(146px + env(safe-area-inset-bottom))}
 #tbCam{right:calc(176px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom))}
+#tbGearUp,#tbGearDn{display:none;font-size:11px;background:rgba(40,60,90,.8)}body.roadcar #tbGearUp,body.roadcar #tbGearDn{display:block}
+#tbGearUp{right:calc(196px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom))}
+#tbGearDn{right:calc(196px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
 #tbRadio{right:calc(76px + env(safe-area-inset-right));bottom:calc(178px + env(safe-area-inset-bottom))}
 #tbFire{display:none;right:calc(92px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:72px;height:72px;background:rgba(212,32,42,.85);font-size:15px}
 body.armed #tbFire{display:block}
@@ -867,7 +873,7 @@ body.jet #tbHB,body.jet #tbHorn,body.jet #tbRadio{display:none!important}
 #tbMis{right:calc(110px + env(safe-area-inset-right));bottom:calc(120px + env(safe-area-inset-bottom));background:rgba(212,120,32,.85)}
 #tbFlare{right:calc(14px + env(safe-area-inset-right));bottom:calc(146px + env(safe-area-inset-bottom))}
 #tbTilt{right:calc(76px + env(safe-area-inset-right));bottom:calc(200px + env(safe-area-inset-bottom))}#tbTilt.on{background:rgba(63,224,112,.8);color:#111}
-body.driving #tbFire{right:calc(200px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom))}
+body.driving #tbFire{right:calc(252px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom))}
 .tb.mash{width:116px;height:116px;font-size:17px;top:46%;margin-top:-58px;background:rgba(212,32,42,.8)}
 #tbUpL{left:22%}#tbUpR{right:22%}
 @media (orientation:portrait){
@@ -889,6 +895,9 @@ body.driving #tbFire{right:calc(200px + env(safe-area-inset-right));bottom:calc(
   #tbHorn{right:14px;bottom:calc(146px + env(safe-area-inset-bottom))}
   #tbCam{right:186px;bottom:calc(30px + env(safe-area-inset-bottom))}
   #tbRadio{right:186px;bottom:calc(90px + env(safe-area-inset-bottom))}
+  #tbGearDn{right:14px;bottom:calc(204px + env(safe-area-inset-bottom))}
+  #tbGearUp{right:14px;bottom:calc(258px + env(safe-area-inset-bottom))}
+  body.driving #tbFire{right:110px;bottom:calc(196px + env(safe-area-inset-bottom))}
   #tbUpL{left:8%}#tbUpR{right:8%}
 }
 </style>
@@ -912,6 +921,8 @@ body.driving #tbFire{right:calc(200px + env(safe-area-inset-right));bottom:calc(
   <button class="tb drv sm" id="tbHB" type="button">H/brake</button>
   <button class="tb drv sm" id="tbHorn" type="button">Horn</button>
   <button class="tb drv sm" id="tbCam" type="button">Cam</button>
+  <button class="tb drv sm" id="tbGearUp" type="button" aria-label="Change up a gear">Gear ▲</button>
+  <button class="tb drv sm" id="tbGearDn" type="button" aria-label="Change down a gear">Gear ▼</button>
   <button class="tb drv sm" id="tbRadio" type="button">Radio</button>
   <button class="tb" id="tbFire" type="button">Fire</button>
   <button class="tb" id="tbAim" type="button">Aim</button>
@@ -4771,6 +4782,7 @@ const FX = {
   spark(x, y, z, n) { for (let i = 0; i < n; i++) { const a = rand(0, TAU), sp = rand(150, 520); this.add(1, x, y, z, Math.cos(a) * sp, Math.sin(a) * sp, rand(50, 380), 0.7, rand(0.15, 0.35)); } },
   dust(x, y, z, n) { for (let i = 0; i < n; i++) this.add(2, x + rand(-10, 10), y + rand(-10, 10), z, rand(-50, 50), rand(-50, 50), rand(10, 60), rand(4, 9), rand(0.4, 0.9)); },
   water(x, y, z, n) { for (let i = 0; i < n; i++) this.add(3, x, y, z + 2, rand(-90, 90), rand(-90, 90), rand(80, 260), rand(1, 2.4), 1); },
+  sick(x, y, z, dx, dy, n) { for (let i = 0; i < n; i++) { const sp = rand(120, 320); this.add(9, x, y, z, dx * sp + rand(-50, 50), dy * sp + rand(-50, 50), rand(-40, 90), rand(1.2, 2.6), 3); } },
   milk(x, y, z, n) { for (let i = 0; i < n; i++) this.add(4, x, y, z, rand(-150, 150), rand(-150, 150), rand(60, 260), rand(1.2, 2.8), 2); for (let i = 0; i < 8; i++) this.add(5, x, y, z, rand(-200, 200), rand(-200, 200), rand(40, 200), 0.8, rand(0.3, 0.6)); },
   smoke(x, y, z, n, dark = 0.5, sz = 30) { for (let i = 0; i < n; i++) this.add(7, x + rand(-15, 15), y + rand(-15, 15), z, rand(-20, 20), rand(-20, 20), rand(60, 140), rand(sz * 0.6, sz), rand(1.2, 2.4) + dark); },
   fire(x, y, z, n, sz = 25) { for (let i = 0; i < n; i++) this.add(6, x + rand(-30, 30), y + rand(-30, 30), z + rand(0, 20), rand(-15, 15), rand(-15, 15), rand(90, 180), rand(sz * 0.5, sz), rand(0.3, 0.7)); },
@@ -4799,9 +4811,9 @@ const FX = {
     for (let i = P.length - 1; i >= 0; i--) {
       const p = P[i]; p.life -= h;
       const t = p.t;
-      if (t === 0 || t === 3 || t === 4) {
+      if (t === 0 || t === 3 || t === 4 || t === 9) {
         p.vz -= 1500 * h; p.x += p.vx * h; p.y += p.vy * h; p.z += p.vz * h;
-        if (p.vz < 0) { const gz = World.height(p.x, p.y); if (p.z <= gz) { if (t === 0) this.splat(p.x, p.y, p.s * rand(2.2, 4.5)); else if (t === 4) this.splat(p.x, p.y, p.s * 3, 0.8, '240,240,232'); P[i] = P[P.length - 1]; P.pop(); continue; } }
+        if (p.vz < 0) { const gz = World.height(p.x, p.y); if (p.z <= gz) { if (t === 0) this.splat(p.x, p.y, p.s * rand(2.2, 4.5)); else if (t === 4) this.splat(p.x, p.y, p.s * 3, 0.8, '240,240,232'); else if (t === 9) this.splat(p.x, p.y, p.s * rand(2.5, 4), 0.85, '168,150,62'); P[i] = P[P.length - 1]; P.pop(); continue; } }
       } else if (t === 1 || t === 5) { p.vz -= 900 * h; p.x += p.vx * h; p.y += p.vy * h; p.z += p.vz * h; }
       else if (t === 6) { p.x += p.vx * h; p.y += p.vy * h; p.z += p.vz * h; p.vx *= 0.94; p.vy *= 0.94; p.s *= 1 - h * 0.6; }
       else { p.x += p.vx * h; p.y += p.vy * h; p.z += p.vz * h; p.vx *= 0.96; p.vy *= 0.96; p.vz *= 0.985; p.s += h * (t === 7 ? 22 : t === 8 ? 18 : 8); }
@@ -4822,6 +4834,7 @@ const FX = {
       else if (t === 2) PQ.part(p.x, p.y, p.z, p.s, 0, 0, 0, p.life, rgba(150, 145, 135, 110 * p.life / p.max), TEX.L.smoke);
       else if (t === 3) PQ.part(p.x, p.y, p.z, p.s, 0, 0, 0, 0, rgba(190, 210, 235, 200));
       else if (t === 4) PQ.part(p.x, p.y, p.z, p.s, 0, 0, 0, 0, rgba(245, 245, 238, 255));
+      else if (t === 9) PQ.part(p.x, p.y, p.z, p.s, 0, 0, 0, 0, rgba(176, 160, 70, 255));
       else if (t === 5) PQ.part(p.x, p.y, p.z, 0.7, p.vx * 0.015, p.vy * 0.015, p.vz * 0.015, 0, rgba(230, 240, 255, 255), 255, 1);
       else if (t === 6) { const k = p.life / p.max; PQ.part(p.x, p.y, p.z, p.s, 0, 0, 0, p.life * 3, rgba(255, lerp(90, 200, k), lerp(20, 80, k), 255 * Math.min(1, k * 1.5)), TEX.L.glow, 1); }
       else if (t === 7) PQ.part(p.x, p.y, p.z, p.s, 0, 0, 0, p.life * 0.7, rgba(48, 46, 44, 150 * Math.min(1, p.life / p.max * 1.4)), TEX.L.smoke);
@@ -7415,9 +7428,10 @@ class Car {
     let vf = this.vx * fx + this.vy * fy, vl = this.vx * rx + this.vy * ry;
     const air = this.vz > 0 || this.z > World.height(this.x, this.y) + 15;
     if (!air && !this.sunk) {
-      if (thr > 0) { if (vf < -60) vf += T.brake * thr * h; else vf += T.acc * thr * h * Math.max(0, 1 - vf / T.maxSp) * (sg < 1 ? 0.75 : 1); }
-      else if (thr < 0) { if (vf > 60) vf -= T.brake * -thr * h; else vf -= T.acc * 0.6 * -thr * h * Math.max(0, 1 + vf / (T.maxSp * 0.3)); }
-      vf -= vf * (0.12 + Math.abs(vf) * 0.00008) * h * (sg < 1 ? 2 : 1);
+      const boost = CHASE_BOOST[this.mode] || 1, vmax = T.maxSp * boost, acc = T.acc * (boost > 1 ? 1.3 : 1);
+      if (thr > 0) { if (vf < -60) vf += T.brake * thr * h; else vf += acc * thr * h * Math.max(0, 1 - vf / vmax) * (sg < 1 ? 0.75 : 1); }
+      else if (thr < 0) { if (vf > 60) vf -= T.brake * -thr * h; else vf -= acc * 0.6 * -thr * h * Math.max(0, 1 + vf / (vmax * 0.3)); }
+      vf -= vf * (boost > 1 ? 0.05 + Math.abs(vf) * 0.00002 : 0.12 + Math.abs(vf) * 0.00008) * h * (sg < 1 ? 2 : 1);
       if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), T.brake * 0.5 * h);
       if (thr === 0 && Math.abs(vf) < 25) vf *= 0.9;
     }
@@ -13679,6 +13693,7 @@ const UI = {
     if (p.crip.legR || p.crip.legL) chips.push(['', 'Hobbled']);
     if (p.sev.armR || p.sev.armL) chips.push(['red', 'One arm short']);
     if (p.swim) chips.push(['blu', 'Swimming']);
+    if (typeof Drunk !== 'undefined') Drunk.chips(chips);
     this.set('chips', $('#chips'), chips.map(([c, t]) => `<span class="chip ${c}">${t}</span>`).join(''), 'innerHTML');
     const GW = p.weapon && p.weapon.gun ? p.weapon : null;
     this.set('wn', $('#wName'), GW ? `${GW.name} ${p.reloadT > 0 ? '(reloading)' : `${(p.mags && p.mags[GW.id] !== undefined ? p.mags[GW.id] : GW.gun.mag)}/${GW.gun.mag}`}${wpnCond(p, GW)}` : p.weapon ? p.weapon.name + wpnCond(p, p.weapon) : (p.sev.armR && p.sev.armL ? 'No arms' : 'Fists'));
@@ -13734,7 +13749,7 @@ const UI = {
       const h = !Settings.tips ? '' : p.inCar && p.inCar.T.kind === 'jet' ? '<kbd>W</kbd><kbd>S</kbd> throttle · mouse to fly · <kbd>Space</kbd> cannon · <kbd>RMB</kbd>/<kbd>E</kbd> missile · <kbd>R</kbd> flares · <kbd>G</kbd> gear · <kbd>Q</kbd> panel · <kbd>V</kbd> camera · <kbd>F</kbd> eject'
         : p.inCar && p.inCar.T.gun ? '<kbd>W</kbd><kbd>S</kbd> engines <kbd>A</kbd><kbd>D</kbd> helm · look with the mouse · <kbd>Space</kbd> or click fires the deck gun · <kbd>F</kbd> get off'
         : p.inCar && p.inCar.T.navy ? '<kbd>W</kbd><kbd>S</kbd> engines <kbd>A</kbd><kbd>D</kbd> helm · look with the mouse · <kbd>F</kbd> get off'
-        : p.inCar ? '<kbd>W</kbd><kbd>S</kbd> drive <kbd>A</kbd><kbd>D</kbd> steer <kbd>Space</kbd> handbrake <kbd>H</kbd> horn <kbd>G</kbd> gearbox <kbd>R</kbd> radio <kbd>V</kbd> camera <kbd>F</kbd> get out'
+        : p.inCar ? '<kbd>W</kbd><kbd>S</kbd> drive <kbd>A</kbd><kbd>D</kbd> steer <kbd>Space</kbd> handbrake <kbd>Shift</kbd><kbd>Ctrl</kbd> gears <kbd>H</kbd> horn <kbd>R</kbd> radio <kbd>V</kbd> camera <kbd>F</kbd> get out'
         : GW ? '<kbd>LMB</kbd> fire · hold <kbd>RMB</kbd> aim down the sights · <kbd>X</kbd> throw it · <kbd>E</kbd> use · <kbd>F</kbd> car · <kbd>M</kbd> map'
         : Input.combat ? 'Mouse: sword · <kbd>LMB</kbd> grip · <kbd>Wheel</kbd> reach · <kbd>Q</kbd> half · hold <kbd>RMB</kbd> guard (parry) · <kbd>G</kbd> shove · <kbd>R</kbd> lower'
           : '<kbd>R</kbd> sword up · <kbd>E</kbd> talk/use · <kbd>F</kbd> car · <kbd>M</kbd> map · <kbd>J</kbd> journal · <kbd>Esc</kbd> pause';
@@ -14038,17 +14053,18 @@ Game.interactScan = function () {
 };
 
 /* ---- 24c_cars2.js ---- */
-/* ================= deeper driving: petrol, a gearbox, things that break, and somewhere to fix them =================
-   Road vehicles carry petrol and burn it while you drive. A five-speed gearbox (automatic, or manual with G)
-   sets how hard the car pulls. Crashes knock the engine, pop tyres and smash headlights; Dave's garage
-   and the petrol stations sort you out. */
-const GEARS = { n5: [0.2, 0.4, 0.6, 0.8, 1.02], n3: [0.34, 0.68, 1.02], tq5: [1.4, 1.18, 1.0, 0.86, 0.76], tq3: [1.3, 1.0, 0.82] };
+/* ================= deeper driving: petrol, a manual gearbox, things that break, and somewhere to fix them =================
+   Road vehicles carry petrol and burn it while you drive. Every car is a manual: Shift changes up, Ctrl
+   changes down, and the wrong gear bogs down, screams or stalls. Crashes knock the engine, pop tyres and
+   smash headlights; Dave's garage and the petrol stations sort you out. How the car actually grips the road
+   lives in 24i_handling.js. */
+const GEARS = { n5: [0.24, 0.42, 0.6, 0.8, 1.02], n3: [0.36, 0.7, 1.02], tq5: [1.35, 1.12, 0.95, 0.82, 0.72], tq3: [1.3, 1.0, 0.82] };
 const CarSys = {
   road(c) { return c && !c.T.kind && !c.T.dead; },
   init(c) {
     if (c.cs) return c.cs;
-    c.cs = { fuel: c.mode === 'traffic' || c.mode === 'police' ? rand(0.45, 0.95) : rand(0.25, 0.9), engine: 100, tyres: [false, false, false, false], stallT: 0, warned: 0 };
-    c.gb = { gear: 1, rpm: 0, shiftT: 0, manual: !!Life.prefs.manual, n: c.T.bus || c.T.tractor ? 3 : 5 };
+    c.cs = { fuel: c.mode === 'traffic' || c.mode === 'police' ? rand(0.45, 0.95) : rand(0.25, 0.9), engine: 100, tyres: [false, false, false, false], stallT: 0, warned: 0, off: false, crankT: 0 };
+    c.gb = { gear: 0, rpm: 0.12, shiftT: 0, n: c.T.bus || c.T.tractor ? 3 : 5, revT: 0, limT: 0, grindT: 0 };
     return c.cs;
   },
   popped(c) { return c.cs ? c.cs.tyres.filter(Boolean).length : 0; },
@@ -14057,33 +14073,80 @@ const CarSys = {
     if (S.tyres[i]) return; S.tyres[i] = true;
     if (c.player) { FX.text(c.x, c.y, c.z + c.T.H + 40, 'BANG! FLAT TYRE', '#ffd23f', 16); sfx('hitBlunt', { vol: 0.9, rate: 1.6 }); UI.toast('Flat tyre: she’ll pull to one side. Tyre weld from a petrol station, or new tyres at Dave’s.', 3); }
   },
-  /* the gearbox: which gear, how far round the rev counter, how hard it pulls */
+  tops(c) { return c.gb.n === 3 ? GEARS.n3 : GEARS.n5; },
+  /* engine speed for a gear at a road speed: 1 is the red line */
+  rpmAt(c, gear, v) { const H = Handling.spec(c); return gear === -1 ? v / (H.vTop * 0.3) : gear > 0 ? v / (this.tops(c)[gear - 1] * H.vTop) : 0; },
+  /* the pedals and the gearbox: how hard the engine pushes (cm/s², signed) and how hard you brake (0..1) */
   box(c, vf, thr, h) {
-    const G = c.gb, tops = G.n === 3 ? GEARS.n3 : GEARS.n5, tq = G.n === 3 ? GEARS.tq3 : GEARS.tq5, v = Math.max(0, vf) / c.T.maxSp;
+    const G = c.gb, S = c.cs, H = Handling.spec(c), tq = G.n === 3 ? GEARS.tq3 : GEARS.tq5, v = Math.abs(vf);
     if (G.shiftT > 0) G.shiftT -= h;
-    if (vf < -30 || (thr < 0 && vf < 40)) { G.gear = -1; G.rpm = clamp(-vf / (c.T.maxSp * 0.3), 0, 1); return 1; }
-    if (G.gear < 1) G.gear = 1;
-    if (!G.manual) {
-      if (G.gear < G.n && v > tops[G.gear - 1] * 0.97 && G.shiftT <= 0) { G.gear++; G.shiftT = 0.2; }
-      else if (G.gear > 1 && v < (G.gear > 1 ? tops[G.gear - 2] : 0) * 0.62) { G.gear--; G.shiftT = 0.12; }
+    if (G.limT > 0) G.limT -= h;
+    if (G.grindT > 0) G.grindT -= h;
+    /* at a standstill: hold the brake and it finds reverse, press the gas and it finds first */
+    const still = v < 60;
+    if (thr < 0 && still && G.gear >= 0 && !S.off) { G.revT += h; if (G.revT > 0.3) { G.gear = -1; G.shiftT = 0.25; G.revT = 0; this.clunk(); } }
+    else G.revT = 0;
+    if (thr > 0 && still && G.gear <= 0 && !S.off) { G.gear = 1; G.shiftT = 0.2; this.clunk(); }
+    let gas = 0, brake = 0;
+    if (G.gear === -1) { if (thr < 0) gas = -thr; else if (thr > 0) brake = thr; }
+    else if (thr > 0) gas = thr; else if (thr < 0) brake = -thr;
+    /* the rev counter */
+    let rpm = this.rpmAt(c, G.gear, v);
+    if (G.gear === 0 || S.off) rpm = S.off ? 0 : lerp(G.rpm, gas ? 0.95 : 0.12, Math.min(1, h * (gas ? 3 : 2)));
+    else if (G.gear <= 2) rpm = Math.max(rpm, gas ? 0.3 + gas * 0.08 : 0.12); /* slipping the clutch */
+    G.rpm = lerp(G.rpm, Math.min(1.15, rpm), Math.min(1, h * 14));
+    /* stalls: crawling in third or above, or stopping in gear */
+    if (!S.off && G.gear >= 3 && v < 110 && rpm < 0.12) this.stall(c, G.gear >= 3 && gas ? 'Stalled. Pulling away in ' + this.name(G.gear) + '? Knock it down to first (Ctrl).' : 'Stalled. You stopped in ' + this.name(G.gear) + '.');
+    if (S.off) {
+      if (S.crankT > 0) { S.crankT -= h; if (S.crankT <= 0) { S.off = false; FX.text(c.x, c.y, c.z + c.T.H + 40, 'VROOM', '#c9c9c9', 13); } }
+      else if (gas > 0) {
+        if (G.gear <= 2) { S.crankT = 0.8; sfx('uiClick', { vol: 0.5, rate: 0.4 }); FX.text(c.x, c.y, c.z + c.T.H + 40, 'rur-rur-rur', '#c9c9c9', 13); }
+        else if (Game.realTime > S.warned) { S.warned = Game.realTime + 3; UI.toast('It won’t start in ' + this.name(G.gear) + '. Ctrl to change down to first.', 2.4); }
+      }
+      return { drive: 0, brake, gas: 0 };
     }
-    const lo = G.gear > 1 ? tops[G.gear - 2] * 0.55 : 0, hi = tops[G.gear - 1];
-    G.rpm = clamp((v - lo) / (hi - lo), 0, 1);
-    let k = tq[G.gear - 1];
-    if (v >= hi) k = 0; /* rev limiter */
-    else if (G.manual && G.gear > 1 && v < lo * 0.85) k *= 0.3; /* bogged down in too high a gear */
-    if (G.shiftT > 0) k *= 0.15;
-    return k;
+    let k = 0;
+    if (G.gear !== 0 && G.shiftT <= 0 && gas > 0) {
+      const r = Math.min(rpm, 1);
+      k = (G.gear === -1 ? 1.25 : tq[G.gear - 1]) * (0.7 + 0.9 * r - 0.75 * r * r);
+      if (rpm >= 1) { k = 0; if (G.limT <= 0) { G.limT = 0.14; G.rpm = 0.93; } } /* bouncing off the limiter */
+      else if (G.gear >= 3 && rpm < 0.3) k *= 0.25 + rpm * 2; /* lugging it in too high a gear */
+    }
+    let drive = gas * k * H.A * (G.gear === -1 ? -1 : 1);
+    /* engine braking when you lift off */
+    if (!gas && G.gear > 0 && G.shiftT <= 0 && v > 60) drive -= Math.sign(vf) * H.A * 0.1 * tq[G.gear - 1] * Math.min(1, rpm);
+    return { drive, brake, gas };
+  },
+  name(g) { return g === -1 ? 'reverse' : g === 0 ? 'neutral' : ['first', 'second', 'third', 'fourth', 'fifth'][g - 1]; },
+  clunk() { sfx('uiClick', { vol: 0.35, rate: 0.6 }); },
+  stall(c, msg) {
+    const S = c.cs; if (S.off) return;
+    S.off = true; S.crankT = 0; c.gb.rpm = 0;
+    FX.text(c.x, c.y, c.z + c.T.H + 40, 'STALLED', '#c9c9c9', 15); sfx('hitBlunt', { vol: 0.4, rate: 0.5 });
+    if (c.player && Game.realTime > (S.stallMsg || 0)) { S.stallMsg = Game.realTime + 8; UI.toast(msg + ' Then press the gas to start her up.', 3.2); }
   },
   shift(c, d) {
     const G = c.gb; if (!G) return;
-    if (!G.manual) { UI.toast('Automatic gearbox. Press G for manual.', 1.6); return; }
-    const n = clamp(G.gear + d, 1, G.n); if (n !== G.gear) { G.gear = n; G.shiftT = 0.18; sfx('uiClick', { vol: 0.35, rate: 0.6 }); }
+    const S = c.cs, v = Math.abs(c.speed);
+    let n = G.gear + d;
+    if (n > G.n || n < -1) return;
+    if (n === -1 && v > 120) return this.grind(c, 'Not into reverse at this speed. You’ll leave the gearbox on the road.');
+    if (n === 1 && G.gear === -1 && v > 120) return this.grind(c, 'Stop first, then first.');
+    if (d < 0 && n >= 1) {
+      const r = this.rpmAt(c, n, v);
+      if (r > 1.3) return this.grind(c, `CRUNCH. ${this.name(n)[0].toUpperCase() + this.name(n).slice(1)} at this speed? The gearbox says no.`);
+      if (r > 1.02) { /* a money shift: the engine screams and the driven wheels lock for a moment */
+        S.engine = Math.max(0, S.engine - 6); Handling.spec(c).lock = 0.35;
+        FX.text(c.x, c.y, c.z + c.T.H + 40, 'SCREEEAM', '#ff8a3d', 15); Cam.shake(c.player ? 0.25 : 0);
+        if (c.player && Game.realTime > (S.moneyMsg || 0)) { S.moneyMsg = Game.realTime + 12; UI.toast('Too low a gear for this speed: the wheels lock and the engine screams. That cost you some engine.', 3); }
+      }
+    }
+    G.gear = n; G.shiftT = n === 0 ? 0 : 0.18; this.clunk();
   },
-  toggleManual(c) {
-    const G = c.gb; if (!G) return;
-    G.manual = !G.manual; Life.prefs.manual = G.manual;
-    UI.toast(G.manual ? 'Manual gearbox: Shift changes up, Ctrl changes down. G for automatic.' : 'Automatic gearbox.', 2.6);
+  grind(c, msg) {
+    const G = c.gb; if (G.grindT > 0) return; G.grindT = 0.5;
+    sfx('hitBlunt', { vol: 0.5, rate: 2.2 }); FX.text(c.x, c.y, c.z + c.T.H + 40, 'GRRRIND', '#ff8a3d', 14);
+    if (c.player) UI.toast(msg, 2.2);
   },
 };
 const _carPhys = Car.prototype.physics;
@@ -14091,24 +14154,29 @@ Car.prototype.physics = function (h, thr, steer, hb) {
   if (!CarSys.road(this) || !this.player) return _carPhys.call(this, h, thr, steer, hb);
   const S = CarSys.init(this), fx = Math.cos(this.yaw), fy = Math.sin(this.yaw), vf = this.vx * fx + this.vy * fy;
   /* petrol */
-  if (thr > 0 && this.alive && !Game.sandbox) S.fuel = Math.max(0, S.fuel - thr * h * (0.0028 + Math.abs(vf) / this.T.maxSp * 0.0055) * (this.T.bus || this.T.box ? 1.4 : 1));
-  if (S.fuel <= 0 && thr > 0) {
+  if (thr !== 0 && !S.off && this.alive && !Game.sandbox) S.fuel = Math.max(0, S.fuel - Math.abs(thr) * h * (0.0028 + Math.abs(vf) / Handling.spec(this).vTop * 0.0055) * (this.T.bus || this.T.box ? 1.4 : 1));
+  let noFuel = false;
+  if (S.fuel <= 0 && thr !== 0) {
     if (Life.inv.jerry > 0) { Life.inv.jerry--; S.fuel = 0.4; UI.toast(`Out of petrol. You glug in a jerry can. ${Life.inv.jerry} left.`, 2.6); }
-    else { thr = 0; if (Game.realTime > S.warned) { S.warned = Game.realTime + 6; UI.toast('Out of petrol! Push it to a petrol station, or buy a jerry can at the DIY shop.', 3); FX.text(this.x, this.y, this.z + this.T.H + 40, '*splutter*', '#c9c9c9', 14); } }
+    else { noFuel = true; if (Game.realTime > S.warned) { S.warned = Game.realTime + 6; UI.toast('Out of petrol! Push it to a petrol station, or buy a jerry can at the DIY shop.', 3); FX.text(this.x, this.y, this.z + this.T.H + 40, '*splutter*', '#c9c9c9', 14); } }
   } else if (S.fuel < 0.12 && Game.realTime > S.warned) { S.warned = Game.realTime + 25; UI.toast('Fuel light’s on. Find a petrol station (purple on the map).', 2.6); }
   /* a tired engine coughs and dies now and then */
-  if (S.stallT > 0) { S.stallT -= h; thr = 0; }
-  else if (S.engine < 25 && thr > 0 && chance(h * (0.25 - S.engine * 0.008))) { S.stallT = 1.3; FX.smoke(this.x + fx * this.T.L * 0.4, this.y + fy * this.T.L * 0.4, this.z + this.T.bodyH + this.T.cl, 3, 0.6, 40); FX.text(this.x, this.y, this.z + this.T.H + 40, 'STALLED', '#c9c9c9', 14); }
-  /* gearbox and engine health shape the pull */
-  if (thr > 0 && vf >= -60) thr *= CarSys.box(this, vf, thr, h) * (0.45 + 0.55 * S.engine / 100) * (1 - CarSys.popped(this) * 0.12);
-  else CarSys.box(this, vf, thr, h);
+  let cough = false;
+  if (S.stallT > 0) { S.stallT -= h; cough = true; }
+  else if (S.engine < 25 && thr !== 0 && !S.off && chance(h * (0.25 - S.engine * 0.008))) { S.stallT = 1.3; FX.smoke(this.x + fx * this.T.L * 0.4, this.y + fy * this.T.L * 0.4, this.z + this.T.bodyH + this.T.cl, 3, 0.6, 40); FX.text(this.x, this.y, this.z + this.T.H + 40, 'COUGH', '#c9c9c9', 14); }
+  /* the gearbox turns the pedals into push and brake */
+  const P = CarSys.box(this, vf, thr, h);
+  let drive = P.drive;
+  if (noFuel || cough) drive = 0;
+  if (P.gas) drive *= (0.45 + 0.55 * S.engine / 100) * (1 - CarSys.popped(this) * 0.12);
   /* flat tyres drag the car to one side and scrape */
   const pop = S.tyres; if (pop[0] || pop[1] || pop[2] || pop[3]) {
     const pull = (pop[0] || pop[2] ? -1 : 0) + (pop[1] || pop[3] ? 1 : 0);
     steer = clamp(steer + pull * 0.22 * Math.min(1, Math.abs(vf) / 600), -1, 1);
     if (Math.abs(vf) > 300 && chance(h * 12)) { const i = pop.indexOf(true), sx = i < 2 ? 1 : -1, sy = i % 2 ? 1 : -1; FX.spark(this.x + fx * this.T.wb / 2 * sx - fy * sy * this.T.W * 0.42, this.y + fy * this.T.wb / 2 * sx + fx * sy * this.T.W * 0.42, this.z + 6, 3); }
   }
-  return _carPhys.call(this, h, thr, steer, hb);
+  if (Handling.step(this, h, drive, P.brake, steer, hb, P.gas)) return;
+  return _carPhys.call(this, h, 0, steer, hb); /* airborne, sunk or wrecked: the old model copes */
 };
 const _carDmg = Car.prototype.damage;
 Car.prototype.damage = function (d, by) {
@@ -14120,13 +14188,13 @@ Car.prototype.damage = function (d, by) {
   }
   return _carDmg.call(this, d, by);
 };
-/* keys: G toggles the gearbox, Shift/Ctrl change gear */
+/* keys: Shift changes up, Ctrl changes down. G used to switch to automatic: not any more */
 window.addEventListener('keydown', (e) => {
   const p = Game.player; if (Game.mode !== 'play' || Game.paused || !p || !CarSys.road(p.inCar) || e.repeat) return;
   const c = p.inCar; CarSys.init(c);
-  if (e.code === 'KeyG') CarSys.toggleManual(c);
-  else if (c.gb.manual && e.code === 'ShiftLeft') CarSys.shift(c, 1);
-  else if (c.gb.manual && (e.code === 'ControlLeft' || e.code === 'ControlRight')) CarSys.shift(c, -1);
+  if (e.code === 'KeyG') UI.toast('Every car’s a manual now. Shift changes up, Ctrl changes down.', 2.4);
+  else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') CarSys.shift(c, 1);
+  else if (e.code === 'ControlLeft' || e.code === 'ControlRight') CarSys.shift(c, -1);
 });
 
 /* ---------- petrol stations: two kiosks on the main roads ---------- */
@@ -14177,16 +14245,19 @@ const Dash = {
   last: '',
   update() {
     const p = Game.player, el = document.getElementById('dash'); if (!el) return;
-    const c = p && p.inCar;
-    if (!CarSys.road(c)) { if (this.last) { this.last = ''; el.hidden = true; } return; }
+    const c = p && p.inCar, road = CarSys.road(c) && Game.mode === 'play';
+    if (document.body.classList.contains('roadcar') !== !!road) document.body.classList.toggle('roadcar', !!road);
+    if (!road) { if (this.last) { this.last = ''; el.hidden = true; } return; }
     const S = CarSys.init(c), G = c.gb;
-    const gear = G.gear < 0 ? 'R' : Math.abs(c.speed) < 15 && !(c.thr > 0) ? 'N' : String(G.gear);
-    const key = `${gear}|${Math.round(G.rpm * 20)}|${Math.round(S.fuel * 50)}|${Math.round(S.engine / 10)}|${CarSys.popped(c)}|${c.lightsOut ? 1 : 0}|${G.manual ? 1 : 0}|${S.stallT > 0 ? 1 : 0}`;
+    const gear = S.off ? '–' : G.gear < 0 ? 'R' : G.gear === 0 ? 'N' : String(G.gear);
+    const key = `${gear}|${Math.round(G.rpm * 20)}|${Math.round(S.fuel * 50)}|${Math.round(S.engine / 10)}|${CarSys.popped(c)}|${c.lightsOut ? 1 : 0}|${S.off ? 1 : 0}|${c.hs && (c.hs.spin || c.hs.slide > 0.25) ? 1 : 0}`;
     if (key === this.last) return; this.last = key; el.hidden = false;
-    const lights = [S.engine < 40 ? `<i class="w ${S.engine < 20 ? 'r' : ''}" title="Engine">ENG</i>` : '', CarSys.popped(c) ? '<i class="w" title="Flat tyre">TYRE</i>' : '', S.fuel < 0.12 ? '<i class="w r" title="Fuel">FUEL</i>' : '', c.lightsOut ? '<i class="w" title="Headlights">LAMP</i>' : ''].join('');
-    el.innerHTML = `<div class="gear"><b>${gear}</b><small>${G.manual ? 'MAN' : 'AUTO'}</small></div><div class="gauges"><div class="g"><span>RPM</span><div class="bar rpm"><i style="width:${Math.round(G.rpm * 100)}%"></i></div></div><div class="g"><span>FUEL</span><div class="bar fuel${S.fuel < 0.12 ? ' low' : ''}"><i style="width:${Math.round(S.fuel * 100)}%"></i></div></div></div><div class="lights">${lights}</div>`;
+    const slide = c.hs && (c.hs.spin || c.hs.slide > 0.25);
+    const lights = [S.off ? '<i class="w r" title="Stalled">STALL</i>' : '', slide ? '<i class="w" title="No grip">SLIP</i>' : '', S.engine < 40 ? `<i class="w ${S.engine < 20 ? 'r' : ''}" title="Engine">ENG</i>` : '', CarSys.popped(c) ? '<i class="w" title="Flat tyre">TYRE</i>' : '', S.fuel < 0.12 ? '<i class="w r" title="Fuel">FUEL</i>' : '', c.lightsOut ? '<i class="w" title="Headlights">LAMP</i>' : ''].join('');
+    el.innerHTML = `<div class="gear"><b>${gear}</b><small>GEAR</small></div><div class="gauges"><div class="g"><span>RPM</span><div class="bar rpm${G.rpm > 0.92 ? ' red' : ''}"><i style="width:${Math.round(Math.min(1, G.rpm) * 100)}%"></i></div></div><div class="g"><span>FUEL</span><div class="bar fuel${S.fuel < 0.12 ? ' low' : ''}"><i style="width:${Math.round(S.fuel * 100)}%"></i></div></div></div><div class="lights">${lights}</div>`;
   },
 };
+
 
 /* ---- 24d_life.js ---- */
 /* ================= life and money: food, sleep, rent, shift work, houses and businesses =================
@@ -15527,6 +15598,478 @@ const _gatherE = Scene.gather;
 Scene.gather = function (dt) { _gatherE.call(this, dt); Enc.gather(); };
 const _resetE = Game.resetWorld;
 Game.resetWorld = function () { const r = _resetE.call(this); Enc.reset(); return r; };
+
+/* ---- 24i_handling.js ---- */
+/* ================= handling: a tyre model for the car you drive =================
+   Each axle has a grip budget (the friction circle) that shrinks on wet roads, grass and sand. Ask too much
+   of it by braking, accelerating or turning, and it lets go: the back steps out under power, the front
+   ploughs on if you turn in too fast, locked wheels don't steer, and the handbrake swings the tail round.
+   The steering wheel takes time to wind on and gives you less lock the faster you go. Only the player's
+   road car uses this; traffic and the police keep the simple model. */
+const DRIVE_AXLE = { hatch: 'f', mini: 'f', trotter: 'f', float: 'f', landy: 'a', tractor: 'a' }; /* everything else drives the back wheels */
+const Handling = {
+  SPEED: 1.25, ACC: 0.55, MU: 0.72, STIFF: 9,
+  spec(c) {
+    if (c.hs) return c.hs;
+    const T = c.T, slow = T.bus || T.tractor || T.float || T.ice, vTop = T.maxSp * (slow ? 1.2 : this.SPEED), A = T.acc * this.ACC;
+    const n3 = T.bus || T.tractor, top = A * (n3 ? GEARS.tq3[2] : GEARS.tq5[4]) * 0.86, c1 = 0.04;
+    const c2 = Math.max(1e-7, (top - c1 * vTop) / (vTop * vTop));
+    const a = T.wb / 2, b = T.wb / 2;
+    c.hs = { vTop, A, c1, c2, a, b, k2: a * b * 1.15, hcg: T.cl + T.bodyH * 0.55, drive: DRIVE_AXLE[c.type] || 'r', ax: 0, sN: 0, lock: 0, spin: false, locked: false, slide: 0, slip: 0, smokeT: 0 };
+    return c.hs;
+  },
+  surface(c) {
+    const surf = World.surf(c.x, c.y);
+    return surf === G.ROAD || surf === G.CARPARK || surf === G.PAVE || surf === G.PLAZA || surf === G.COBBLE || surf === G.YARD ? 1 : surf === G.SAND ? 0.5 : surf === G.POND ? 0.35 : 0.75;
+  },
+  /* tyre side force (per unit of car mass) from the slip angle, saturating at the grip left over */
+  tyre(al, N, L) {
+    const lin = this.STIFF * N * al;
+    if (Math.abs(lin) <= L) return -lin;
+    return -Math.sign(lin) * L * Math.max(0.78, 1 - 0.08 * (Math.abs(lin) / Math.max(1, L) - 1));
+  },
+  /* one fixed step. drive: engine push along the car (cm/s²); brake 0..1; steerIn -1..1. false = let the old model do it */
+  step(c, h, drive, brake, steerIn, hb, gas) {
+    const T = c.T, H = this.spec(c);
+    if (!c.alive || c.sunk || c.vz > 0 || c.z > World.height(c.x, c.y) + 15) { H.ax = 0; return false; }
+    const sg = this.surface(c), rain = Sky.rain || 0;
+    const mu = this.MU * (T.grip / 10) * sg * (1 - 0.32 * rain) * (c.muMul || 1);
+    const fx = Math.cos(c.yaw), fy = Math.sin(c.yaw), rx = -fy, ry = fx;
+    let vf = c.vx * fx + c.vy * fy, vl = c.vx * rx + c.vy * ry;
+    const sp = Math.hypot(vf, vl);
+    /* the steering wheel winds on slowly, comes back a bit quicker, and has less lock at speed */
+    const tgt = clamp(steerIn, -1, 1), out = Math.abs(tgt) > Math.abs(H.sN) && (Math.sign(tgt) === Math.sign(H.sN) || Math.abs(H.sN) < 0.05);
+    H.sN += clamp(tgt - H.sN, -(out ? 2.6 : 4.5) * h, (out ? 2.6 : 4.5) * h);
+    const dMax = T.steer / (1 + Math.abs(vf) / 800), d = H.sN * dMax, cd = Math.cos(d), sd = Math.sin(d);
+    c.steer = d;
+    /* weight shifts forward under braking and back under power */
+    const g = 981, tr = H.ax * H.hcg / T.wb;
+    const Nf = Math.max(0.15 * g, g * H.b / T.wb - tr), Nr = Math.max(0.15 * g, g * H.a / T.wb + tr);
+    const Gf = mu * Nf, Gr = mu * Nr;
+    /* what each axle is asked to do along the car */
+    const dir = Math.abs(vf) > 8 ? Math.sign(vf) : 0, B = T.brake * 0.4 * brake;
+    let xf = H.drive === 'f' ? drive : H.drive === 'a' ? drive * 0.45 : 0;
+    let xr = H.drive === 'r' ? drive : H.drive === 'a' ? drive * 0.55 : 0;
+    xf -= dir * B * 0.74; xr -= dir * B * 0.26;
+    let Lf = -1, Lr = -1;
+    H.spin = false; H.locked = false; if (H.lock > 0) H.lock -= h;
+    if (hb || H.lock > 0) { xr = -dir * Gr * 0.8; Lr = Gr * 0.25; H.locked = dir !== 0; }
+    if (Math.abs(xf) > Gf * (B > 0 && !gas ? 1.15 : 1)) { const spinF = Math.sign(xf) === dir || !dir ? gas > 0 : false; xf = Math.sign(xf) * Gf * (spinF ? 0.92 : 0.85); Lf = Gf * (spinF ? 0.45 : 0.28); if (spinF) H.spin = true; else H.locked = true; }
+    if (Lr < 0 && Math.abs(xr) > Gr * (B > 0 && !gas ? 1.3 : 1)) { const spinR = gas > 0 && (Math.sign(xr) === dir || !dir); xr = Math.sign(xr) * Gr * (spinR ? 0.9 : 0.85); Lr = Gr * (spinR ? 0.38 : 0.28); if (spinR) H.spin = true; else H.locked = true; }
+    if (Lf < 0) Lf = Math.sqrt(Math.max(0, Gf * Gf - xf * xf));
+    if (Lr < 0) Lr = Math.sqrt(Math.max(0, Gr * Gr - xr * xr));
+    /* slip angles at each axle */
+    const vmin = 150, vyf = vl + c.w * H.a, lonF = vf * cd + vyf * sd, latF = vyf * cd - vf * sd;
+    const aF = Math.atan2(latF, Math.max(vmin, Math.abs(lonF))), vyr = vl - c.w * H.b, aR = Math.atan2(vyr, Math.max(vmin, Math.abs(vf)));
+    const FyF = this.tyre(aF, Nf, Lf), FyR = this.tyre(aR, Nr, Lr);
+    /* forces on the car, along it and across it */
+    let ax = xf * cd - FyF * sd + xr, ay = xf * sd + FyF * cd + FyR;
+    ax -= vf * (H.c1 + H.c2 * Math.abs(vf)) + dir * (1 - sg) * 120; /* air, rolling, and soft ground */
+    const torque = H.a * (xf * sd + FyF * cd) - H.b * FyR;
+    vf += ax * h; vl += ay * h; c.w += torque / H.k2 * h;
+    /* brakes and handbrake hold a stopped car still instead of rocking it */
+    if (Math.abs(vf) < 40 && (B > 0 || hb) && !gas) { vf *= 0.75; }
+    if (!gas && Math.abs(vf) < 20 && !drive) vf *= 0.9;
+    /* parking speeds: the tyres just follow the wheels */
+    const kb = clamp(1 - sp / 380, 0, 1);
+    if (kb > 0) { const wK = vf * Math.tan(d) / T.wb; c.w = lerp(c.w, wK, kb * Math.min(1, h * 22)); vl *= 1 - kb * Math.min(1, h * 14); }
+    c.w = clamp(c.w, -6, 6);
+    /* back into the world, in the frame the forces were worked out in, then turn the car */
+    c.vx = fx * vf + rx * vl; c.vy = fy * vf + ry * vl;
+    c.yaw = angNorm(c.yaw + c.w * h);
+    H.ax = clamp(lerp(H.ax, ax, Math.min(1, h * 8)), -1400, 1400);
+    /* noise, smoke and skid marks */
+    H.slip = Math.max(Math.abs(aR), Math.abs(aF) * 0.8);
+    H.slide = sp > 300 ? Math.abs(Math.atan2(vl, Math.abs(vf))) : 0;
+    if ((H.slide > 0.12 || H.locked) && sp > 250) c.screech = 0.15;
+    else if (H.spin && (sp < 700 || H.drive !== 'f')) c.screech = 0.1;
+    if (H.spin || (H.slide > 0.3 && sp > 600)) {
+      H.smokeT -= h;
+      if (H.smokeT <= 0 && sg > 0.9) { H.smokeT = 0.05; for (const s of [-1, 1]) FX.smoke(c.x - fx * H.b - fy * s * T.W * 0.4, c.y - fy * H.b + fx * s * T.W * 0.4, c.z + 15, 1, 0.08, 34); }
+    }
+    c.thr = gas || (drive < 0 && c.gb && c.gb.gear === -1 ? 1 : 0); c.brk = B > 0 && Math.abs(vf) > 60 ? 1 : hb ? 0.6 : 0; c.hb = hb;
+    c.integrate(h, vf);
+    return true;
+  },
+  mph(c) { return Math.round(Math.abs(c.speed) / 44.704); },
+};
+
+/* the police and fleeing drivers get quicker cars, or nobody would ever catch you */
+const CHASE_BOOST = { chase: 1.4, escape: 1.3 };
+
+/* speed you can feel: the view widens and shakes a little near the top end */
+const _camHandling = Game.camera;
+Game.camera = function (dt) {
+  _camHandling.call(this, dt);
+  const p = this.player, c = p && p.inCar;
+  if (this.mode !== 'play' || !CarSys.road(c) || !c.hs) return;
+  const k = clamp(Math.abs(c.speed) / c.hs.vTop, 0, 1);
+  Cam.fov *= 1 + 0.14 * k * k;
+  if (k > 0.6) { const j = (k - 0.6) * 0.004; Cam.pitch += rand(-j, j); Cam.yaw += rand(-j, j); }
+};
+
+/* touch: two gear buttons beside the pedals, shown only in a road car */
+(function gearButtons() {
+  const up = document.getElementById('tbGearUp'), dn = document.getElementById('tbGearDn');
+  const bind = (el, d) => {
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation(); el.classList.add('pressed');
+      const p = Game.player; if (Game.mode === 'play' && p && CarSys.road(p.inCar)) { CarSys.init(p.inCar); CarSys.shift(p.inCar, d); }
+    });
+    const u = () => el.classList.remove('pressed');
+    el.addEventListener('pointerup', u); el.addEventListener('pointercancel', u); el.addEventListener('contextmenu', (e) => e.preventDefault());
+  };
+  bind(up, 1); bind(dn, -1);
+})();
+
+/* ---- 24j_drunk.js ---- */
+/* ================= getting drunk =================
+   A drink goes into your stomach and soaks into your blood over half a minute or so (shots and whisky
+   faster, food in you slower); your body clears about a unit a minute. The more you've had, the more the
+   world sways, doubles and blurs, the more you stagger and fall over, the braver and number you are in a
+   fight, and the worse you drive. Too much and you're sick, then you black out and wake up somewhere you
+   didn't plan to. Then there's the morning after. */
+const DRINKS = {
+  bitter: { name: 'Pint of bitter', u: 2.2 },
+  lager: { name: 'Pint of lager', u: 2.4 },
+  cider: { name: 'Pint of scrumpy', u: 3 },
+  wine: { name: 'Large white wine', u: 3.2 },
+  whisky: { name: 'Double whisky', u: 2, fast: true },
+  shots: { name: 'Tray of shots', u: 5, fast: true },
+  tonic: { name: 'Tonic wine', u: 3.5 },
+  can: { name: 'Can of Wrecker', u: 2.6 },
+};
+const DRUNK_LV = [[0, 'Sober', ''], [1.5, 'Tipsy', 'yel'], [4, 'Merry', 'yel'], [8, 'Drunk', 'red'], [13, 'Hammered', 'red'], [19, 'Wrecked', 'red']];
+const DRUNK_PASS = 24;
+const DRUNK_SHOUTS = ['I LOVE YOU, MATE. I LOVE ALL OF YOU.', 'WHO WANTS IT? ANYONE? ...no? Fair enough.', 'Ohhh Muddleton-on-Seaaa, you’re the only one for meee...', 'I’m not drunk. I’m TIRED.', 'Where’s my house gone?', 'I could have been a footballer, me.', 'KEBAB. I need a kebab.', 'Has anyone seen my other shoe?', 'This town... this town is BEAUTIFUL.', 'Shhhh. Shhhhhhh. Listen. ...No, it’s gone.'];
+const DRUNK_SEEN = ['You’ve had a skinful, mate.', 'Go home, you’re drunk.', 'Is he alright?', 'Lightweight.', 'Someone call his mum.', 'Not again.', 'Steady on, Gary.', 'It’s not even dark yet.'];
+const DRUNK_SICK = ['URGH!', 'Oh, for— my SHOES!', 'That’s disgusting.', 'Every Saturday.', 'Not on the war memorial!'];
+const RIVALS = ['Big Sue', 'Pint-a-Minute Pete', 'Granddad Alf', 'Two-Bellies Barry', 'Little Kev', 'Auntie Brenda'];
+const ROUGH_TYPES = ['lad', 'builder', 'fan', 'teen', 'student', 'binman', 'enforcer'];
+const Drunk = {
+  u: 0, pend: 0, hang: 0, peak: 0, hicT: 9, shoutT: 18, sickT: 30, seenT: 6, stumbleT: 0, copT: 1, idleT: 0, blur: -1, dSteer: 0, dThr: 0, wheelNap: false, rival: null,
+  reset() { Object.assign(this, { u: 0, pend: 0, hang: 0, peak: 0, hicT: 9, shoutT: 18, sickT: 30, seenT: 6, stumbleT: 0, copT: 1, idleT: 0, dSteer: 0, dThr: 0, wheelNap: false, rival: null }); this.setBlur(0); },
+  save() { return { u: Math.round(this.u * 10) / 10, pend: Math.round(this.pend * 10) / 10, hang: Math.round(this.hang * 10) / 10, peak: Math.round(this.peak * 10) / 10 }; },
+  load(o) { this.reset(); if (!o) return; for (const k of ['u', 'pend', 'hang', 'peak']) if (typeof o[k] === 'number') this[k] = o[k]; },
+  /* where drink does anything: the town, story or sandbox, not the arena modes */
+  active() { const p = Game.player; return !!p && ['play', 'shop', 'talk', 'map'].includes(Game.mode) && !Duel.on && !AILab.on && !Brawl.on && !Brawl.quick && !CasinoSolo.on; },
+  lv() { let i = 0; for (let j = 0; j < DRUNK_LV.length; j++) if (this.u >= DRUNK_LV[j][0]) i = j; return i; },
+  name() { return DRUNK_LV[this.lv()][1]; },
+  k() { return clamp((this.u - 1.5) / 17.5, 0, 1); },
+  slur(s) {
+    if (this.u < 6) return s;
+    let o = s.replace(/s(?=[aeiou ,.!?]|$)/g, 'sh').replace(/S(?=[AEIOU ,.!?]|$)/g, 'SH');
+    if (this.u > 11) o = o.replace(/\. /g, '... *hic* ');
+    return o;
+  },
+  /* ---------- drinking ---------- */
+  drink(id, opt = {}) {
+    const D = DRINKS[id]; if (!D) return;
+    const now = D.fast || opt.gulp ? 0.6 : 0;
+    this.u += D.u * now; this.pend += D.u * (1 - now);
+    if (this.hang > 0) { this.hang = Math.max(0, this.hang - 2); if (!opt.quiet) UI.feed('Hair of the dog. The headache backs off.'); }
+    const p = Game.player;
+    if (p && !opt.quiet) { FX.text(p.x, p.y, p.bz + 200, `${D.name} · ${D.u} units`, '#f2c51b', 14); rawSfx('slurp', 0.7); }
+    const was = this.lv();
+    setTimeout(() => { const now2 = this.lv(); if (now2 > was && now2 >= 2 && !opt.quiet) UI.feed(`You’re ${DRUNK_LV[now2][1].toLowerCase()}.`); }, 9000);
+  },
+  crackCan() {
+    const p = Game.player; if (!p || !this.active() || Game.mode !== 'play') return;
+    if (!(Life.inv.cans > 0)) { UI.toast('No cans left. The corner shop sells four-packs.', 2); return; }
+    if (Game.inCombat()) { UI.toast('Not now. Someone’s trying to hit you.', 1.6); return; }
+    Life.inv.cans--; this.drink('can');
+    FX.text(p.x, p.y, p.bz + 170, '*psssht*', '#c9c9c9', 13);
+    UI.toast(`Can of Wrecker, 9%. ${Life.inv.cans ? `${Life.inv.cans} left.` : 'That was the last one.'}${p.inCar ? ' At the wheel. Classy.' : ''}`, 2.2);
+  },
+  water() { this.pend *= 0.6; this.peak *= 0.85; UI.toast('A pint of tap water. The barman looks at you with something like pity.', 2.4); },
+  /* sleep, a shift, or blacking out: hours go by */
+  sober(hrs) {
+    this.u += this.pend; this.pend = 0;
+    const was = this.u; this.u = Math.max(0, this.u - hrs * 1.6);
+    if (this.hang > 0) this.hang = Math.max(0, this.hang - hrs * 0.5);
+    if (was > 0 && this.u < 1 && this.peak >= 8) this.startHangover();
+  },
+  startHangover() { this.hang = Math.max(this.hang, clamp(this.peak * 0.4, 2, 9)); this.peak = this.u; UI.toast('Oh no. Oh no no no. Hangover. A fry-up, a cuppa or paracetamol would help.', 3.4); },
+  /* ---------- per frame ---------- */
+  update(dt) {
+    const p = Game.player;
+    if (!p || !this.active()) { if (this.blur) this.setBlur(0); return; }
+    if (p.state === 'dead') { if (this.u || this.pend) { this.u = 0; this.pend = 0; this.peak = 0; } this.setBlur(0); return; }
+    /* into the blood, then out again */
+    const full = Life.hunger > 70 ? 0.75 : 1, abs = Math.min(this.pend, dt * (0.06 + this.pend * 0.09) * full);
+    this.pend -= abs; this.u += abs;
+    const was = this.u; this.u = Math.max(0, this.u - dt / 60 * 1.1);
+    this.peak = Math.max(this.peak, this.u);
+    if (was >= 1 && this.u < 1 && this.peak >= 8 && !this.pend) this.startHangover();
+    if (this.hang > 0) this.hang = Math.max(0, this.hang - dt / 60);
+    const k = this.k(), playing = Game.mode === 'play';
+    this.setBlur(this.u < 8 ? 0 : Math.min(2.2, (this.u - 8) / 7));
+    if (!playing) return;
+    /* standing still (for the touch can prompt) */
+    this.idleT = Math.abs(p.vx) + Math.abs(p.vy) < 40 && !p.inCar ? this.idleT + dt : 0;
+    if (this.u >= DRUNK_PASS) { this.passOut(); return; }
+    if (this.u < 1.5 && this.hang <= 0) return;
+    /* hiccups */
+    if (this.u > 2.5 && this.u < 17) { this.hicT -= dt; if (this.hicT <= 0) { this.hicT = rand(6, 16); FX.text(p.x, p.y, p.bz + 190, '*hic*', '#ffd23f', 13); Cam.shake(0.05); } }
+    /* shouting at nobody */
+    if (this.u >= 8 && !p.inCar) { this.shoutT -= dt; if (this.shoutT <= 0) { this.shoutT = rand(14, 28); FX.bubble(p, this.slur(pick(DRUNK_SHOUTS)), 2.6); } }
+    /* being sick */
+    if (this.u >= 13) { this.sickT -= dt * (1 + (this.u - 13) / 6); if (this.sickT <= 0) { this.sickT = rand(25, 50); this.sick(p); } }
+    /* the town notices */
+    if (this.u >= 6 && !p.inCar) { this.seenT -= dt; if (this.seenT <= 0) { this.seenT = rand(5, 9); this.townSees(p); } }
+    if (this.stumbleT > 0) this.stumbleT -= dt;
+    /* drink-driving, in front of the police */
+    const car = p.inCar;
+    if (car && CarSys.road(car) && this.u >= 5 && Game.wanted === 0 && Math.abs(car.speed) > 400) {
+      this.copT -= dt;
+      if (this.copT <= 0) {
+        this.copT = 1;
+        let seen = false;
+        for (const f of Game.fighters) if (f.team === 5 && f.state !== 'dead' && len2(f.x - p.x, f.y - p.y) < 3000 && World.los(f.x, f.y, car.x, car.y)) { seen = true; break; }
+        if (!seen) for (const c of Cars.list) if (c.T.police && c !== car && c.alive && len2(c.x - car.x, c.y - car.y) < 3500) { seen = true; break; }
+        if (seen && chance(0.35 + k * 0.4)) { Game.setWanted(1); UI.toast('Drink driving! A copper clocked you weaving all over the road.', 3); }
+      }
+    }
+    /* the morning after */
+    if (this.hang > 0 && this.u < 2) {
+      const kh = clamp(this.hang / 6, 0, 1);
+      if (p.stam > 55) p.stam -= dt * 5 * kh;
+      if (Game.realTime > (this.hangMsgT || 0)) { this.hangMsgT = Game.realTime + 70; FX.bubble(p, pick(['Ugh. My head.', 'Never again.', 'Why is the sun so LOUD?', 'I’m never drinking again. Probably.']), 2.2); }
+    }
+  },
+  setBlur(px) {
+    const v = Math.round(px * 4) / 4; if (v === this.blur) return; this.blur = v;
+    const cv = document.getElementById('game'); if (cv) cv.style.filter = v > 0 ? `blur(${v}px) saturate(1.15)` : '';
+  },
+  stumble(p) {
+    if (this.stumbleT > 0 || !p.upright) return;
+    this.stumbleT = rand(5, 9);
+    p.knockDown(p.vx * 0.6 + rand(-160, 160), p.vy * 0.6 + rand(-160, 160));
+    FX.text(p.x, p.y, p.bz + 170, 'WHOOPS', '#9fd3ff', 15);
+    setTimeout(() => { if (Game.player === p) FX.bubble(p, this.slur(pick(['I’m fine. I’m FINE.', 'Who moved the pavement?', 'Meant to do that.', 'Ow. Ow. Ow.'])), 2); }, 700);
+  },
+  sick(p) {
+    const fx = Math.cos(p.face), fy = Math.sin(p.face);
+    this.pend = 0; this.u = Math.max(0, this.u - 1.5); Life.hunger = Math.max(0, Life.hunger - 20);
+    p.t.dazed = Math.max(p.t.dazed, 1.4);
+    rawSfx('raspberry', 0.6, 0.55); FX.text(p.x, p.y, p.bz + 200, 'BLEURGH', '#b8a640', 17);
+    if (p.inCar) { UI.toast('You’ve been sick in the car. It’ll never smell the same.', 2.6); return; }
+    const J = p.J; FX.sick(J[0] + fx * 12, J[1] + fy * 12, J[2] - 8, fx, fy, 26);
+    for (const f of Game.fighters) {
+      if (f.isPlayer || !f.brain || f.state !== 'alive' || f.team !== 4 || f.quest) continue;
+      if (len2(f.x - p.x, f.y - p.y) < 700) { FX.bubble(f, pick(DRUNK_SICK), 1.8); if (f.brain.mode !== 'fight' && chance(0.5)) f.brain.flee(p); }
+    }
+  },
+  townSees(p) {
+    let best = null, bd = 800;
+    for (const f of Game.fighters) {
+      if (f.isPlayer || !f.brain || f.state !== 'alive' || f.team !== 4 || f.quest || f.enc || f.brain.mode === 'fight') continue;
+      const d = len2(f.x - p.x, f.y - p.y); if (d < bd) { bd = d; best = f; }
+    }
+    if (!best) return;
+    /* hammered and staggering into a lad's pint: he takes it personally */
+    if (this.u >= 13 && ROUGH_TYPES.includes(best.type) && chance(0.18) && Game.wanted === 0) {
+      FX.bubble(best, pick(['You spilt my pint!', 'You looking at me?', 'Right. That’s it.', 'Say that again.']), 2);
+      best.brain.engage(p); best.keep = true;
+      return;
+    }
+    FX.bubble(best, pick(DRUNK_SEEN), 2);
+  },
+  /* ---------- blacking out ---------- */
+  passOut() {
+    const p = Game.player, story = Life.active();
+    if (p.inCar) {
+      const c = p.inCar;
+      if (Math.abs(c.speed) > 120 && !c.T.kind) { if (!this.wheelNap) { this.wheelNap = true; UI.toast('Your eyes close at the wheel...', 2.4); } return; }
+      c.vx = c.vy = 0; Game.exitCar();
+    }
+    this.wheelNap = false;
+    for (const f of Game.fighters) if (f.brain && f.brain.foe === p && !f.isPlayer) f.brain.calmDown();
+    UI.fade();
+    const u0 = this.u, hrs = randi(5, 8); Life.passHours(hrs);
+    const spot = (type) => { const s = MAP.shops.find((q) => q.type === type); return s ? [s.x + rand(-120, 120), s.y + rand(-120, 120)] : null; };
+    let msg;
+    if (u0 >= 30 && story && spot('hospital')) {
+      const [x, y] = spot('hospital'), fee = Math.min(Game.quid, 60); p.teleport(x, y, p.face); Game.addQuid(-fee, false);
+      msg = `You wake up in A&E having your stomach pumped. £${fee}, a leaflet, and a nurse who has seen it all before.`;
+    } else if ((Game.wanted > 0 || chance(0.3)) && story && spot('police')) {
+      const [x, y] = spot('police'), fee = Math.min(Game.quid, 40); p.teleport(x, y, p.face); Game.addQuid(-fee, false); Game.setWanted(0);
+      msg = `You wake up in a cell at Muddleton nick. Drunk and disorderly: £${fee}. They give you your belt back.`;
+    } else if (story && chance(0.45) && !(Life.evicted && Life.evicted())) {
+      const h = Home.spawn(); p.teleport(h.x, h.y, h.face);
+      msg = pick(['You wake up on your own sofa with no idea how you got home. There’s a traffic cone in the bath.', 'You wake up at home, fully dressed, holding half a kebab. You’re not sure whose.', 'You wake up at Number 42. Doris has left a glass of water and a note that just says “Really?”']);
+    } else {
+      const lost = story ? Math.round(Game.quid * 0.2) : 0; if (lost) Game.addQuid(-lost, false);
+      p.knockDown(0, 0);
+      msg = pick(['You wake up in a shop doorway', 'You wake up under a bench', 'You wake up in a bush outside the pub', 'You wake up on the beach with a seagull on your chest']) + (lost ? `. Your wallet’s £${lost} lighter and someone’s drawn on your face.` : '. Someone’s drawn on your face.');
+    }
+    Input.setLook(p.face, 0);
+    Life.energy = Math.min(100, Life.energy + 35); Life.hunger = Math.max(0, Life.hunger - 15);
+    this.hang = clamp(this.peak * 0.4, 4, 9); this.u = 0; this.pend = 0; this.peak = 0; this.passed = (this.passed || 0) + 1;
+    UI.banner('Blackout', `${hrs} hours later...`, 2.2);
+    UI.toast(msg + ' And the hangover is biblical.', 5);
+  },
+  /* ---------- the controls: staggering and steering ---------- */
+  walk(p, c, look, dt) {
+    if (this.u < 3 || !p.upright) return;
+    const k = this.k(), t = Game.realTime, moving = Math.abs(c.mf) + Math.abs(c.ms) > 0.1;
+    const sway = Math.sin(t * 1.6 + Math.sin(t * 0.37) * 2.5);
+    c.ms = clamp(c.ms + sway * k * (moving ? 1.05 : k > 0.5 ? 0.4 : 0), -1, 1);
+    if (moving) c.mf *= 1 - 0.25 * k * (0.5 + 0.5 * Math.sin(t * 2.1));
+    look.yawT += Math.sin(t * 0.47) * 0.6 * k * dt;
+    if (c.sprint && k > 0.3 && chance(dt * 0.3 * k)) this.stumble(p);
+    else if (k > 0.55 && moving && chance(dt * 0.07 * k)) this.stumble(p);
+  },
+  drive(D, car, dt) {
+    if (car.T.kind === 'jet') return;
+    const k = this.k(), t = Game.realTime;
+    if (this.wheelNap) { D.thr = 0; D.steer = Math.sin(t * 0.5) * 0.6; D.hb = false; return; }
+    if (this.u < 3) { this.dSteer = D.steer; this.dThr = D.thr; return; }
+    /* slow reactions, and a hand on the wheel that wanders */
+    this.dSteer = lerp(this.dSteer, D.steer, Math.min(1, dt * (14 - 11 * k)));
+    this.dThr = lerp(this.dThr, D.thr, Math.min(1, dt * (12 - 8 * k)));
+    D.steer = clamp(this.dSteer + (Math.sin(t * 0.8 + Math.sin(t * 0.29) * 3) * 0.45 + Math.sin(t * 2.7) * 0.12) * k, -1, 1);
+    D.thr = Math.abs(this.dThr) < 0.05 ? 0 : this.dThr;
+  },
+  /* ---------- the view: swaying, doubling, closing in ---------- */
+  view() {
+    const k = this.k(), t = Game.realTime;
+    if (k <= 0) return;
+    Cam.roll += Math.sin(t * 0.9) * 0.075 * k + Math.sin(t * 2.3) * 0.015 * k;
+    Cam.yaw += Math.sin(t * 0.61) * 0.035 * k;
+    Cam.pitch += Math.sin(t * 1.13) * 0.025 * k;
+    Cam.fov *= 1 + Math.sin(t * 0.8) * 0.05 * k;
+  },
+  overlay(o) {
+    if (!this.active() || Game.mode !== 'play') return;
+    const W = Cam.cw, H = Cam.ch, t = Game.realTime;
+    if (this.u >= 5 && GLX.canvas) {
+      const k = clamp((this.u - 5) / 12, 0, 1), dx = Math.sin(t * 0.7) * (6 + 22 * k) + Math.sin(t * 1.9) * 3 * k, dy = Math.sin(t * 0.53) * (2 + 8 * k);
+      o.save(); o.globalAlpha = 0.16 + 0.26 * k;
+      try { o.drawImage(GLX.canvas, dx, dy, W, H); } catch { /* a lost context just means no double vision */ }
+      o.restore();
+    }
+    if (this.u >= 12) {
+      const k = clamp((this.u - 12) / 10, 0, 1), g = o.createRadialGradient(W / 2, H / 2, Math.min(W, H) * (0.45 - 0.2 * k), W / 2, H / 2, Math.max(W, H) * 0.75);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(10,6,14,${(0.45 + 0.4 * k).toFixed(2)})`);
+      o.fillStyle = g; o.fillRect(0, 0, W, H);
+    }
+    if (this.hang > 0 && this.u < 2 && Sky.night < 0.5) {
+      const kh = clamp(this.hang / 6, 0, 1), beat = Math.pow(Math.max(0, Math.sin(t * 7)), 8);
+      o.fillStyle = `rgba(255,252,236,${(0.05 * kh + 0.06 * kh * beat).toFixed(3)})`; o.fillRect(0, 0, W, H);
+    }
+  },
+  chips(out) {
+    if (!this.active()) return;
+    if (this.u >= 1.5) { const L = DRUNK_LV[this.lv()]; out.push([L[2], L[1]]); }
+    else if (this.hang > 0.3) out.push(['blu', 'Hungover']);
+  },
+  /* ---------- the pub: a contest, and a round ---------- */
+  contest() {
+    const R = this.rival = { name: pick(RIVALS), cap: rand(10, 28), u: rand(0, 2.5), round: 0 };
+    UI.feed(`${R.name} cracks their knuckles. First to fall off their stool loses.`);
+    this.contestMenu();
+    return false;
+  },
+  rivalState() { const R = this.rival, f = R.u / R.cap; return f < 0.3 ? 'fresh as a daisy' : f < 0.55 ? 'a bit glassy-eyed' : f < 0.8 ? 'swaying gently' : 'holding on to the bar with both hands'; },
+  contestMenu() {
+    const R = this.rival;
+    Menu.open('Drinking contest', `${R.name} vs you · round ${R.round} · ${R.name} is ${this.rivalState()} · you are ${this.name().toLowerCase()}`, [
+      { label: `Down another pint (round ${R.round + 1})`, desc: 'both of you, in one go', btn: 'Down it', fn: () => { this.contestRound(); return false; } },
+      { label: 'Bottle it', desc: 'you lose the £10 stake', btn: 'Give up', close: true, fn: () => { this.rival = null; Shops.close(); UI.toast(`${R.name} raises a glass to you. The pub boos, affectionately.`, 2.6); } },
+    ]);
+  },
+  contestRound() {
+    const R = this.rival; if (!R) return;
+    R.round++; this.drink('lager', { gulp: true, quiet: true }); R.u += 2.4 + rand(-0.3, 0.6);
+    rawSfx('slurp', 0.8);
+    if (this.u + this.pend >= DRUNK_PASS) { this.rival = null; Shops.close(); UI.toast(`Round ${R.round}. You slide gently off your stool. ${R.name} wins.`, 3); this.u = Math.max(this.u, DRUNK_PASS); return; }
+    if (R.u >= R.cap) { this.rival = null; Game.addQuid(30); Life.rep += 2; Shops.close(); UI.toast(`Round ${R.round}: ${R.name} goes a funny colour and slides off the stool. You win £30! The pub goes wild.`, 3.4); FX.text(Game.player.x, Game.player.y, Game.player.bz + 220, 'CHAMPION', '#f2c51b', 20); return; }
+    this.contestMenu();
+  },
+  round() {
+    const p = Game.player; Life.rep += 3; this.drink('bitter');
+    let n = 0; for (const f of Game.fighters) if (!f.isPlayer && f.brain && f.state === 'alive' && f.team === 4 && len2(f.x - p.x, f.y - p.y) < 1600) { FX.bubble(f, pick(['CHEERS!', 'Legend!', 'You’re alright, you.', 'Same again!']), 2); n++; }
+    UI.toast(`You get a round in.${n ? ' The whole pub cheers.' : ' The barman cheers. Quietly.'} For a moment, everyone loves you.`, 2.8);
+  },
+};
+
+/* ---------- the menus ---------- */
+SHOP_ITEMS.pub = [
+  ['bitter', 'Pint of bitter', 4, { heal: 10, booze: 'bitter', desc: '2.2 units · flat, warm, perfect' }],
+  ['lager', 'Pint of lager', 4, { heal: 5, booze: 'lager', desc: '2.4 units · fizzy, allegedly cold' }],
+  ['cider', 'Pint of scrumpy', 4, { heal: 5, booze: 'cider', gobby: 15, desc: '3 units · cloudy for a reason' }],
+  ['wine', 'Large white wine', 6, { booze: 'wine', desc: '3.2 units · from a box' }],
+  ['whisky', 'Double whisky', 5, { booze: 'whisky', gobby: 25, desc: '2 units · hits you straight away' }],
+  ['shots', 'Tray of shots', 12, { booze: 'shots', gobby: 30, desc: '5 units · for you and your mates. Your mates went home.' }],
+  ['water', 'Pint of tap water', 0, { water: true, desc: 'free · slows the next drink down and helps tomorrow' }],
+  ['contest', 'Drinking contest', 10, { menu: { fn: () => Drunk.contest() }, desc: '£10 stake, winner takes £30' }],
+  ['round', 'Get a round in for the pub', 25, { menu: { fn: () => Drunk.round() }, desc: 'everyone loves you, briefly' }],
+  ['w:cue', 'Pool cue', 18], ['w:stool', 'Bar stool', 30, null, 'lastorders'], ['crisps', 'Pork scratchings', 2, { heal: 8 }],
+];
+SHOP_ITEMS.corner.push(['cans', 'Four-pack of Wrecker', 5, { inv: 'cans', n: 4, desc: '9% · drink one anywhere: B, or tap when you stand still' }]);
+{ const t = SHOP_ITEMS.chemist.find((i) => i[0] === 'tonic'); if (t) { t[3].booze = 'tonic'; t[3].desc = '3.5 units · “medicinal”'; } }
+
+const _consumeDrunk = Game.consume;
+Game.consume = function (name, fx) {
+  if (fx.booze) Drunk.drink(fx.booze);
+  if (fx.water) Drunk.water();
+  if (fx.kebab && Drunk.u > 6) { Drunk.pend *= 0.7; UI.feed('Best kebab of your life. Genuinely.'); }
+  const cure = { 'Full English': 4, 'Cup of tea': 1.5, 'Paracetamol': 3, 'Get patched up (full heal, fixes legs)': 9 }[name];
+  if (cure && Drunk.hang > 0) { Drunk.hang = Math.max(0, Drunk.hang - cure); UI.feed(Drunk.hang > 0 ? 'The hangover eases a bit.' : 'The hangover lifts. You feel almost human.'); }
+  return _consumeDrunk.call(this, name, fx);
+};
+
+/* ---------- hooks into the rest of the game ---------- */
+const _buildDrunk = Input.build;
+Input.build = function (p, dt) {
+  _buildDrunk.call(this, p, dt);
+  if (!Drunk.active() || Game.mode !== 'play') return;
+  if (p.inCar) Drunk.drive(this.drive, p.inCar, dt);
+  else Drunk.walk(p, Game.pcmd, this.look, dt);
+};
+const _camDrunk = Game.camera;
+Game.camera = function (dt) {
+  _camDrunk.call(this, dt);
+  if (this.mode === 'play' && Drunk.active()) Drunk.view();
+};
+const _ovDrunk = Scene.overlay;
+Scene.overlay = function (o, dt) { Drunk.overlay(o); _ovDrunk.call(this, o, dt); };
+/* Dutch courage: you hit a bit harder and feel a lot less */
+const _hitDrunk = Fighter.prototype.takeHit;
+Fighter.prototype.takeHit = function (o) {
+  if (Drunk.u > 2 && o && Drunk.active()) {
+    const k = Drunk.k();
+    if (this.isPlayer) o.dmg *= 1 - 0.3 * k;
+    else if (o.from && o.from.isPlayer) o.dmg *= 1 + 0.2 * k;
+  }
+  return _hitDrunk.call(this, o);
+};
+const _frameDrunk = Game.frame;
+Game.frame = function (dt) { _frameDrunk.call(this, dt); Drunk.update(dt); };
+const _lifeResetD = Life.reset;
+Life.reset = function () { _lifeResetD.call(this); Drunk.reset(); };
+const _lifeSaveD = Life.save;
+Life.save = function () { const o = _lifeSaveD.call(this); o.drunk = Drunk.save(); return o; };
+const _lifeLoadD = Life.load;
+Life.load = function (o) { _lifeLoadD.call(this, o); Drunk.load(o && o.drunk); };
+const _passHoursD = Life.passHours;
+Life.passHours = function (h) { _passHoursD.call(this, h); Drunk.sober(h); };
+const _workDrunk = Jobs.work;
+Jobs.work = function (s, t) {
+  if (Drunk.u >= 8) { UI.toast('You turn up for your shift slurring. The manager sends you home.', 2.8); return; }
+  return _workDrunk.call(this, s, t);
+};
+/* B cracks open a can; on a touch screen, stand still and tap */
+window.addEventListener('keydown', (e) => { if (e.code === 'KeyB' && !e.repeat && Game.mode === 'play' && !Game.paused) Drunk.crackCan(); });
+const _iscanDrunk = Game.interactScan;
+Game.interactScan = function () {
+  _iscanDrunk.call(this);
+  const p = this.player;
+  if (this.inter || !p || p.inCar || !(Life.inv.cans > 0) || Drunk.idleT < 1.2 || this.inCombat() || !Drunk.active()) return;
+  this.inter = { x: p.x, y: p.y, d: 500, label: `Crack open a can (B) · ${Life.inv.cans} left`, fn: () => Drunk.crackCan() };
+};
 
 /* ---- 25_main.js ---- */
 /* ================= boot + main loop ================= */
