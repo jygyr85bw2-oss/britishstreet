@@ -2,7 +2,7 @@
 
 A first-person open-world stickman gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, fighter jets from six countries, warships and a carrier, a six-star wanted level, a pier casino, an AI Lab and locals with minds of their own.
 
-**Play it:** once GitHub Pages is switched on (below), the game lives at https://jygyr85bw2-oss.github.io/britishstreet/.
+**Play it:** once GitHub Pages is switched on (below), the game lives at `https://YOUR-USERNAME.github.io/REPO-NAME/`.
 
 The whole game is one file, `index.html`. There is nothing to install or build: open it in a browser, or host it anywhere that serves static files.
 
@@ -28,6 +28,8 @@ To update the game later, upload a new `index.html` over the old one.
 - A life to run: food, sleep and weekly rent; shift work with promotions; houses and businesses to buy.
 - Deeper fights and crime: parries, weapon wear, bandages, two estate gangs, evidence and police appeals, burglary, roadblocks with stingers.
 - Cars with petrol, a gearbox (automatic or manual) and parts that break.
+- Gambling: roulette, fruit machine, blackjack, video poker, Crown and Anchor, Higher or Lower, greyhound racing at the bookies, scratchcards and Find the Lady.
+- Random street encounters: muggings, pickpockets, stabbings, bag snatches, drunks, hustlers and the odd lucky find.
 - Extra modes: a sandbox with infinite money and no quests, a two-player side-on duel, an AI Lab where a neural network learns to fight from scratch, casino night, a model garage and a Sound Lab.
 
 ## Controls (keyboard and mouse)

@@ -191,7 +191,8 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
     <div class="tip"><b>Crimes leave evidence.</b> If nobody sees it, the police may still find it later. Enough evidence and they put out a description of what you were wearing: coppers who spot you in it will nick you. Change clothes at home. At night you can burgle houses and fence the goods at the pawn shop. At three stars, watch for roadblocks and stingers.</div>
     <div class="tip"><b>Everyone has an opinion of you.</b> Good deeds and quests make people friendly (and more likely to patch you up when you&rsquo;re bleeding). Crimes make them cross the road. Point a gun at someone and they&rsquo;ll put their hands up, then ring the police.</div>
     <div class="tip"><b>RAF Muddleton</b> is east of town. Trespassers get a warning, then soldiers. The jets and the warship are right there, though.</div>
-    <div class="tip"><b>The Golden Pier Casino</b> is at the end of the pier: roulette, a fruit machine and blackjack. Casino Night on the menu is just the casino, with its own pot of money.</div>
+    <div class="tip"><b>The Golden Pier Casino</b> is at the end of the pier: roulette, a fruit machine, blackjack, video poker, Crown and Anchor, and Higher or Lower. The bookies on the high street (gold on the map) run greyhound races and sell scratchcards, and so do corner shops. Casino Night on the menu is just the casino, with its own pot of money.</div>
+    <div class="tip"><b>The streets aren’t safe.</b> Every so often something happens: a mugger with a knife wants your wallet (pay up, talk him down, fight or run), a pickpocket lifts your cash (catch him and you get it back), a handbag gets snatched, a drunk wants a fight, or someone comes up behind you with a knife. Hold your guard facing him and you catch his wrist; otherwise you’re shanked and bleeding. Nights and the estates are worse. Not everything is bad: hustlers run Find the Lady (don’t bet big, he cheats), chuggers want a minute for the donkeys, and sometimes you find a tenner.</div>
     <div class="tip"><b>More guns:</b> a machine pistol at Cash 4 Gold, and a sniper rifle (right click for the scope) and rocket launcher at Dave’s.</div>
     <div class="tip"><b>Sandbox</b> (from the menu) unlocks everything: press <kbd>B</kbd> or tap Toybox to spawn cars, boats, jets, guns and people, change the weather and switch off the police.</div>
     <div class="tip"><b>Back Alley Duel</b> is a side-on two-player fight on one screen: each player has their own buttons on their own side. Or play the computer, or the AI you trained.</div>
@@ -396,6 +397,25 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 <style>
 #casino .panel{width:min(1060px,100%)}
+#csTabs button[hidden]{display:none}
+.vp-hand .card,.hl-row .card{animation:none}.hl-row .card.new{animation:deal .3s both}
+.vp-hand{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:120px}
+.vp-c{appearance:none;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#e8e4d8;font:800 11px var(--ui);letter-spacing:.05em}
+.vp-c.held .card{box-shadow:0 0 0 3px #f2c51b,0 6px 0 #0b0b0d;transform:translateY(-6px)}.vp-c.held small{color:#f2c51b}
+.vp-pay{display:grid;grid-template-columns:auto auto;gap:2px 14px;max-width:320px}
+.ca-dice{display:flex;gap:12px;justify-content:center;margin:6px 0 10px}.ca-die{width:64px;height:64px;background:#f8f5ec;border-radius:10px;display:grid;place-items:center;box-shadow:0 4px 0 #0b0b0d}.ca-die svg{width:44px;height:44px}
+.ca-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:560px;margin:0 auto}
+.ca-sym{position:relative;appearance:none;border:0;border-radius:10px;background:#f4efe2;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:800 13px var(--ui);color:#1d1d1d;box-shadow:0 4px 0 #0b0b0d}.ca-sym svg{width:48px;height:48px}.ca-sym:active{transform:translateY(2px)}
+.ca-sym i,.dog-r i{position:absolute;top:6px;right:8px;font-style:normal;background:#c8102e;color:#fff;border-radius:10px;padding:0 6px;font-size:12px}.ca-sym i:empty,.dog-r i:empty{display:none}
+.hl-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:110px}
+.hl-ladder{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}.hl-ladder span{padding:3px 9px;border-radius:12px;background:rgba(255,255,255,.08);font:800 13px var(--ui);color:#aaa}.hl-ladder span.past{color:#7fe08a}.hl-ladder span.on{background:#f2c51b;color:#111}
+#dogTrack,#mtTable{width:100%;max-width:760px;height:auto;display:block;margin:0 auto;border-radius:10px}#mtTable{max-width:600px;cursor:pointer}
+.dog-card{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:6px}
+.dog-r{position:relative;appearance:none;border:0;border-radius:8px;background:rgba(255,255,255,.08);color:#e8e4d8;display:flex;align-items:center;gap:8px;padding:6px 8px;cursor:pointer;font:700 14px var(--ui);text-align:left}.dog-r:disabled{opacity:.75;cursor:default}
+.dog-r .trap{width:26px;height:26px;border-radius:5px;display:grid;place-items:center;font:800 14px var(--ui);flex:none;border:1px solid rgba(0,0,0,.4)}.dog-r b{flex:1}.dog-r em{font-style:normal;color:#f2c51b;margin-right:34px}
+.dog-r i{top:50%;transform:translateY(-50%)}
+.sc-wrap{position:relative;width:min(300px,80vw);aspect-ratio:1;margin:0 auto}.sc-wrap canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}#scTop{touch-action:none;cursor:crosshair}
+@media (max-height:520px){.vp-hand,.hl-row{min-height:90px}.ca-die{width:46px;height:46px}.ca-die svg{width:32px;height:32px}.ca-sym svg{width:30px;height:30px}.sc-wrap{width:min(220px,60vw)}}
 #casino header{flex-wrap:wrap}
 .cs-pane{display:none}.cs-pane.on{display:block}
 .cs-msg{font:800 17px/1.3 var(--ui);min-height:24px;margin:8px 0;color:#e8e4d8}
@@ -6282,7 +6302,7 @@ const Combat = {
     for (const A of fs) {
       if (!A.upright || A.age < 0.6 || A.lod) continue;
       /* townsfolk going about their business don't clout people with their idle gestures */
-      if (A.brain && A.team === 4 && A.brain.mode !== 'fight' && A.brain.mode !== 'dance') continue;
+      if (A.brain && (A.team === 4 || A.enc) && A.brain.mode !== 'fight' && A.brain.mode !== 'dance') continue;
       const W = A.weapon, H = A.hand;
       if (!W && A.sev[A.weaponArm === 0 ? 'armR' : 'armL']) continue;
       let x0, y0, z0, x1, y1, z1, wr, v0x, v0y, v0z, v1x, v1y, v1z;
@@ -13621,7 +13641,7 @@ const UI = {
     g.font = `800 ${Math.round(clamp(k * 9, 11, 18))}px "Barlow Semi Condensed", Arial`;
     for (const d of MAP.districts) { const x = ox + (d.x0 + d.x1) / 2 * k, y = oy + (d.y0 + (d.kind === 'seafront' ? 60 : (d.y1 - d.y0) / 2)) * k; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(d.name, x, y); g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillText(d.name, x, y); }
     /* shops */
-    const col = (t) => (['chippy', 'pub', 'corner', 'bakery', 'cafe', 'icecream', 'kebab'].includes(t) ? '#ff8a3a' : ['pawn', 'sports', 'diy', 'pound', 'chemist'].includes(t) ? '#3fb8ff' : ['police', 'hospital', 'garage', 'petrol'].includes(t) ? '#9a7dff' : null);
+    const col = (t) => (['chippy', 'pub', 'corner', 'bakery', 'cafe', 'icecream', 'kebab'].includes(t) ? '#ff8a3a' : ['pawn', 'sports', 'diy', 'pound', 'chemist'].includes(t) ? '#3fb8ff' : ['police', 'hospital', 'garage', 'petrol'].includes(t) ? '#9a7dff' : t === 'bookies' ? '#f2c51b' : null);
     for (const s of MAP.shops) { const c2 = col(Shops.typeOf(s)); if (!c2) continue; g.fillStyle = c2; g.strokeStyle = '#111'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(s.x), Y(s.y), clamp(k * 2.4, 3, 6), 0, TAU); g.fill(); g.stroke(); }
     if (this.mapZoom) { g.font = '700 11px "Barlow Semi Condensed", Arial'; for (const s of MAP.shops) { if (!col(Shops.typeOf(s))) continue; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(s.name, X(s.x), Y(s.y) - 11); g.fillStyle = '#fff'; g.fillText(s.name, X(s.x), Y(s.y) - 11); } }
     /* quest givers and police */
@@ -14884,6 +14904,629 @@ Game.frame = function (dt) {
   TownReact.update(dt);
   for (const c of Cars.list) if (c.mode === 'traffic') TownReact.honk(c, dt);
 };
+
+/* ---- 24g_gamble.js ---- */
+/* ================= more ways to lose money =================
+   The casino gets video poker, Crown and Anchor and Higher or Lower. A bookies on the high street runs
+   greyhound races and sells scratchcards (so do corner shops). Street hustlers run Find the Lady. */
+const SUITS = ['♠', '♥', '♦', '♣'], RANKS_C = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+const rankV = (r) => RANKS_C.indexOf(r) + 2;
+const deck52 = () => { const d = []; for (const s of SUITS) for (const r of RANKS_C) d.push({ r, s }); for (let i = d.length - 1; i > 0; i--) { const j = randi(0, i); [d[i], d[j]] = [d[j], d[i]]; } return d; };
+const setHtml = (el, h) => { if (el && el._h !== h) { el.innerHTML = h; el._h = h; } };
+const cardHtml = (c, cls = '') => `<span class="card ${c.s === '♥' || c.s === '♦' ? 'red' : ''} ${cls}"><b>${c.r}</b><em>${c.s}</em></span>`;
+const VP_PAY = [['Royal flush', 250], ['Straight flush', 50], ['Four of a kind', 25], ['Full house', 9], ['Flush', 6], ['Straight', 4], ['Three of a kind', 3], ['Two pair', 2], ['Jacks or better', 1]];
+const CA_SYMS = [
+  { id: 'crown', name: 'Crown', svg: '<svg viewBox="0 0 40 40"><path d="M6 30 L4 12 L13 20 L20 7 L27 20 L36 12 L34 30 Z" fill="#f2c51b" stroke="#7a5a10" stroke-width="2"/><rect x="6" y="30" width="28" height="5" fill="#c8102e"/></svg>' },
+  { id: 'anchor', name: 'Anchor', svg: '<svg viewBox="0 0 40 40"><circle cx="20" cy="8" r="4" fill="none" stroke="#1d2a4a" stroke-width="3"/><path d="M20 12 V34 M11 17 H29 M7 24 Q9 34 20 34 Q31 34 33 24" fill="none" stroke="#1d2a4a" stroke-width="3.5" stroke-linecap="round"/></svg>' },
+  { id: 'heart', name: 'Heart', svg: '<svg viewBox="0 0 40 40"><path d="M20 34 C4 22 6 8 14 8 C18 8 20 12 20 12 C20 12 22 8 26 8 C34 8 36 22 20 34 Z" fill="#c8102e"/></svg>' },
+  { id: 'spade', name: 'Spade', svg: '<svg viewBox="0 0 40 40"><path d="M20 5 C30 16 36 20 31 27 C28 31 23 29 21 26 L24 35 H16 L19 26 C17 29 12 31 9 27 C4 20 10 16 20 5 Z" fill="#1d1d1d"/></svg>' },
+  { id: 'diamond', name: 'Diamond', svg: '<svg viewBox="0 0 40 40"><path d="M20 4 L33 20 L20 36 L7 20 Z" fill="#c8102e"/></svg>' },
+  { id: 'club', name: 'Club', svg: '<svg viewBox="0 0 40 40"><circle cx="20" cy="12" r="7" fill="#1d1d1d"/><circle cx="12" cy="22" r="7" fill="#1d1d1d"/><circle cx="28" cy="22" r="7" fill="#1d1d1d"/><path d="M18 22 L16 35 H24 L22 22 Z" fill="#1d1d1d"/></svg>' },
+];
+const HL_LADDER = [1, 1.5, 2.2, 3.3, 5, 8, 13, 22];
+const DOG_NAMES = ['Seagull Snatcher', 'Muddle Express', 'Gary’s Revenge', 'Wet Weekend', 'Pie Thief', 'Rusty Gate', 'Lightning Barry', 'Kebab Dash', 'Doris’s Pride', 'Last Orders', 'Drizzle Dancer', 'Bin Day', 'Soggy Chip', 'Pier Pressure', 'Council Tax', 'Mild Panic', 'Tuesday Feeling', 'Cash Converter'];
+const DOG_COLS = [['#c8102e', '#fff'], ['#2a5ad8', '#fff'], ['#f4f4f4', '#111'], ['#1d1d1d', '#fff'], ['#f08a1d', '#111'], ['stripe', '#fff']];
+const SCR_PRIZES = { 1: [[1, 0.16], [2, 0.08], [5, 0.04], [10, 0.02], [100, 0.002]], 2: [[2, 0.15], [5, 0.07], [10, 0.035], [50, 0.008], [500, 0.0008]], 5: [[5, 0.15], [10, 0.08], [25, 0.04], [100, 0.01], [2500, 0.0004]] };
+const VENUES = {
+  casino: { title: 'The Golden Pier Casino', tabs: ['roulette', 'slots', 'bj', 'poker', 'crown', 'hilo'] },
+  night: { title: 'The Golden Pier Casino', tabs: ['roulette', 'slots', 'bj', 'poker', 'crown', 'hilo', 'dogs', 'scratch'] },
+  bookies: { title: 'Lucky Muddle Bookmakers', tabs: ['dogs', 'scratch', 'slots'] },
+  scratch: { title: 'Scratchcards', tabs: ['scratch'] },
+  monte: { title: 'Find the Lady', tabs: ['monte'] },
+};
+const Gamble = {
+  built: false, venue: 'casino',
+  vp: { bet: 1, hand: [], held: [], st: 'idle', deck: [] },
+  ca: { chip: 1, bets: {}, dice: [0, 0, 0], roll: null },
+  hl: { stake: 5, cards: [], step: 0, st: 'idle', deck: [] },
+  dog: { chip: 2, bets: {}, card: null, race: null },
+  sc: { price: 1, card: null, scratched: 0, done: false, drawing: false },
+  mt: { stake: 10, st: 'idle', slots: [0, 1, 2], queen: 0, anim: null, swaps: 0, round: 0, pick: -1 },
+  build() {
+    if (this.built) return; this.built = true;
+    const tabs = $('#csTabs');
+    tabs.insertAdjacentHTML('beforeend', '<button type="button" data-cs="poker">Video poker</button><button type="button" data-cs="crown">Crown and Anchor</button><button type="button" data-cs="hilo">Higher or Lower</button><button type="button" data-cs="dogs">Dog track</button><button type="button" data-cs="scratch">Scratchcards</button><button type="button" data-cs="monte">Find the Lady</button>');
+    const chips = (attr, vals) => vals.map((v, i) => `<button class="chipb" type="button" style="background:${['#6a6a6a', '#c8102e', '#2a4a8a', '#2a7a3a', '#6a2a8a'][i % 5]}" data-${attr}="${v}">£${v}</button>`).join('');
+    $('#casino .panel').insertAdjacentHTML('beforeend', `
+    <div class="cs-pane" data-pane="poker">
+      <div class="vp-hand bjh" id="vpHand"></div>
+      <div class="cs-msg" id="vpMsg">Jacks or better. Deal, pick the cards to keep, then draw.</div>
+      <div class="cs-row" id="vpBets">Bet ${chips('vpbet', [1, 2, 5, 10])}</div>
+      <div class="cs-row"><button class="btn y" type="button" id="vpGo">Deal</button></div>
+      <div class="pay vp-pay">${VP_PAY.map(([n, m]) => `<span>${n}</span><b>×${m}</b>`).join('')}</div>
+    </div>
+    <div class="cs-pane" data-pane="crown">
+      <div class="ca-dice" id="caDice"></div>
+      <div class="ca-board" id="caBoard">${CA_SYMS.map((s) => `<button type="button" class="ca-sym" data-ca="${s.id}">${s.svg}<span>${s.name}</span><i></i></button>`).join('')}</div>
+      <div class="cs-msg" id="caMsg">An old sailors’ game. Bet on symbols; three dice. Each die that matches pays evens.</div>
+      <div class="cs-row" id="caChips">Chip ${chips('cachip', [1, 5, 10, 25])}</div>
+      <div class="cs-row"><button class="btn" type="button" id="caClear">Clear bets</button><button class="btn y" type="button" id="caRoll">Roll the dice</button></div>
+    </div>
+    <div class="cs-pane" data-pane="hilo">
+      <div class="bjh hl-row" id="hlRow"></div>
+      <div class="cs-msg" id="hlMsg">Higher or lower? Aces are high. Same card and the house wins. Cash out whenever you like.</div>
+      <div class="hl-ladder" id="hlLadder">${HL_LADDER.slice(1).map((m, i) => `<span data-step="${i + 1}">×${m}</span>`).join('')}</div>
+      <div class="cs-row" id="hlStakes">Stake ${chips('hlstake', [1, 5, 10, 25])}</div>
+      <div class="cs-row"><button class="btn y" type="button" id="hlStart">Deal</button><button class="btn" type="button" id="hlHi">Higher</button><button class="btn" type="button" id="hlLo">Lower</button><button class="btn y" type="button" id="hlCash">Cash out</button></div>
+    </div>
+    <div class="cs-pane" data-pane="dogs">
+      <canvas id="dogTrack" width="760" height="260" aria-label="Greyhound race"></canvas>
+      <div class="cs-msg" id="dogMsg">Pick your dogs. Six runners, one race at a time.</div>
+      <div class="dog-card" id="dogCard"></div>
+      <div class="cs-row" id="dogChips">Chip ${chips('dogchip', [1, 2, 5, 10, 20])}</div>
+      <div class="cs-row"><button class="btn" type="button" id="dogClear">Clear bets</button><button class="btn y" type="button" id="dogGo">They’re off!</button></div>
+    </div>
+    <div class="cs-pane" data-pane="scratch">
+      <div class="sc-wrap"><canvas id="scBase" width="300" height="300"></canvas><canvas id="scTop" width="300" height="300" aria-label="Scratchcard: drag to scratch"></canvas></div>
+      <div class="cs-msg" id="scMsg">Buy a card, then scratch it with your finger or the mouse. Three matching amounts wins that amount.</div>
+      <div class="cs-row" id="scBuy"><button class="btn" type="button" data-scbuy="1">£1 card · top prize £100</button><button class="btn" type="button" data-scbuy="2">£2 card · top prize £500</button><button class="btn" type="button" data-scbuy="5">£5 card · top prize £2,500</button></div>
+      <div class="cs-row"><button class="btn y" type="button" id="scAll">Scratch it all</button></div>
+    </div>
+    <div class="cs-pane" data-pane="monte">
+      <canvas id="mtTable" width="600" height="250" aria-label="Find the Lady"></canvas>
+      <div class="cs-msg" id="mtMsg">“Find the lady, find the lady! Double your money, sir!”</div>
+      <div class="cs-row" id="mtStakes">Stake ${chips('mtstake', [5, 10, 20, 50])}</div>
+      <div class="cs-row"><button class="btn y" type="button" id="mtGo">Play</button></div>
+    </div>`);
+    /* events */
+    const on = (sel, ev, fn) => $(sel).addEventListener(ev, fn);
+    on('#vpBets', 'click', (e) => { const b = e.target.closest('[data-vpbet]'); if (b && this.vp.st !== 'deal') { this.vp.bet = +b.dataset.vpbet; this.refresh(); } });
+    on('#vpGo', 'click', () => this.vpGo());
+    on('#vpHand', 'click', (e) => { const b = e.target.closest('[data-vi]'); if (b && this.vp.st === 'deal') { const i = +b.dataset.vi; this.vp.held[i] = !this.vp.held[i]; sfx('uiClick', { vol: 0.4 }); this.refresh(); } });
+    on('#caChips', 'click', (e) => { const b = e.target.closest('[data-cachip]'); if (b) { this.ca.chip = +b.dataset.cachip; this.refresh(); } });
+    on('#caBoard', 'click', (e) => { const b = e.target.closest('[data-ca]'); if (!b || this.ca.roll) return; if (Game.quid < this.ca.chip) { Casino.msg('#caMsg', 'Not enough quid for that chip.', false); return; } Game.addQuid(-this.ca.chip, false); Casino.net -= this.ca.chip; this.ca.bets[b.dataset.ca] = (this.ca.bets[b.dataset.ca] || 0) + this.ca.chip; sfx('uiFlip', { vol: 0.5 }); this.refresh(); });
+    on('#caClear', 'click', () => { if (this.ca.roll) return; const t = Object.values(this.ca.bets).reduce((a, b) => a + b, 0); Casino.pay(t); this.ca.bets = {}; this.refresh(); });
+    on('#caRoll', 'click', () => this.caRoll());
+    on('#hlStakes', 'click', (e) => { const b = e.target.closest('[data-hlstake]'); if (b && this.hl.st !== 'play') { this.hl.stake = +b.dataset.hlstake; this.refresh(); } });
+    on('#hlStart', 'click', () => this.hlStart()); on('#hlHi', 'click', () => this.hlGuess(1)); on('#hlLo', 'click', () => this.hlGuess(-1)); on('#hlCash', 'click', () => this.hlCash());
+    on('#dogChips', 'click', (e) => { const b = e.target.closest('[data-dogchip]'); if (b) { this.dog.chip = +b.dataset.dogchip; this.refresh(); } });
+    on('#dogCard', 'click', (e) => { const b = e.target.closest('[data-dog]'); if (!b || this.dog.race) return; if (Game.quid < this.dog.chip) { Casino.msg('#dogMsg', 'Not enough quid for that chip.', false); return; } Game.addQuid(-this.dog.chip, false); Casino.net -= this.dog.chip; const i = +b.dataset.dog; this.dog.bets[i] = (this.dog.bets[i] || 0) + this.dog.chip; sfx('uiFlip', { vol: 0.5 }); this.refresh(); });
+    on('#dogClear', 'click', () => { if (this.dog.race) return; const t = Object.values(this.dog.bets).reduce((a, b) => a + b, 0); Casino.pay(t); this.dog.bets = {}; this.refresh(); });
+    on('#dogGo', 'click', () => this.dogGo());
+    on('#scBuy', 'click', (e) => { const b = e.target.closest('[data-scbuy]'); if (b) this.scBuy(+b.dataset.scbuy); });
+    on('#scAll', 'click', () => this.scReveal());
+    const top = $('#scTop'), scr = (e) => { if (!this.sc.card || this.sc.done) return; const r = top.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 300, y = (e.clientY - r.top) / r.height * 300, g = top.getContext('2d'); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, y, 17, 0, TAU); g.fill(); this.sc.scratched++; if (this.sc.scratched % 12 === 0) { sfx('uiClick', { vol: 0.15, rate: rand(1.6, 2.2) }); this.scCheck(); } };
+    top.addEventListener('pointerdown', (e) => { this.sc.drawing = true; top.setPointerCapture(e.pointerId); scr(e); });
+    top.addEventListener('pointermove', (e) => { if (this.sc.drawing) scr(e); });
+    top.addEventListener('pointerup', () => { this.sc.drawing = false; this.scCheck(); });
+    on('#mtStakes', 'click', (e) => { const b = e.target.closest('[data-mtstake]'); if (b && this.mt.st === 'idle') { this.mt.stake = +b.dataset.mtstake; this.refresh(); } });
+    on('#mtGo', 'click', () => this.mtGo());
+    $('#mtTable').addEventListener('click', (e) => { if (this.mt.st !== 'pick') return; const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 600; this.mtPick(clamp(Math.floor((x - 60) / 160), 0, 2)); });
+    this.newDogCard(); this.scBlank();
+  },
+  busy() { return this.ca.roll || this.dog.race || this.vp.st === 'deal' || this.hl.st === 'play' || this.mt.anim || (this.sc.card && !this.sc.done); },
+  refresh() {
+    if (!this.built) return;
+    const V = this.vp, C = this.ca, H = this.hl, D = this.dog, M = this.mt;
+    $$('#vpBets [data-vpbet]').forEach((b) => b.classList.toggle('on', +b.dataset.vpbet === V.bet));
+    $('#vpGo').textContent = V.st === 'deal' ? 'Draw' : 'Deal';
+    setHtml($('#vpHand'), V.hand.length ? V.hand.map((c, i) => `<button type="button" class="vp-c${V.held[i] ? ' held' : ''}" data-vi="${i}">${cardHtml(c)}<small>${V.held[i] ? 'HELD' : V.st === 'deal' ? 'tap to hold' : ''}</small></button>`).join('') : '<span class="card back"></span>'.repeat(5));
+    $$('#caChips [data-cachip]').forEach((b) => b.classList.toggle('on', +b.dataset.cachip === C.chip));
+    $$('#caBoard [data-ca]').forEach((b) => { const v = C.bets[b.dataset.ca]; $('i', b).textContent = v ? `£${v}` : ''; });
+    setHtml($('#caDice'), C.dice.map((d) => `<span class="ca-die">${CA_SYMS[d].svg}</span>`).join(''));
+    $('#caRoll').disabled = !!C.roll || !Object.keys(C.bets).length; $('#caClear').disabled = !!C.roll;
+    $$('#hlStakes [data-hlstake]').forEach((b) => b.classList.toggle('on', +b.dataset.hlstake === H.stake));
+    const play = H.st === 'play';
+    setHtml($('#hlRow'), H.cards.map((c, i) => cardHtml(c, i === H.cards.length - 1 ? 'new' : '')).join('') || '<span class="card back"></span>');
+    $$('#hlLadder span').forEach((s) => { const k = +s.dataset.step; s.classList.toggle('on', play && k === H.step); s.classList.toggle('past', k < H.step); });
+    $('#hlStart').disabled = play; $('#hlHi').disabled = !play; $('#hlLo').disabled = !play; $('#hlCash').disabled = !play || H.step < 1;
+    $('#hlCash').textContent = play && H.step ? `Cash out £${Math.floor(H.stake * HL_LADDER[H.step])}` : 'Cash out';
+    $$('#dogChips [data-dogchip]').forEach((b) => b.classList.toggle('on', +b.dataset.dogchip === D.chip));
+    if (D.card) setHtml($('#dogCard'), D.card.map((d, i) => `<button type="button" class="dog-r" data-dog="${i}" ${D.race ? 'disabled' : ''}><span class="trap" style="${d.col[0] === 'stripe' ? 'background:repeating-linear-gradient(90deg,#111 0 5px,#fff 5px 10px);color:#c8102e' : `background:${d.col[0]};color:${d.col[1]}`}">${i + 1}</span><b>${d.name}</b><em>${d.odds[0]}/${d.odds[1]}</em><i>${D.bets[i] ? `£${D.bets[i]}` : ''}</i></button>`).join(''));
+    $('#dogGo').disabled = !!D.race || !Object.keys(D.bets).length; $('#dogClear').disabled = !!D.race;
+    $$('#scBuy [data-scbuy]').forEach((b) => { b.disabled = !!(this.sc.card && !this.sc.done); });
+    $('#scAll').disabled = !this.sc.card || this.sc.done;
+    $$('#mtStakes [data-mtstake]').forEach((b) => b.classList.toggle('on', +b.dataset.mtstake === M.stake));
+    $('#mtGo').disabled = M.st !== 'idle';
+  },
+  /* ---------- video poker ---------- */
+  vpGo() {
+    const V = this.vp;
+    if (V.st !== 'deal') {
+      if (Game.quid < V.bet) { Casino.msg('#vpMsg', 'Not enough quid for that bet.', false); return; }
+      Game.addQuid(-V.bet, false); Casino.net -= V.bet;
+      V.deck = deck52(); V.hand = V.deck.splice(0, 5); V.held = [false, false, false, false, false]; V.st = 'deal'; sfx('uiFlip');
+      Casino.msg('#vpMsg', `Dealt: ${this.vpEval(V.hand)[0] || 'nothing yet'}. Hold what you want and draw.`);
+    } else {
+      for (let i = 0; i < 5; i++) if (!V.held[i]) V.hand[i] = V.deck.pop();
+      V.st = 'done'; sfx('uiFlip');
+      const [name, m] = this.vpEval(V.hand);
+      if (m) { Casino.pay(V.bet * m); Casino.msg('#vpMsg', `${name}! Pays £${V.bet * m}.`, m > 1 ? true : undefined); if (m > 1) sfx('uiCash'); }
+      else { Casino.msg('#vpMsg', 'Nothing. Deal again?', false); rawSfx('raspberry', 0.3); }
+    }
+    this.refresh(); Casino.refresh();
+  },
+  vpEval(h) {
+    const v = h.map((c) => rankV(c.r)).sort((a, b) => a - b), cnt = {}; for (const x of v) cnt[x] = (cnt[x] || 0) + 1;
+    const groups = Object.entries(cnt).map(([r, n]) => [+r, n]).sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+    const flush = h.every((c) => c.s === h[0].s), uniq = groups.length === 5;
+    const straight = uniq && (v[4] - v[0] === 4 || v.join() === '2,3,4,5,14');
+    if (straight && flush && v[0] === 10) return VP_PAY[0]; if (straight && flush) return VP_PAY[1];
+    if (groups[0][1] === 4) return VP_PAY[2]; if (groups[0][1] === 3 && groups[1][1] === 2) return VP_PAY[3];
+    if (flush) return VP_PAY[4]; if (straight) return VP_PAY[5]; if (groups[0][1] === 3) return VP_PAY[6];
+    if (groups[0][1] === 2 && groups[1][1] === 2) return VP_PAY[7]; if (groups[0][1] === 2 && groups[0][0] >= 11) return VP_PAY[8];
+    return ['', 0];
+  },
+  /* ---------- Crown and Anchor ---------- */
+  caRoll() { const C = this.ca; if (C.roll || !Object.keys(C.bets).length) return; C.roll = { t: 0, res: [randi(0, 5), randi(0, 5), randi(0, 5)], tick: 0 }; sfx('uiWave', { vol: 0.4, rate: 1.6 }); Casino.msg('#caMsg', 'Rattle rattle…'); this.refresh(); },
+  caSettle() {
+    const C = this.ca, R = C.roll; C.dice = R.res; C.roll = null;
+    let back = 0, lines = [];
+    for (const [id, b] of Object.entries(C.bets)) { const n = R.res.filter((d) => CA_SYMS[d].id === id).length; if (n) { back += b * (n + 1); lines.push(`${CA_SYMS.find((s) => s.id === id).name} ×${n}`); } }
+    const staked = Object.values(C.bets).reduce((a, b) => a + b, 0); C.bets = {};
+    if (back) { Casino.pay(back); Casino.msg('#caMsg', `${lines.join(', ')}: you get £${back} back${back > staked ? ` (+£${back - staked})` : ''}.`, back > staked); if (back > staked) sfx('uiCash'); }
+    else { Casino.msg('#caMsg', `${R.res.map((d) => CA_SYMS[d].name).join(', ')}. Nothing for you.`, false); rawSfx('raspberry', 0.3); }
+    this.refresh(); Casino.refresh();
+  },
+  /* ---------- Higher or Lower ---------- */
+  hlStart() {
+    const H = this.hl; if (H.st === 'play') return;
+    if (Game.quid < H.stake) { Casino.msg('#hlMsg', 'Not enough quid for that stake.', false); return; }
+    Game.addQuid(-H.stake, false); Casino.net -= H.stake;
+    H.deck = deck52(); H.cards = [H.deck.pop()]; H.step = 0; H.st = 'play'; sfx('uiFlip');
+    Casino.msg('#hlMsg', `${H.cards[0].r}${H.cards[0].s}. Higher or lower?`); this.refresh(); Casino.refresh();
+  },
+  hlGuess(dir) {
+    const H = this.hl; if (H.st !== 'play') return;
+    const a = H.cards[H.cards.length - 1], b = H.deck.pop(); H.cards.push(b); sfx('uiFlip');
+    const d = rankV(b.r) - rankV(a.r);
+    if (d === 0 || Math.sign(d) !== dir) { H.st = 'done'; Casino.msg('#hlMsg', d === 0 ? `Another ${b.r}. Same card: the house wins.` : `${b.r}${b.s}. Wrong way. Stake gone.`, false); rawSfx('raspberry', 0.3); }
+    else { H.step++; if (H.step >= HL_LADDER.length - 1) { this.hlCash(); return; } Casino.msg('#hlMsg', `${b.r}${b.s}. Right! Now worth £${Math.floor(H.stake * HL_LADDER[H.step])}. Again, or cash out?`, true); }
+    this.refresh(); Casino.refresh();
+  },
+  hlCash() { const H = this.hl; if (H.st !== 'play' || H.step < 1) return; const v = Math.floor(H.stake * HL_LADDER[H.step]); H.st = 'done'; Casino.pay(v); sfx('uiCash'); Casino.msg('#hlMsg', `Cashed out: £${v}.`, true); this.refresh(); Casino.refresh(); },
+  /* ---------- the dogs ---------- */
+  newDogCard() {
+    const names = DOG_NAMES.slice().sort(() => Math.random() - 0.5).slice(0, 6), s = names.map(() => rand(0.6, 1.6) ** 2), tot = s.reduce((a, b) => a + b, 0);
+    const frac = (x) => { const opts = [[1, 2], [4, 6], [4, 5], [1, 1], [6, 5], [5, 4], [6, 4], [7, 4], [2, 1], [9, 4], [5, 2], [3, 1], [7, 2], [4, 1], [9, 2], [5, 1], [6, 1], [7, 1], [8, 1], [10, 1], [12, 1], [14, 1], [16, 1], [20, 1], [25, 1], [33, 1]]; return opts.reduce((b, o) => (Math.abs(o[0] / o[1] - x) < Math.abs(b[0] / b[1] - x) ? o : b)); };
+    this.dog.card = names.map((name, i) => { const p = s[i] / tot; return { name, p, col: DOG_COLS[i], odds: frac(Math.max(0.4, (1 - p) / p * 0.82)) }; });
+    this.dog.bets = {};
+  },
+  dogGo() {
+    const D = this.dog; if (D.race || !Object.keys(D.bets).length) return;
+    let r = Math.random(), w = 0; for (let i = 0; i < 6; i++) { r -= D.card[i].p; if (r <= 0) { w = i; break; } w = i; }
+    const T0 = rand(9.5, 10.5), order = [w, ...[0, 1, 2, 3, 4, 5].filter((i) => i !== w).sort(() => Math.random() - 0.5)];
+    const fin = []; let t = T0; order.forEach((i, k) => { fin[i] = t; t += k === 0 ? rand(0.12, 0.6) : rand(0.05, 0.5); });
+    D.race = { t: 0, fin, w, order, ph: fin.map(() => rand(0, TAU)), fq: fin.map(() => rand(1.2, 2.2)), lead: -1, said: 0 };
+    rawSfx('whistleLong', 0.5); Casino.msg('#dogMsg', 'The hare’s running… and they’re off!'); this.refresh();
+  },
+  dogPos(i, t) { const R = this.dog.race, T = R.fin[i], k = clamp(t / T, 0, 1.2); return k + 0.035 * Math.sin(t * R.fq[i] + R.ph[i]) * Math.min(1, k * 3) * Math.max(0, 1 - k); },
+  dogSettle() {
+    const D = this.dog, R = D.race, w = R.w, d = D.card[w], b = D.bets[w] || 0;
+    if (b) { const v = Math.floor(b * (d.odds[0] / d.odds[1] + 1)); Casino.pay(v); sfx('uiCash'); Casino.msg('#dogMsg', `${d.name} (trap ${w + 1}) wins at ${d.odds[0]}/${d.odds[1]}! You collect £${v}.`, true); }
+    else { Casino.msg('#dogMsg', `${d.name} (trap ${w + 1}) wins at ${d.odds[0]}/${d.odds[1]}. Your dogs are still running, probably.`, false); rawSfx('raspberry', 0.3); }
+    D.race = null; this.newDogCard(); this.refresh(); Casino.refresh();
+  },
+  drawDogs() {
+    const cv = $('#dogTrack'); if (!cv || !cv.offsetParent) return; const g = cv.getContext('2d'), W = cv.width, H = cv.height, R = this.dog.race, t = R ? R.t : 0;
+    g.fillStyle = '#3d7a3a'; g.fillRect(0, 0, W, H); g.fillStyle = '#c9a66b'; g.fillRect(0, 28, W, H - 44);
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(0, 28 + i * (H - 44) / 6); g.lineTo(W, 28 + i * (H - 44) / 6); g.stroke(); }
+    const x0 = 46, x1 = W - 40; g.fillStyle = '#fff'; g.fillRect(x1, 28, 4, H - 44); g.fillStyle = '#1d1d1d'; for (let y = 28; y < H - 16; y += 8) g.fillRect(x1 + ((y / 8) % 2 ? 0 : 2), y, 2, 4);
+    g.fillStyle = '#ddd'; g.font = '800 12px system-ui,sans-serif'; g.fillText('FINISH', x1 - 46, 20);
+    if (R) { const hx = x0 + (x1 - x0) * Math.min(1.15, t / (R.fin[R.w] - 0.6)); g.fillStyle = '#eee'; g.beginPath(); g.ellipse(hx + 30, 22, 10, 6, 0, 0, TAU); g.fill(); }
+    if (!this.dog.card) return;
+    this.dog.card.forEach((d, i) => {
+      const lane = 28 + (i + 0.5) * (H - 44) / 6, k = R ? this.dogPos(i, t) : 0, x = x0 + (x1 - x0) * Math.min(1.08, k), run = R && k < 1.08, leg = run ? Math.sin(t * 22 + i) * 6 : 0;
+      g.strokeStyle = '#6b5a48'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - 12, lane + 4); g.lineTo(x - 16 - leg, lane + 13); g.moveTo(x + 10, lane + 4); g.lineTo(x + 14 + leg, lane + 13); g.stroke();
+      g.fillStyle = '#8a7660'; g.beginPath(); g.ellipse(x, lane, 18, 6.5, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(x + 20, lane - 5, 7, 4, -0.3, 0, TAU); g.fill();
+      g.strokeStyle = '#8a7660'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 17, lane - 2); g.quadraticCurveTo(x - 28, lane - 10, x - 32, lane - 2 + leg * 0.3); g.stroke();
+      if (d.col[0] === 'stripe') { for (let s = 0; s < 4; s++) { g.fillStyle = s % 2 ? '#fff' : '#111'; g.fillRect(x - 10 + s * 5, lane - 6, 5, 12); } } else { g.fillStyle = d.col[0]; g.fillRect(x - 10, lane - 6, 20, 12); }
+      g.fillStyle = d.col[0] === 'stripe' ? '#c8102e' : d.col[1]; g.font = '800 10px system-ui,sans-serif'; g.fillText(String(i + 1), x - 3, lane + 4);
+    });
+  },
+  /* ---------- scratchcards ---------- */
+  scBlank() { const g = $('#scBase').getContext('2d'); g.fillStyle = '#2a2a3a'; g.fillRect(0, 0, 300, 300); g.fillStyle = '#f2c51b'; g.font = '400 30px Bungee,Impact,sans-serif'; g.textAlign = 'center'; g.fillText('LUCKY', 150, 130); g.fillText('MUDDLE', 150, 170); g.font = '700 13px system-ui,sans-serif'; g.fillStyle = '#ddd'; g.fillText('Buy a card below', 150, 205); $('#scTop').getContext('2d').clearRect(0, 0, 300, 300); },
+  scBuy(price, free) {
+    if (this.sc.card && !this.sc.done) return;
+    if (!free) { if (Game.quid < price) { Casino.msg('#scMsg', 'Not enough quid for that card.', false); return; } Game.addQuid(-price, false); Casino.net -= price; }
+    let prize = 0, r = Math.random(); for (const [v, p] of SCR_PRIZES[price]) { r -= p; if (r < 0) { prize = v; break; } }
+    const amounts = SCR_PRIZES[price].map((a) => a[0]), cells = [];
+    if (prize) cells.push(prize, prize, prize);
+    const cnt = {}; if (prize) cnt[prize] = 3;
+    while (cells.length < 9) { const a = pick(amounts); if ((cnt[a] || 0) >= 2) continue; if (a === prize) continue; cnt[a] = (cnt[a] || 0) + 1; cells.push(a); }
+    for (let i = cells.length - 1; i > 0; i--) { const j = randi(0, i); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+    this.sc = { price, card: cells, prize, scratched: 0, done: false, drawing: false };
+    const g = $('#scBase').getContext('2d'); g.fillStyle = '#f4efe2'; g.fillRect(0, 0, 300, 300); g.textAlign = 'center';
+    cells.forEach((v, i) => { const x = (i % 3) * 100 + 50, y = Math.floor(i / 3) * 100 + 50; g.fillStyle = '#e4dccb'; g.fillRect(x - 44, y - 44, 88, 88); g.fillStyle = v >= 100 ? '#c8102e' : '#1d2a4a'; g.font = `800 ${v >= 1000 ? 24 : 30}px system-ui,sans-serif`; g.fillText(`£${v.toLocaleString('en-GB')}`, x, y + 10); });
+    const t = $('#scTop').getContext('2d'); t.globalCompositeOperation = 'source-over';
+    const grad = t.createLinearGradient(0, 0, 300, 300); grad.addColorStop(0, '#b8bcc2'); grad.addColorStop(0.5, '#e2e5e8'); grad.addColorStop(1, '#9ea3a9'); t.fillStyle = grad; t.fillRect(0, 0, 300, 300);
+    t.fillStyle = 'rgba(80,80,90,.5)'; t.font = '800 15px system-ui,sans-serif'; t.textAlign = 'center'; for (let i = 0; i < 9; i++) t.fillText('SCRATCH', (i % 3) * 100 + 50, Math.floor(i / 3) * 100 + 55);
+    sfx('uiFlip'); Casino.msg('#scMsg', `£${price} card. Scratch away.`); this.refresh(); Casino.refresh();
+  },
+  scCheck() {
+    if (!this.sc.card || this.sc.done) return;
+    const d = $('#scTop').getContext('2d').getImageData(0, 0, 300, 300).data; let clear = 0; for (let i = 3; i < d.length; i += 64) if (d[i] < 40) clear++;
+    if (clear / (d.length / 64) > 0.62) this.scReveal();
+  },
+  scReveal() {
+    const S = this.sc; if (!S.card || S.done) return; S.done = true;
+    const t = $('#scTop').getContext('2d'); t.clearRect(0, 0, 300, 300);
+    if (S.prize) { Casino.pay(S.prize); sfx('uiCash'); Casino.msg('#scMsg', `Three £${S.prize.toLocaleString('en-GB')}s! You win £${S.prize.toLocaleString('en-GB')}.${S.prize >= 100 ? ' Steady on.' : ''}`, true); }
+    else { Casino.msg('#scMsg', 'Not a winner. Like most of them.', false); rawSfx('raspberry', 0.3); }
+    this.refresh(); Casino.refresh();
+  },
+  /* ---------- Find the Lady ---------- */
+  mtGo() {
+    const M = this.mt; if (M.st !== 'idle') return;
+    if (Game.quid < M.stake) { Casino.msg('#mtMsg', '“Come back when you’ve got the readies, mate.”', false); return; }
+    Game.addQuid(-M.stake, false); Casino.net -= M.stake; M.round++;
+    M.slots = [0, 1, 2]; M.queen = randi(0, 2); M.st = 'show'; M.anim = { t: 0, show: 1.2, swaps: [], cur: 0 };
+    const n = 5 + Math.min(8, M.round), sp = Math.max(0.16, 0.42 - M.round * 0.03);
+    for (let i = 0; i < n; i++) { const a = randi(0, 2); let b = randi(0, 1); if (b >= a) b++; M.anim.swaps.push([a, b, sp]); }
+    Casino.msg('#mtMsg', 'There she is: the lady. Keep your eye on her…'); sfx('uiFlip'); this.refresh();
+  },
+  mtPick(slot) {
+    const M = this.mt; if (M.st !== 'pick') return;
+    let card = M.slots.indexOf(slot);
+    /* the hustler palms the queen on big stakes, sometimes */
+    if (card === M.queen && M.stake >= 20 && chance(0.35)) { const other = [0, 1, 2].filter((c) => c !== card)[randi(0, 1)]; const qs = M.slots[M.queen]; M.slots[M.queen] = M.slots[other]; M.slots[other] = qs; card = M.slots.indexOf(slot); M.cheated = true; } else M.cheated = false;
+    M.pick = slot; M.st = 'reveal'; M.anim = { t: 0, reveal: true };
+    if (card === M.queen) { Casino.pay(M.stake * 2); sfx('uiCash'); Casino.msg('#mtMsg', `The lady! £${M.stake * 2}. “Beginner’s luck. Go again?”`, true); }
+    else { rawSfx('raspberry', 0.3); Casino.msg('#mtMsg', M.cheated ? '“Ooh, so close.” Was she there a second ago? You could swear she was.' : '“Unlucky, guv. Go again?”', false); }
+    this.refresh(); Casino.refresh();
+  },
+  drawMonte(dt) {
+    const cv = $('#mtTable'); if (!cv || !cv.offsetParent) return; const g = cv.getContext('2d'), M = this.mt, A = M.anim;
+    g.fillStyle = '#6a4a2a'; g.fillRect(0, 0, 600, 250); g.fillStyle = '#2a6a3a'; g.fillRect(30, 30, 540, 190);
+    let pos = [0, 1, 2].map((c) => M.slots[c] * 160 + 140), lift = [0, 0, 0];
+    let faceUp = M.st === 'show' && A && A.t < A.show || M.st === 'reveal' || M.st === 'idle' && M.round === 0;
+    if (A) {
+      A.t += dt;
+      if (M.st === 'show' && A.t >= A.show) {
+        const s = A.swaps[A.cur];
+        if (s) {
+          const u = clamp((A.t - A.show) / s[2], 0, 1), ca = M.slots.indexOf(s[0]), cb = M.slots.indexOf(s[1]), e = u * u * (3 - 2 * u);
+          pos[ca] = lerp(s[0] * 160 + 140, s[1] * 160 + 140, e); pos[cb] = lerp(s[1] * 160 + 140, s[0] * 160 + 140, e); lift[ca] = Math.sin(u * Math.PI) * 22; lift[cb] = -Math.sin(u * Math.PI) * 12;
+          if (u >= 1) { M.slots[ca] = s[1]; M.slots[cb] = s[0]; A.cur++; A.t = A.show; sfx('uiFlip', { vol: 0.25, rate: 1.4 }); }
+        } else { M.st = 'pick'; M.anim = null; Casino.msg('#mtMsg', '“Where is she, then?” Click a card.'); this.refresh(); }
+      } else if (M.st === 'reveal' && A.t > 2.2) { M.st = 'idle'; M.anim = null; this.refresh(); }
+    }
+    for (let c = 0; c < 3; c++) {
+      const x = pos[c], y = 125 - lift[c], up = faceUp || (M.st === 'reveal' && c === M.slots.indexOf(M.pick)) || (M.st === 'reveal');
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x - 36, 125 - 50 + 6, 72, 100);
+      g.fillStyle = up ? '#f8f5ec' : '#8a1a2a'; g.fillRect(x - 38, y - 52, 76, 104); g.strokeStyle = '#1d1d1d'; g.lineWidth = 2; g.strokeRect(x - 38, y - 52, 76, 104);
+      if (up) { const q = c === M.queen; g.fillStyle = q ? '#c8102e' : '#1d1d1d'; g.font = '800 30px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText(q ? 'Q' : c === 0 ? 'J' : 'K', x, y + 2); g.font = '700 20px system-ui,sans-serif'; g.fillText(q ? '♥' : '♠', x, y + 30); }
+      else { g.strokeStyle = 'rgba(255,255,255,.25)'; g.strokeRect(x - 30, y - 44, 60, 88); }
+      if (M.st === 'reveal' && M.slots[c] === M.pick) { g.strokeStyle = '#f2c51b'; g.lineWidth = 4; g.strokeRect(x - 42, y - 56, 84, 112); }
+    }
+  },
+  /* per frame (the casino panel calls this even while the world is paused) */
+  frame(dt) {
+    const C = this.ca;
+    if (C.roll) { C.roll.t += dt; C.roll.tick -= dt; if (C.roll.tick <= 0) { C.roll.tick = 0.07; C.dice = [randi(0, 5), randi(0, 5), randi(0, 5)]; this.refresh(); } if (C.roll.t > 1.3) this.caSettle(); }
+    const R = this.dog.race;
+    if (R) {
+      R.t += dt; const lead = [0, 1, 2, 3, 4, 5].reduce((b, i) => (this.dogPos(i, R.t) > this.dogPos(b, R.t) ? i : b), 0);
+      if (lead !== R.lead && R.t - R.said > 1.4 && R.t < R.fin[R.w] - 0.5) { R.lead = lead; R.said = R.t; Casino.msg('#dogMsg', pick([`Trap ${lead + 1}, ${this.dog.card[lead].name}, hits the front!`, `${this.dog.card[lead].name} leads on the bend!`, `It’s ${this.dog.card[lead].name} in front!`])); }
+      if (R.t > Math.max(...R.fin) + 0.6) this.dogSettle();
+    }
+    this.drawDogs(); this.drawMonte(dt);
+  },
+};
+/* ---------- hook into the casino panel ---------- */
+const _csEnter = Casino.enter;
+Casino.enter = function (shop) {
+  Gamble.build();
+  const v = shop && shop.venue ? shop.venue : shop && shop.bookies ? 'bookies' : CasinoSolo.on ? 'night' : 'casino', V = VENUES[v];
+  Gamble.venue = v;
+  $$('#csTabs button').forEach((b) => { b.hidden = !V.tabs.includes(b.dataset.cs); });
+  if (!V.tabs.includes(this.tab)) this.tab = V.tabs[0];
+  $('#casino header h2').textContent = V.title;
+  const greeted = this.greeted; if (v !== 'casino' && v !== 'night') this.greeted = true;
+  _csEnter.call(this, shop);
+  if (v !== 'casino' && v !== 'night') { this.greeted = greeted; if (v === 'monte') Gamble.mt.round = 0; }
+  if (shop && shop.freeScratch) { this.show('scratch'); Gamble.scBuy(1, true); }
+};
+const _csLeave = Casino.leave;
+Casino.leave = function () {
+  if (Gamble.built && Gamble.busy()) {
+    if (Gamble.vp.st === 'deal') { Gamble.vpGo(); }
+    else if (Gamble.hl.st === 'play') { if (Gamble.hl.step) Gamble.hlCash(); else Gamble.hl.st = 'done'; }
+    else if (Gamble.sc.card && !Gamble.sc.done) Gamble.scReveal();
+    if (Gamble.busy()) { UI.toast('Let it finish first.'); return; }
+  }
+  for (const k in Gamble.ca.bets) Casino.pay(Gamble.ca.bets[k]); Gamble.ca.bets = {};
+  for (const k in Gamble.dog.bets) Casino.pay(Gamble.dog.bets[k]); Gamble.dog.bets = {};
+  return _csLeave.call(this);
+};
+const _csRefresh = Casino.refresh;
+Casino.refresh = function () { _csRefresh.call(this); Gamble.refresh(); };
+const _csFrame = Casino.frame;
+Casino.frame = function (dt) { _csFrame.call(this, dt); if (this.open) Gamble.frame(dt); };
+
+/* ---------- a bookies on the high street, and scratchcards in corner shops ---------- */
+const BOOKIES = [];
+function setupBookies() {
+  if (BOOKIES.length) return;
+  for (const [x, y, name] of [[64000, 72000, 'Lucky Muddle Bookmakers'], [40000, 50000, 'William Hell Bookmakers']]) {
+    let best = null, bd = 1e18;
+    for (const s of MAP.shops) { if (s.type !== 'generic' || SHOP_BY_NAME[s.name] || s.petrol || s.forSale || s.biz || s.bookies) continue; const d = (s.x - x) ** 2 + (s.y - y) ** 2; if (d < bd) { bd = d; best = s; } }
+    if (best) { best.bookies = true; best.oldName = best.oldName || best.name; best.name = name; BOOKIES.push(best); }
+  }
+}
+const _typeOfB = Shops.typeOf;
+Shops.typeOf = function (s) { return s.bookies ? 'bookies' : _typeOfB.call(this, s); };
+const _openB = Shops.open;
+Shops.open = function (s) {
+  if (s.bookies) { const h = Sky.t; if (h < 8 || h >= 22) { UI.toast(`${s.name} is shut. Open 8am to 10pm.`, 2.4); return; } Casino.enter(s); return; }
+  return _openB.call(this, s);
+};
+SHOP_ITEMS.corner.push(['scratch', 'Scratchcards', 0, { scratchOpen: true, desc: '£1, £2 and £5 cards' }]);
+const _buyB = Shops.buy;
+Shops.buy = function (i) {
+  const c = this.cur, it = c && c.items[i], fx = it && it[3];
+  if (fx && fx.scratchOpen) { this.close(); Casino.enter({ name: 'Scratchcards', venue: 'scratch' }); return; }
+  return _buyB.call(this, i);
+};
+const _resetB = Game.resetWorld;
+Game.resetWorld = function () { const r = _resetB.call(this); setupBookies(); return r; };
+/* a knife for the town's less savoury residents */
+WEAPONS.shank = { id: 'shank', name: 'Kitchen Knife', L: 34, m: 0.35, r: 2, dmg: 17, cut: 1.1, stab: 1.7, stun: 1, kb: 0.4, blade: '#d5dbe0', hilt: '#1d1d1d', price: 8 };
+WP.shank = [['c', -11, 0, 1.6, hexc('#1d1d1d')], ['b', 0, 26, 2.6, 0.5, hexc('#d5dbe0')], ['k', 26, 34, 2.6, 0.5, hexc('#d5dbe0')]];
+
+/* ---- 24h_encounters.js ---- */
+/* ================= random encounters on the streets of Muddleton =================
+   Every minute or two, something happens: a mugger wants your wallet, a pickpocket brushes past, someone
+   with a knife comes up behind you (guard in time and you catch his wrist), a handbag gets snatched, a drunk
+   wants a fight, a hustler sets up Find the Lady, a chugger wants a minute for the donkeys, a bloke sells
+   “genuine” watches, or you just find a tenner. Rough estates and late nights bring the worse ones. */
+const ENC_ROUGH = ['Wellington Estate', 'Balaclava', 'Gladstone', 'Mill Lane Industrial Estate', 'Seaview Caravan Park', 'The Terraces'];
+const ENC_BUSY = ['Town Centre', 'Market Square', 'Seafront', 'The Pier', 'Average British Street'];
+const HOODIE = { torso: '#3a3d42', sleeve: '#3a3d42', longSleeve: true, legs: '#1d1d1d', hat: 'hood', hatCol: '#3a3d42', shoe: '#f4f4f4' };
+const ENC_LINES = {
+  mug: ['Oi. Wallet. Now.', 'Give us your money, mate.', 'Empty your pockets. Slowly.'],
+  mugGun: ['Whoa! Alright, alright!', 'Easy! I was only asking the time!', 'Nope. Nope nope nope.'],
+  thief: ['THIEF', 'STOP HIM', 'THIEF!'],
+  victim: ['Stop, thief! My handbag!', 'Somebody stop him!', 'He’s got my pension!'],
+  drunk: ['Wha’ you lookin’ at?', 'You spilt my pint!', 'You and me. Outside. Now.', 'I could’ve been a contender, me.'],
+  hustle: ['Find the lady! Double your money!', 'Keep your eye on the queen, sir!', 'Easy money, easy money!'],
+  shankWarn: ['You Gary?', 'Oi. Gary.', 'Got a light, mate?'],
+};
+const Enc = {
+  cur: null, next: 90, shankAt: -1e9, count: 0,
+  reset() { this.end(true); this.next = rand(70, 120); },
+  ok(p) {
+    if (!(Life.active() && Game.mode === 'play' && !Game.paused && p && p.state === 'alive' && p.upright && !p.inCar && !p.swim && Game.wanted === 0 && !Game.inCombat())) return false;
+    const mx = p.x / MPC, my = p.y / MPC;
+    return !(mx > BASE.x0 && mx < BASE.x1 && my > BASE.y0 && my < BASE.y1);
+  },
+  update(dt) {
+    const p = Game.player;
+    if (this.cur) { this.tick(this.cur, p, dt); return; }
+    if (!this.ok(p) || (window.__ABS && !this.forceAuto)) return; /* the test build only gets encounters when asked */
+    this.next -= dt; if (this.next > 0) return;
+    this.next = rand(60, 140);
+    this.start(this.pickType(p), p);
+  },
+  pickType(p) {
+    const d = (World.districtAt(p.x, p.y) || {}).name || '', night = Sky.t >= 21 || Sky.t < 5, eve = Sky.t >= 18 || Sky.t < 2, rough = ENC_ROUGH.includes(d), busy = ENC_BUSY.includes(d);
+    const G = Crime.turfAt(p.x, p.y), hated = G && Crime.rep[G.id] <= -20;
+    const W = {
+      mug: 2 * (night ? 3 : 1) * (rough ? 2 : 1) * (Game.quid > 50 ? 1.4 : 0.8),
+      shank: (Game.realTime - this.shankAt > 600 ? 0.6 : 0) * (night ? 2 : 1) * (rough ? 2 : 1) * (hated ? 3 : 1),
+      pickpocket: Game.quid > 5 ? 1.6 * (night ? 0.6 : 1.4) * (busy ? 2 : 1) : 0,
+      snatch: night ? 0.4 : 1.3,
+      drunk: eve && (Sky.t >= 20 || Sky.t < 2) ? 2.2 : 0,
+      hustler: !night && busy ? 1.4 : 0,
+      chugger: !eve && busy ? 1.1 : 0,
+      watch: night ? 0.3 : 0.9,
+      found: 0.55,
+    };
+    let tot = 0; for (const k in W) tot += W[k];
+    let r = Math.random() * tot; for (const k in W) { r -= W[k]; if (r <= 0) return k; }
+    return 'found';
+  },
+  /* someone appears just out of sight, behind you */
+  spawnNear(p, type, opts, d0 = 1100, d1 = 1700, ahead = false) {
+    for (let k = 0; k < 24; k++) {
+      const a = p.face + (ahead ? 0 : Math.PI) + rand(-1.3, 1.3) * (k > 12 ? 2.4 : 1), d = rand(d0, d1), x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
+      if (!World.walkable(x, y) || World.water(x, y) > World.height(x, y) + 5) continue;
+      const f = makeNPC(type, x, y, opts); f.enc = true; f.keep = true; Game.fighters.push(f); return f;
+    }
+    /* fall back to a pavement on a nearby street */
+    const near = MAP.edges.filter((e) => { const A = MAP.nodes[e.a], d = len2(A.x + e.dx * e.len / 2 - p.x, A.y + e.dy * e.len / 2 - p.y); return d < 4000 && e.road.kind !== 'track'; });
+    for (let k = 0; k < 20 && near.length; k++) {
+      const e = pick(near), side = chance(0.5) ? 1 : -1, sp = rand(0, e.len), A = MAP.nodes[e.a], off = MAP.paveOffset(e), x = A.x + e.dx * sp + e.dy * side * off, y = A.y + e.dy * sp - e.dx * side * off, d = len2(x - p.x, y - p.y);
+      if (d < 700 || d > 2800 || !World.walkable(x, y)) continue;
+      const f = makeNPC(type, x, y, opts); f.enc = true; f.keep = true; Game.fighters.push(f); return f;
+    }
+    return null;
+  },
+  approach(f, p, run) { const B = f.brain; B.mode = 'goto'; B.dest = { x: p.x, y: p.y, run: !!run }; B.after = 'idle'; B.home = { x: f.x, y: f.y, face: 0 }; B.speed = Math.max(B.speed || 0, 1.05); },
+  hooded(f) { f.style = Object.assign({}, f.style, HOODIE); f._look = null; f._bp = null; },
+  start(type, p) {
+    const E = { type, t: 0, st: 'approach', p };
+    this.cur = E; this.count++;
+    const crim = (t, w) => { const f = this.spawnNear(p, t, { team: 1, mode: 'idle', weapon: w }); if (f) { f.name = pick(['Dean', 'Kyle', 'Lee', 'Wayne', 'Shane', 'Ricky']); f.title = ''; } return f; };
+    if (type === 'mug') { E.f = crim('lad', 'shank'); if (E.f) { this.hooded(E.f); E.f.name = 'Hooded bloke'; this.approach(E.f, p); } }
+    else if (type === 'shank') { E.f = crim('lad', 'shank'); if (E.f) { this.hooded(E.f); E.f.name = 'Hooded bloke'; this.approach(E.f, p, true); this.shankAt = Game.realTime; } }
+    else if (type === 'pickpocket') { E.f = crim(pick(['lad', 'office']), null); if (E.f) this.approach(E.f, p); }
+    else if (type === 'drunk') { E.f = crim(pick(['lad', 'fan']), null); if (E.f) { E.f.name = 'Drunk lad'; E.f.drunk = 1; this.approach(E.f, p); } }
+    else if (type === 'snatch') {
+      const v = this.spawnNear(p, 'pensioner', { team: 4, mode: 'idle' }, 700, 1100, true);
+      if (v) { v.brain.quest = true; v.name = pick(['Ethel', 'Mavis', 'Joan', 'Brenda']); E.v = v; E.f = makeNPC('lad', v.x + 150, v.y + 60, { team: 1, mode: 'idle' }); this.hooded(E.f); E.f.enc = true; E.f.keep = true; Game.fighters.push(E.f); E.f.name = 'Bag snatcher'; E.st = 'run'; E.loot = randi(10, 30); E.f.brain.flee(v); E.f.brain.fleeT = 60; FX.bubble(v, pick(ENC_LINES.victim), 2.4); UI.toast(`${v.name}’s handbag has been snatched! Stop the thief.`, 3); }
+    }
+    else if (type === 'hustler') { E.f = this.spawnNear(p, 'lad', { team: 4, mode: 'idle' }, 500, 900, true); if (E.f) { E.f.brain.quest = true; E.f.name = 'Bloke with a box'; E.st = 'pitch'; E.box = [E.f.x + 70, E.f.y]; E.f.brain.home = { x: E.f.x, y: E.f.y, face: 0 }; } }
+    else if (type === 'chugger') { E.f = this.spawnNear(p, 'office', { team: 4, mode: 'idle' }, 900, 1500, true); if (E.f) { E.f.brain.quest = true; E.f.name = 'Charity collector'; E.f.style = Object.assign({}, E.f.style, { torso: '#e85aa0', sleeve: '#e85aa0', stripe: '#fff' }); E.f._look = null; this.approach(E.f, p); } }
+    else if (type === 'watch') { E.f = this.spawnNear(p, 'lad', { team: 4, mode: 'idle' }, 900, 1500, true); if (E.f) { E.f.brain.quest = true; E.f.name = 'Bloke in a long coat'; E.f.style = Object.assign({}, E.f.style, { torso: '#5a4a3a', sleeve: '#5a4a3a', longSleeve: true, legs: '#2a2a2a' }); E.f._look = null; this.approach(E.f, p); } }
+    else if (type === 'found') { this.found(p); this.cur = null; return; }
+    if (!E.f) { this.cur = null; this.next = 15; }
+  },
+  found(p) {
+    if (chance(0.3)) { UI.toast('Someone’s dropped a scratchcard. Unscratched!', 2.4); Casino.enter({ name: 'Scratchcards', venue: 'scratch', freeScratch: true }); }
+    else { const v = pick([5, 10, 10, 20]); Game.addQuid(v); FX.text(p.x, p.y, p.bz + 150, `+£${v}`, '#7fe08a', 15); UI.toast(`You spot a crumpled £${v} note in the gutter. Result.`, 2.4); }
+  },
+  /* each frame of a running encounter */
+  tick(E, p, dt) {
+    E.t += dt; const f = E.f;
+    if (!f || f.gone || !p || p.state === 'dead') { this.end(); return; }
+    const d = len2(f.x - p.x, f.y - p.y), alive = f.state === 'alive';
+    if (E.t > 90 || (d > 9000 && E.st !== 'run')) { this.end(); return; }
+    if (E.st === 'approach') {
+      if (f.state === 'dead') { this.end(); return; }
+      if (!alive) return; /* tripped: wait for him to get up */
+      if (f.brain.mode === 'goto') f.brain.dest.x = p.x, f.brain.dest.y = p.y;
+      if (E.type === 'shank' && d < 520 && !E.warned) { E.warned = true; FX.bubble(f, pick(ENC_LINES.shankWarn), 1.2); f.brain.dest.run = true; }
+      if (d < (E.type === 'shank' ? 190 : E.type === 'pickpocket' ? 180 : 280) || (f.brain.mode === 'idle' && d < 400)) { this.meet(E, p); return; }
+      if (E.t > 40) { this.end(); return; }
+    } else if (E.st === 'run') {
+      if (f.brain.mode !== 'flee' && alive) f.brain.flee(E.type === 'snatch' && E.v ? E.v : p);
+      f.brain.fleeT = Math.max(f.brain.fleeT || 0, 5); f.brain.speed = 1.55;
+      if ((E.lblT = (E.lblT || 0) - dt) <= 0) { E.lblT = 1.2; FX.text(f.x, f.y, f.bz + 215, pick(ENC_LINES.thief), '#ff5a4a', 15); if (E.v && E.v.state === 'alive' && chance(0.5)) FX.bubble(E.v, pick(ENC_LINES.victim), 1.6); }
+      if (d > 8000 || E.t > 45) { UI.toast(E.loot && E.type !== 'snatch' ? `The thief got away with your £${E.loot}.` : 'The thief got away.', 2.6); this.end(); return; }
+      if ((!alive || !f.upright) && d < 600) this.caught(E, p);
+    } else if (E.st === 'fight') {
+      if (!alive || f.hp < f.maxHp * 0.3) { this.beaten(E, p); return; }
+      if (d > 2600 && E.t - (E.fightT || 0) > 6) { UI.toast(E.type === 'drunk' ? 'He loses interest and falls over a bin.' : 'He gives up the chase.', 2.2); this.end(); return; }
+      if (f.brain.mode !== 'fight' && alive) f.brain.engage(p);
+    } else if (E.st === 'taunt') {
+      if (E.t > E.at) { E.st = 'fight'; E.fightT = E.t; f.brain.engage(p); }
+      if (d > 1600) { this.end(); return; }
+    } else if (E.st === 'pitch') {
+      f.lookAt = [p.x, p.y];
+      if ((E.pitchT = (E.pitchT || 0) - dt) <= 0) { E.pitchT = rand(4, 7); if (d < 2200) FX.bubble(f, pick(ENC_LINES.hustle), 2); }
+      const cop = Game.fighters.find((o) => o.team === 5 && o.state === 'alive' && len2(o.x - f.x, o.y - f.y) < 1800);
+      if (cop || E.t > 240 || d > 6000) { if (cop) FX.bubble(f, 'Leg it! It’s the old bill!', 1.8); if (f.brain.flee) f.brain.flee(cop || p); this.end(); return; }
+    } else if (E.st === 'wait') {
+      if (Game.mode === 'play' && E.t - E.menuT > 1.5) this.choose(E, p, 'refuse');
+    }
+  },
+  meet(E, p) {
+    const f = E.f; f.brain.mode = 'idle'; f.brain.home = { x: f.x, y: f.y, face: Math.atan2(p.y - f.y, p.x - f.x) }; f.lookAt = [p.x, p.y];
+    const gunOut = p.weapon && p.weapon.gun && (Input.combat || Input.aimHeld);
+    if (E.type === 'mug') {
+      if (gunOut) { FX.bubble(f, pick(ENC_LINES.mugGun), 1.8); f.brain.flee(p); Life.rep = Math.min(100, Life.rep + 1); this.end(); return; }
+      FX.bubble(f, pick(ENC_LINES.mug), 2.2);
+      const take = Math.max(0, Math.min(Game.quid, Math.max(10, Math.round(Game.quid * 0.4))));
+      E.take = take; E.st = 'wait'; E.menuT = E.t;
+      Menu.open('A hooded bloke with a knife', '“Wallet. Now. Don’t make me use this.”', [
+        { label: take ? `Hand over £${take}` : 'Show him your empty pockets', btn: 'Give', close: true, fn: () => { Shops.close(); this.choose(E, p, 'give'); } },
+        { label: 'Talk your way out of it', desc: Game.quid < 20 ? 'you are genuinely skint' : 'risky', btn: 'Talk', close: true, fn: () => { Shops.close(); this.choose(E, p, 'talk'); } },
+        { label: 'Tell him where to go', desc: 'he has a knife', btn: 'Fight', close: true, fn: () => { Shops.close(); this.choose(E, p, 'refuse'); } },
+        { label: 'Leg it', btn: 'Run', close: true, fn: () => { Shops.close(); this.choose(E, p, 'run'); } },
+      ]);
+    } else if (E.type === 'shank') {
+      const toF = Math.atan2(f.y - p.y, f.x - p.x), faced = Math.abs(angDiff(p.face, toF)) < 1.0;
+      if (p.wguard && faced) {
+        FX.spark(p.x + Math.cos(toF) * 60, p.y + Math.sin(toF) * 60, p.bz + 120, 12); sfx('hitClang', { vol: 1, rate: 1.4 });
+        FX.text(p.x, p.y, p.bz + 200, 'CAUGHT HIS WRIST', '#9fd3ff', 16); UI.toast('You saw him coming and caught his wrist. He drops the knife and runs.', 3);
+        if (f.weapon) f.dropWeapon(true); Life.rep = Math.min(100, Life.rep + 2);
+        E.st = 'run'; E.t = 30; E.loot = 0; return;
+      }
+      const dmg = Math.min(rand(26, 36), Math.max(8, p.hp - 8)), dx = Math.cos(toF + Math.PI), dy = Math.sin(toF + Math.PI);
+      p.takeHit({ dmg, type: 'stab', part: 'torso', from: f, weapon: WEAPONS.shank, x: p.x, y: p.y, z: p.bz + 110, dx, dy, dz: 0, speed: 600, imp: 160 });
+      p.bleed = Math.max(p.bleed, 3.5); FX.blood(p.x, p.y, p.bz + 110, dx, dy, 1, 16); sfx('hitBlood', { vol: 1 }); Cam.shake(0.45); Game.hitStop(0.1);
+      FX.text(p.x, p.y, p.bz + 200, 'SHANKED!', '#ff4a3a', 22);
+      UI.toast('You’ve been shanked! You’re bleeding badly: bandage up (V) or get to the hospital. He’s legging it.', 4);
+      E.st = 'run'; E.t = 0; E.loot = 0;
+    } else if (E.type === 'pickpocket') {
+      const take = Math.min(150, Math.round(Game.quid * rand(0.2, 0.35)));
+      if (take < 2) { FX.bubble(f, 'Skint, are we?', 1.6); f.brain.calmDown(); this.end(); return; }
+      Game.addQuid(-take, false); E.loot = take; sfx('uiPick', { vol: 0.5 });
+      UI.toast(`Oi! Someone’s just lifted £${take} from your pocket! Get after him.`, 3.2);
+      E.st = 'run'; E.t = 0;
+    } else if (E.type === 'drunk') {
+      FX.bubble(f, pick(ENC_LINES.drunk), 2.4); E.st = 'taunt'; E.at = E.t + 2.8;
+    } else if (E.type === 'chugger') {
+      E.st = 'wait'; E.menuT = E.t;
+      Menu.open('A very cheerful charity collector', '“Hiya! Got a minute for the donkeys?”', [
+        { label: 'Pop a fiver in the tin', price: 5, btn: 'Give', close: true, fn: () => { Shops.close(); Life.rep = Math.min(100, Life.rep + 3); FX.bubble(f, 'You’re a legend!', 1.6); this.end(); } },
+        { label: 'Sign up for a direct debit', price: 20, desc: 'they’ll ring you every Tuesday forever', btn: 'Sign', close: true, fn: () => { Shops.close(); Life.rep = Math.min(100, Life.rep + 6); FX.bubble(f, 'The donkeys thank you!', 1.6); this.end(); } },
+        { label: '“Sorry, I’m in a rush”', btn: 'Walk on', close: true, fn: () => { Shops.close(); FX.bubble(f, 'Think of the donkeys…', 1.8); this.end(); } },
+        { label: 'Shove past', btn: 'Shove', close: true, fn: () => { Shops.close(); f.knockDown(Math.cos(p.face) * 300, Math.sin(p.face) * 300); Life.rep = Math.max(-100, Life.rep - 2); this.end(); } },
+      ]);
+    } else if (E.type === 'watch') {
+      E.st = 'wait'; E.menuT = E.t;
+      const buy = (price) => { Shops.close(); if (Game.quid < price) { UI.toast('Skint.'); this.end(); return; } Game.addQuid(-price); const real = chance(0.25); Life.inv.loot = (Life.inv.loot || 0) + 1; Life.inv.lootVal = (Life.inv.lootVal || 0) + (real ? 140 : 3); UI.toast(real ? 'You flip it over. It’s… actually real. A fence would give you good money.' : 'Within a minute, “Rolex” has become “Rolox”. It ticks backwards.', 3.2); this.end(); };
+      Menu.open('A bloke in a long coat', '“Psst. Genuine Rolex. Thirty quid. Don’t ask.”', [
+        { label: 'Buy it for £30', btn: 'Buy', close: true, fn: () => buy(30) },
+        { label: 'Haggle him down to £20', btn: 'Haggle', close: true, fn: () => { if (chance(0.5)) buy(20); else { Shops.close(); FX.bubble(f, 'Do I look like a charity?', 1.8); f.brain.calmDown(); this.end(); } } },
+        { label: '“No thanks”', btn: 'Walk on', close: true, fn: () => { Shops.close(); FX.bubble(f, 'Your loss, pal.', 1.6); this.end(); } },
+      ]);
+    }
+  },
+  choose(E, p, how) {
+    const f = E.f; if (this.cur !== E) return;
+    if (how === 'give') {
+      if (E.take) { Game.addQuid(-E.take, false); E.loot = E.take; UI.toast(`You hand over £${E.take}. He legs it.`, 2.6); }
+      else UI.toast('He looks at your empty pockets with pity, and legs it.', 2.4);
+      E.st = 'run'; E.t = 0;
+    } else if (how === 'talk') {
+      if (Game.quid < 20 || chance(0.45)) { FX.bubble(f, pick(['Ah, forget it.', 'Waste of my time, you.', 'Get out of here.']), 1.8); f.brain.calmDown(); UI.toast('He mutters something and wanders off.', 2.2); this.end(); }
+      else { FX.bubble(f, 'Nice try.', 1.4); E.st = 'fight'; E.fightT = E.t; f.brain.engage(p); }
+    } else if (how === 'refuse') { FX.bubble(f, 'Your funeral.', 1.4); E.st = 'fight'; E.fightT = E.t; f.brain.engage(p); }
+    else if (how === 'run') { E.st = 'fight'; E.fightT = E.t; f.brain.engage(p); UI.toast('Run!', 1.2); }
+  },
+  /* the player stops a thief */
+  caught(E, p) {
+    const f = E.f;
+    if (E.type === 'snatch') { const v = E.v; Game.addQuid(E.loot); Life.rep = Math.min(100, Life.rep + 6); UI.toast(`He drops the handbag. ${v ? v.name : 'The old dear'} gives you £${E.loot} and a Werther’s Original. Hero.`, 3.4); if (v && v.state === 'alive') FX.bubble(v, 'Oh, you’re a love!', 2); }
+    else if (E.loot) { Game.addQuid(E.loot); UI.toast(`He drops your £${E.loot}. Got it back.`, 2.6); Life.rep = Math.min(100, Life.rep + 2); }
+    else { Life.rep = Math.min(100, Life.rep + 2); UI.toast('Got him. Justice, Muddleton style.', 2.2); }
+    if (f.weapon && chance(0.6)) f.dropWeapon(true);
+    E.loot = 0; this.end();
+  },
+  beaten(E, p) {
+    const f = E.f, bonus = E.type === 'mug' ? randi(5, 25) : 0;
+    if (f.state === 'alive') { f.brain.flee(p); FX.bubble(f, pick(['Alright! Alright! I’m going!', 'Leave it, leave it!', 'My mum’s gonna kill me.']), 1.8); }
+    if (E.type === 'mug') { Game.addQuid(bonus + (E.loot || 0)); UI.toast(`Mugger mugged. You find £${bonus + (E.loot || 0)} on him.`, 2.6); Life.rep = Math.min(100, Life.rep + 2); if (f.weapon) f.dropWeapon(true); }
+    this.end();
+  },
+  end(silent) {
+    const E = this.cur; this.cur = null; if (!E) return;
+    for (const f of [E.f, E.v]) if (f) { f.keep = false; f.enc = false; if (f.brain) f.brain.quest = false; if (f.state === 'alive' && f.brain && (f.brain.mode === 'idle' || f.brain.mode === 'goto')) f.brain.calmDown(); }
+    if (!silent && Game.mode === 'shop' && Shops.cur && Shops.cur.t === 'menu' && E.st === 'wait') Shops.close();
+  },
+  /* the hustler's table */
+  gather() {
+    const E = this.cur; if (!E || E.type !== 'hustler' || !E.box) return;
+    const [x, y] = E.box, z = World.height(x, y);
+    INST.ybox(x, y, z + 35, 0, 60, 45, 70, hexc('#a07a4a'));
+    for (let k = -1; k <= 1; k++) INST.ybox(x + k * 14, y, z + 71, 0, 10, 14, 0.6, hexc(k ? '#8a1a2a' : '#f8f5ec'));
+  },
+};
+/* thieves stopped when you hit them; muggers beaten */
+const _onHitE = Game.onHit;
+Game.onHit = function (A, B, dmg, type, part) {
+  const E = Enc.cur;
+  if (E && A && A.isPlayer && B === E.f) { if (E.st === 'run') { _onHitE.call(this, A, B, dmg, type, part); Enc.caught(E, A); return; } if (E.st === 'wait' || E.st === 'approach' || E.st === 'taunt') { E.st = 'fight'; E.fightT = E.t; } }
+  return _onHitE.call(this, A, B, dmg, type, part);
+};
+/* the hustler's game, from the interaction button */
+const _iscanE = Game.interactScan;
+Game.interactScan = function () {
+  _iscanE.call(this);
+  const E = Enc.cur, p = this.player;
+  if (!E || E.type !== 'hustler' || !E.f || !p || p.inCar) return;
+  const d = len2(E.f.x - p.x, E.f.y - p.y);
+  if (d < 300 && (!this.inter || d <= this.inter.d + 1 || /^Talk to/.test(this.inter.label))) this.inter = { x: E.f.x, y: E.f.y, d, label: 'Play Find the Lady with the bloke with the box', fn: () => Casino.enter({ name: 'Find the Lady', venue: 'monte' }) };
+};
+const _frameE = Game.frame;
+Game.frame = function (dt) { _frameE.call(this, dt); if (!this.paused && (this.mode === 'play' || this.mode === 'shop')) Enc.update(this.mode === 'play' ? dt : 0); };
+const _gatherE = Scene.gather;
+Scene.gather = function (dt) { _gatherE.call(this, dt); Enc.gather(); };
+const _resetE = Game.resetWorld;
+Game.resetWorld = function () { const r = _resetE.call(this); Enc.reset(); return r; };
 
 /* ---- 25_main.js ---- */
 /* ================= boot + main loop ================= */
