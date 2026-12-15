@@ -25,6 +25,9 @@ To update the game later, upload a new `index.html` over the old one.
 - Warships at the naval dock: a British destroyer and aircraft carrier, a US destroyer, a Russian cruiser and a Chinese destroyer. Most have a working deck gun.
 - A 1 to 6 star wanted level with police, armed police, soldiers and jets.
 - Locals with their own personalities: they walk at their own pace, give way, look both ways, go home, knock on doors, window shop, gather round fights, fight dirty or surrender. Press E to chat to anyone.
+- A life to run: food, sleep and weekly rent; shift work with promotions; houses and businesses to buy.
+- Deeper fights and crime: parries, weapon wear, bandages, two estate gangs, evidence and police appeals, burglary, roadblocks with stingers.
+- Cars with petrol, a gearbox (automatic or manual) and parts that break.
 - Extra modes: a sandbox with infinite money and no quests, a two-player side-on duel, an AI Lab where a neural network learns to fight from scratch, casino night, a model garage and a Sound Lab.
 
 ## Controls (keyboard and mouse)
