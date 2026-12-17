@@ -29,6 +29,7 @@ To update the game later, upload a new `index.html` over the old one.
 - Deeper fights and crime: parries, weapon wear, bandages, two estate gangs, evidence and police appeals, burglary, roadblocks with stingers.
 - Faster cars with very little grip: wheelspin, slides, handbrake turns, brakes that lock in the rain, and a manual gearbox in every car but one, with an H-pattern stick and a clutch (stall it, crunch it, bounce it off the limiter). Plus petrol and parts that break.
 - A Porsche 919 Evo on the RAF apron: the only automatic in town, in its white, black and red colours. Twelve made-up supercars and hypercars in traffic and on Dave's lot, five main battle tanks with turning turrets and main guns, and a proper sense of speed (wider view, blur, streaks and wind noise).
+- Sound that behaves like sound: engines built from each cylinder's exhaust pulses in its real firing order, sounds placed in the world (stereo, travel time, air muffling far sounds, more echo with distance, walls in between), Doppler on passing cars and sirens, bullet cracks, echoing streets, waves on the beach and birds by day.
 - Getting drunk: pints, shots and cans, double vision, staggering, being sick, drinking contests, drink-driving, blackouts and hangovers.
 - Gambling: roulette, fruit machine, blackjack, video poker, Crown and Anchor, Higher or Lower, greyhound racing at the bookies, scratchcards and Find the Lady.
 - Random street encounters: muggings, pickpockets, stabbings, bag snatches, drunks, hustlers and the odd lucky find.
