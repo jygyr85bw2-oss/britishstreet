@@ -144,6 +144,7 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
         <tr><td><kbd>E</kbd> / <kbd>X</kbd></td><td>Talk, shop, pick up, use / throw what you&rsquo;re holding.</td></tr>
         <tr><td><kbd>F</kbd></td><td>Get in the nearest car. If someone&rsquo;s driving it, they get out. Angrily.</td></tr>
         <tr><td><kbd>M</kbd> / <kbd>J</kbd></td><td>Town map / journal of quests.</td></tr>
+        <tr><td>Touch screen</td><td>Everything has a button. On foot: <b>Journal</b>, <b>Drink</b> when you&rsquo;ve got cans, and <b>Bandage</b> when you&rsquo;re hurt and have one; hold <b>Shove</b> to guard. In a manual car, <b>&#9650; / &#9660; Gear</b> sit beside the stick. In a tank, hold <b>MG</b> for the machine gun.</td></tr>
         <tr><td>Guns</td><td>With a gun, the crosshair is where you shoot. <kbd>Left click</kbd> fires. Hold <kbd>Right click</kbd> (or tap <b>Aim</b> on a touch screen) to bring the gun up and look down its sights: steadier shots, a little zoom, slower walking. The sniper rifle&rsquo;s scope fills the view. It reloads itself when empty.</td></tr>
         <tr><td><kbd>A</kbd> then <kbd>D</kbd></td><td>On the floor? Mash them alternately to get up.</td></tr>
         <tr><td><kbd>Esc</kbd> or <kbd>P</kbd></td><td>Pause.</td></tr>
@@ -913,6 +914,39 @@ body.driving #tbFire{right:calc(312px + env(safe-area-inset-right));bottom:calc(
   body.touchmode #gearStick{right:12px;bottom:calc(200px + env(safe-area-inset-bottom))}
   #tbUpL{left:8%}#tbUpR{right:8%}
 }
+/* the things a keyboard can do that a touch screen couldn't: journal (J), a can (B), a bandage (V), sequential gears (Shift/Ctrl), the tank's machine gun (right click) */
+.tb.x2{display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.tb.x2 small{font:700 9px/1 var(--ui);opacity:.8}.tb.x2 b{font:800 15px/1 var(--ui)}
+body.onfoot #tbJournal{display:flex}
+body.onfoot.cans #tbDrink{display:flex}
+body.onfoot.hurt #tbPatch{display:flex}
+body.driving.roadcar:not(.auto):not(.armed) #tbGearUp,body.driving.roadcar:not(.auto):not(.armed) #tbGearDn{display:flex}
+body.driving.tank #tbMG{display:flex}
+#tbJournal,#tbPatch{font-size:10px}#tbDrink{background:rgba(160,110,20,.8)}#tbPatch{background:rgba(40,130,70,.85)}#tbMG{background:rgba(150,30,36,.8);width:56px;height:56px}
+#tbJournal{left:calc(234px + env(safe-area-inset-left));bottom:calc(78px + env(safe-area-inset-bottom))}
+#tbDrink{left:calc(234px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom))}
+#tbPatch{left:calc(176px + env(safe-area-inset-left));bottom:calc(136px + env(safe-area-inset-bottom))}
+#tbGearUp{right:calc(306px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom))}
+#tbGearDn{right:calc(306px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom))}
+/* "Get out" moves left while driving, so the middle is free for Fire */
+body.driving #tbCar{left:calc(50% - 60px)}
+/* no gear stick in a tank, jet or boat: Fire takes its place, and the tank's MG sits beside it */
+body.driving:not(.roadcar) #tbFire{right:calc(196px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
+#tbMG{right:calc(276px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom))}
+@media (orientation:landscape){body.touchmode #procsBtn{left:calc(142px + env(safe-area-inset-left))}#tbRadio{right:calc(236px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom))}}
+@media (orientation:landscape) and (max-width:700px){body.driving #tbCar{bottom:calc(150px + env(safe-area-inset-bottom))}}
+@media (orientation:portrait){
+  #tbJournal{left:128px;bottom:calc(166px + env(safe-area-inset-bottom))}
+  #tbDrink{left:12px;bottom:calc(224px + env(safe-area-inset-bottom))}
+  #tbPatch{left:12px;bottom:calc(282px + env(safe-area-inset-bottom))}
+  #tbGearUp{right:124px;bottom:calc(252px + env(safe-area-inset-bottom))}
+  #tbGearDn{right:124px;bottom:calc(196px + env(safe-area-inset-bottom))}
+  body.driving #tbCar{left:50%}
+  body.driving:not(.roadcar) #tbFire{right:124px;bottom:calc(196px + env(safe-area-inset-bottom))}
+  #tbMG{right:20px;bottom:calc(206px + env(safe-area-inset-bottom))}
+  #tbTilt{right:12px;bottom:calc(206px + env(safe-area-inset-bottom))}
+}
+@media (orientation:portrait) and (max-height:700px){body.driving #tbCar{left:12px;transform:none;bottom:calc(230px + env(safe-area-inset-bottom))}}
 </style>
 <div id="touch">
   <div id="lookPad" aria-hidden="true"></div>
@@ -940,6 +974,12 @@ body.driving #tbFire{right:calc(312px + env(safe-area-inset-right));bottom:calc(
   <button class="tb" id="tbMis" type="button">Missile</button>
   <button class="tb" id="tbFlare" type="button">Flares</button>
   <button class="tb" id="tbTilt" type="button">Tilt</button>
+  <button class="tb sm x2" id="tbJournal" type="button">Journal</button>
+  <button class="tb sm x2" id="tbDrink" type="button">Drink</button>
+  <button class="tb sm x2" id="tbPatch" type="button">Bandage</button>
+  <button class="tb sm x2" id="tbGearUp" type="button" aria-label="Change up a gear"><b>&#9650;</b><small>Gear</small></button>
+  <button class="tb sm x2" id="tbGearDn" type="button" aria-label="Change down a gear"><b>&#9660;</b><small>Gear</small></button>
+  <button class="tb x2" id="tbMG" type="button" aria-label="Machine gun (hold)">MG<small>hold</small></button>
   <button class="tb mash" id="tbUpL" type="button" hidden>Wriggle</button>
   <button class="tb mash" id="tbUpR" type="button" hidden>Wriggle</button>
 </div>
@@ -16757,6 +16797,57 @@ Fleet.init = function () {
   _fleetInitTank.call(this);
   ['challenger', 'abrams', 'leopard', 't90', 'type99'].forEach((t, i) => this.specs.push({ type: t, x: 1468 * MPC, y: (676 + i * 24) * MPC, yaw: 0, c: null }));
 };
+
+/* ---- 24n_touch2.js ---- */
+/* ================= touch buttons for the keyboard-only extras =================
+   J journal, B crack a can, V bandage, Shift/Ctrl change gear, right click for the tank's machine gun.
+   Each button only shows when it would do something. */
+const Touch2 = {
+  mg: false, last: '',
+  hurt(p) { return Life.inv.bandage > 0 && (p.bleed > 0.05 || ['legR', 'legL', 'armR', 'armL'].some((k) => p.crip[k] && !p.sev[k])); },
+  init() {
+    const btn = (id, down, up) => {
+      const el = $('#' + id); if (!el) return;
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); AudioSys.init(); el.classList.add('pressed'); try { el.setPointerCapture(e.pointerId); } catch (er) {} if (down) down(el); });
+      const u = () => { el.classList.remove('pressed'); if (up) up(el); };
+      el.addEventListener('pointerup', u); el.addEventListener('pointercancel', u); el.addEventListener('lostpointercapture', u);
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+    };
+    const play = () => Game.mode === 'play' && !Game.paused && Game.player;
+    btn('tbJournal', () => { if (play()) UI.journal(); });
+    btn('tbDrink', () => { if (play() && !Game.player.inCar) Drunk.crackCan(); });
+    btn('tbPatch', () => { if (play()) Patch.use(); });
+    const gear = (d) => { if (!play()) return; const c = Game.player.inCar; if (!c || c.T.auto || !CarSys.road(c)) return; CarSys.shift(c, d); };
+    btn('tbGearUp', () => gear(1));
+    btn('tbGearDn', () => gear(-1));
+    btn('tbMG', () => { this.mg = true; }, () => { this.mg = false; });
+    window.addEventListener('blur', () => { this.mg = false; });
+  },
+  /* body classes that say which of the buttons belong on screen right now */
+  sync() {
+    if (!Input.touch) return;
+    const p = Game.player, c = p && p.inCar, B = document.body;
+    const tank = !!(c && c.T.tank), auto = !!(c && c.T.auto), cans = !!(p && !c && Life.inv.cans > 0 && Drunk.active()), hurt = !!(p && !c && p.state === 'alive' && this.hurt(p));
+    const k = `${tank}${auto}${cans}${hurt}`; if (k === this.last) return; this.last = k;
+    B.classList.toggle('tank', tank); B.classList.toggle('auto', auto); B.classList.toggle('cans', cans); B.classList.toggle('hurt', hurt);
+    if (!tank) this.mg = false;
+  },
+};
+/* the tank's coaxial machine gun listens to the MG button as well as the right mouse button */
+const _tankMGUpd = TankMG.update;
+TankMG.update = function (dt) {
+  if (!Touch2.mg) return _tankMGUpd.call(this, dt);
+  const r = Input.mouse.r; Input.mouse.r = true; try { _tankMGUpd.call(this, dt); } finally { Input.mouse.r = r; }
+};
+/* on a touch screen the bandage and the can have their own buttons, so they stop taking over the Use button */
+const _iscanTouch2 = Game.interactScan;
+Game.interactScan = function () {
+  _iscanTouch2.call(this);
+  if (Input.touch && this.inter && /^(Bandage yourself|Crack open a can)/.test(this.inter.label || '')) this.inter = null;
+};
+const _frameTouch2 = Game.frame;
+Game.frame = function (dt) { _frameTouch2.call(this, dt); Touch2.sync(); };
+Touch2.init();
 
 /* ---- 25_main.js ---- */
 /* ================= boot + main loop ================= */
