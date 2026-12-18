@@ -22,6 +22,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--tar);color:var(--ink);overflow:hidden;font:600 16px/1.4 var(--ui);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #game,#ov{position:fixed;inset:0;display:block;width:100%;height:100%}
+#vign{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 48%,rgba(0,0,0,0) 62%,rgba(8,10,16,.16) 88%,rgba(6,8,12,.3) 100%)}
 #ov{pointer-events:none;z-index:1}
 .screen{position:fixed;inset:0;display:none;z-index:10}
 .screen.on{display:flex}
@@ -31,6 +32,7 @@ button{font-family:var(--ui)}
 </head>
 <body>
 <canvas id="game" aria-label="Muddleton-on-Sea, seen through Gary's eyes"></canvas>
+<div id="vign" aria-hidden="true"></div>
 <canvas id="ov" aria-hidden="true"></canvas>
 
 <style>
@@ -186,6 +188,10 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
         <tr><td>Speed</td><td>Past 30 mph the view widens, the road blurs and the wind gets loud. Turn off screen shake in Settings if the wobble is too much.</td></tr>
         <tr><td>Wounds</td><td>Hits land on a real body. A round or a blade through the brain, the heart, the arteries in the neck or the spinal cord kills outright (bosses just take a lot more). Lungs, liver, spleen, kidneys, stomach and guts do extra damage and bleed; a cut femoral or brachial artery bleeds out in seconds; a shattered femur hobbles and a shattered arm drops the weapon. A fatal shot plays an X-ray kill cam (any key skips it, and Settings can turn it off), and when you die the death screen shows your own X-ray and the wounds that did it. Wounds show on the body too: a small entry hole and a ragged exit wound where a round went through, slits and slashes from blades, charring and shrapnel from blasts. Vehicles show it as well: bullet holes, cracked glass, rounds out the far side, and torn, scorched metal after an RPG.</td></tr>
         <tr><td>Speed Strip</td><td>A dead-straight two-lane strip along the north edge of Muddleton Moor, up the Farm Track from Moor Lane. Stop behind the start line in anything and wait for the lights: the clock gives you reaction, 0-60, 0-100, the quarter mile with trap speed, the kilometre, the mile and top speed, and keeps your best for every vehicle. Brake after the mile gantry: there is a gravel trap and a tyre wall at the end.</td></tr>
+        <tr><td>Takedown</td><td>Walk up behind someone who isn&rsquo;t looking and press E. With a blade (gladius, claymore, sickle, Excalibur) you cut their throat; with anything else it&rsquo;s a chokehold that leaves them out cold for a minute.</td></tr>
+        <tr><td>Emergency services</td><td>Hurt someone badly and a bystander rings 999. An ambulance comes and the paramedics treat or cover whoever&rsquo;s down; a burning wreck brings a fire engine. Traffic pulls over for blue lights.</td></tr>
+        <tr><td>Police tactics</td><td>From two stars, a traffic car may line up on your rear quarter and spin you (TPAC). Slow right down with two of them about and they box you in and get out.</td></tr>
+        <tr><td>Graphics</td><td>Sun shadows are on automatically except on phones; turn them off in Settings if things run slowly.</td></tr>
         <tr><td>Your name</td><td>Type it into the box on the main menu. People shout it at you, it goes in the kill feed and on your health bar, and it replaces Gary in the dialogue.</td></tr>
         <tr><td>Crashes</td><td>Cars are soft-bodied, the way BeamNG does it: a frame of nodes and beams inside each car bends and stays bent. Hit something and the panels crumple where you hit it, the paint scrapes off, and bumpers, the bonnet, the boot, doors, mirrors, glass and wheels can come off. A bent front end pulls the steering; a lost wheel drags. Dave&rsquo;s repair straightens it all out.</td></tr>
         <tr><td>Sound</td><td>Every engine is built from its cylinders firing, in its own firing order, through its exhaust: a V8 burbles, a V12 screams, a diesel clatters, the Abrams whistles. Sounds come from where they happen: far ones arrive late (you see the flash before the bang), duller and with more echo; walls muffle them; passing cars drop in pitch; a bullet that just misses you cracks before you hear the gun. Streets echo, the beach has waves, and a closed car shuts the world out.</td></tr>
@@ -247,6 +253,7 @@ select{min-height:44px;font:700 16px var(--ui);background:var(--sign);color:#111
       <label>X-ray kill cam <select id="sXray"><option value="fatal">Fatal shots</option><option value="all">Every kill with a wound</option><option value="off">Off</option></select></label>
       <label>Blood colour <select id="sBloodCol"><option value="red">Red</option><option value="ketchup">Ketchup</option><option value="tea">Builder&rsquo;s tea</option><option value="custard">Custard</option></select></label>
       <label>Touch controls <select id="sTouch"><option value="auto">Automatic</option><option value="on">Always on</option><option value="off">Always off</option></select></label>
+      <label>Sun shadows <select id="sShadow"><option value="auto">Automatic (off on phones)</option><option value="on">On</option><option value="off">Off (faster)</option></select></label>
       <label>Quality <select id="sQual"><option value="auto">Automatic</option><option value="high">High</option><option value="low">Low (potato)</option></select></label>
       <label class="chk"><input type="checkbox" id="sInv"> Invert look up and down</label>
       <label class="chk"><input type="checkbox" id="sCursor"> Show the sword cursor</label>
@@ -1231,7 +1238,7 @@ const IDB = (() => {
 })();
 
 const DEFAULT_SETTINGS = {
-  gore: 1, xray: 'fatal', pname: '', bloodColor: 'red', shake: true, dmgNums: true, touch: 'auto', quality: 'auto', tips: true, quickStart: false,
+  gore: 1, xray: 'fatal', pname: '', shadows: 'auto', bloodColor: 'red', shake: true, dmgNums: true, touch: 'auto', quality: 'auto', tips: true, quickStart: false,
   sens: 1, invertY: false, fov: 72, cursor: true, combatLook: 'edge',
   vol: { master: 0.9, music: 0.5, sfx: 0.9, ui: 0.7, voice: 0.85, rain: 0.45 },
 };
@@ -7610,7 +7617,7 @@ const Cars = {
       if (c.player) { const I = Input.drive; c.physics(h, I.thr, I.steer, I.hb); }
       else if (c.mode === 'traffic' && c.ai) Traffic.drive(c, h);
       else if (c.mode === 'escape' && c.ai) Traffic.escapeDrive(c, h);
-      else if (c.mode === 'chase') { /* driven by Police.step */ }
+      else if (c.mode === 'chase' || c.drivenBy) { /* driven by Police.step, or by whoever set drivenBy (24z_ems.js) */ }
       else if (Math.abs(c.vx) + Math.abs(c.vy) > 2 || c.z > World.height(c.x, c.y) + 1 || c.vz) c.physics(h, 0, 0, c.mode === 'free' ? false : true);
       else { c.vx = c.vy = 0; c.w = 0; }
       c.update(h);
@@ -8151,7 +8158,7 @@ Cars.step = function (h, fs) {
     else if (c.mode === 'aijet') JetAI.drive(c, h);
     else if (c.mode === 'traffic' && c.ai) Traffic.drive(c, h);
     else if (c.mode === 'escape' && c.ai) Traffic.escapeDrive(c, h);
-    else if (c.mode === 'chase') { /* driven by Police.step */ }
+    else if (c.mode === 'chase' || c.drivenBy) { /* driven by Police.step, or whoever set drivenBy */ }
     else if (c.T.kind === 'boat') c.physics(h, 0, 0, false);
     else if (c.T.kind === 'jet') { if (c.air || Math.abs(c.spd || 0) > 5 || !c.alive) c.physics(h, -1, 0, true); }
     else if (Math.abs(c.vx) + Math.abs(c.vy) > 2 || c.vz || (!c.rest && c.z > World.height(c.x, c.y) + 1)) { c.rest = false; c.physics(h, 0, 0, c.mode === 'free' ? false : true); }
@@ -8467,8 +8474,9 @@ function buildCarLo(type, T) {
 }
 /* seats, dashboard, dials and the bits you see from the driver's seat */
 function carInterior(B, T, a0, a1, belt, roof, cl, hw, rear, o = {}) {
-  const ey = o.ey !== undefined ? o.ey : T.W * 0.22, ex = o.ex !== undefined ? o.ex : a0 + (a1 - a0) * 0.42, ez = o.ez !== undefined ? o.ez : belt + (roof - belt) * 0.42;
   const fl = o.floor || cl + 6, dashX = o.dashX || a1 - 8;
+  /* the eye sits half way up the glass and at least a metre behind the dash, so the dials aren't in your face in short sports-car cabins */
+  const ey = o.ey !== undefined ? o.ey : T.W * 0.22, ex = o.ex !== undefined ? o.ex : Math.min(a0 + (a1 - a0) * 0.42, dashX - 110), ez = o.ez !== undefined ? o.ez : belt + (roof - belt) * 0.5;
   /* dashboard: a sloped slab across the car */
   const dy = hw - 6;
   B.loft([[[dashX - 46, -dy, belt - 22], [dashX - 46, dy, belt - 22], [dashX - 50, dy, belt + 2], [dashX - 50, -dy, belt + 2]],
@@ -9557,7 +9565,7 @@ function jetCockpit(B, sx, sz) {
   B.cyl([sx + 30, 0, iz + 44], [sx + 34, 0, iz + 78], 2, VM.intDark, 6); B.box(sx + 30, -3, iz + 76, sx + 38, 3, iz + 86, VM.intDark);
   B.box(sx, -38, iz + 60, sx + 20, -28, iz + 72, VM.intDark);
 }
-const jEye = (S, L) => { const cv = S.canopy, f = cv.r + (cv.f - cv.r) * 0.42; return [f * L, 0, Math.round(jTop(S, f) + cv.h * 0.5)]; };
+const jEye = (S, L) => { const cv = S.canopy, f = cv.r + (cv.f - cv.r) * (cv.eye || 0.42); return [f * L, 0, Math.round(jTop(S, f) + cv.h * 0.5)]; };
 
 function buildJetSpec(type, T) {
   const B = new VB(), S = T.spec, L = T.L, ws = T.W / 2;
@@ -9634,6 +9642,8 @@ function buildJetSpec(type, T) {
   if (S.extra) S.extra(B, L, { paint, wing, fins, ducts });
   /* cockpit */
   const eye = jEye(S, L); jetCockpit(B, eye[0], eye[2]);
+  if (S.seat2) jetCockpit(B, (cv.r + (cv.f - cv.r) * S.seat2) * L, eye[2] + 14); /* the instructor's seat, raised */
+  jetOpen(B, S, L, eye); /* open the skin under the canopy so the cockpit isn't buried (24v_views.js) */
   /* where things attach */
   const wt = wing ? wing[1].top(0.5, 1) : [-0.25 * L, ws, 110];
   const pyl = (S.pyl || []).map(([f, y]) => [f * L, y]);
@@ -10311,6 +10321,7 @@ function buildCarHD(type, T) {
   B.poly([[a0 + 4, -hw + 8, cl + 6], [a1 - 2, -hw + 8, cl + 6], [a1 - 2, hw - 8, cl + 6], [a0 + 4, hw - 8, cl + 6]], VM.carpet, [0, 0, cl + 60]);
   B.poly([[a1 - 1, -hw + 6, cl + 4], [a1 - 1, hw - 6, cl + 4], [a1 - 1, hw - 6, belt], [a1 - 1, -hw + 6, belt]], VM.dash, [a1 - 50, 0, belt - 10]);
   B.poly([[a0 + 3, -hw + 6, cl + 4], [a0 + 3, hw - 6, cl + 4], [a0 + 3, hw - 6, belt + 1], [a0 + 3, -hw + 6, belt + 1]], VM.door, [a0 + 50, 0, belt - 10]);
+  carShell(B, T, type, a0, a1, belt, roof, cl, hw, !!sup); /* line the cabin so the roof, doors and floor are there from inside (24v_views.js) */
   return carInterior(B, T, Math.max(a0, cx - clen / 2), a1, belt, roof, cl, hw, S.doors === 4, { rx: s2 });
 }
 
@@ -13160,10 +13171,10 @@ Scene.gather = function (dt) {
     if (d > Sky.fogEnd * 0.8) continue;
     if (!sphereInFrustum(Cam.planes, J[k], J[k + 1], J[k + 2], 200)) continue;
     drawFighter3D(f, f.isPlayer && fp);
-    if (d < 4000 && !f.swim) PQ.decal(f.x, f.y, f.gz + 1, 0, 26 * f.sc, 26 * f.sc, TEX.L.shadow, 0, rgba(0, 0, 0, 100));
+    if (d < 4000 && !f.swim) PQ.decal(f.x, f.y, f.gz + 1, 0, 26 * f.sc, 26 * f.sc, TEX.L.shadow, 0, rgba(0, 0, 0, Look.on ? 55 : 100)); /* with real sun shadows this is just contact shade */
   }
   Cars.gather(g.camMode === 'cockpit');
-  for (const c of Cars.list) { const d = Cam.dist(c.x, c.y, c.z); if (d < 5000 && !c.sunk) PQ.decal(c.x, c.y, World.height(c.x, c.y) + 1, c.yaw, c.T.L * 0.55, c.T.W * 0.62, TEX.L.shadow, 0, rgba(0, 0, 0, 140)); }
+  for (const c of Cars.list) { const d = Cam.dist(c.x, c.y, c.z); if (d < 5000 && !c.sunk) PQ.decal(c.x, c.y, World.height(c.x, c.y) + 1, c.yaw, c.T.L * 0.55, c.T.W * 0.62, TEX.L.shadow, 0, rgba(0, 0, 0, Look.on ? 95 : 140)); }
   Items.gather();
   for (const pr of Props.list) {
     const d = Cam.dist(pr.x, pr.y, pr.z); if (d > 5000) continue;
@@ -14338,6 +14349,7 @@ const UI = {
     const on = (id, ev, fn) => $('#' + id).addEventListener(ev, (e) => { fn(e.target); saveSettings(); });
     on('sGore', 'change', (t) => { Settings.gore = +t.value; });
     on('sXray', 'change', (t) => { Settings.xray = t.value; });
+    on('sShadow', 'change', (t) => { Settings.shadows = t.value; });
     on('sBloodCol', 'change', (t) => { Settings.bloodColor = t.value; });
     on('sTouch', 'change', (t) => { Settings.touch = t.value; Input.touch = !Input.touch; Input.setTouchMode(t.value === 'on' || (t.value === 'auto' && matchMedia('(pointer: coarse)').matches)); });
     on('sQual', 'change', (t) => { Settings.quality = t.value; Perf.drop = false; this.toast('Quality changes fully after a reload.'); R3.setQuality(t.value === 'auto' ? R3.quality : t.value); });
@@ -14355,7 +14367,7 @@ const UI = {
     $('#sResetYes').addEventListener('click', () => { Store.del('world'); Store.set('best', { wave: 0 }); $('#resetConfirm').hidden = true; this.toast('Saved game deleted. Fresh start.'); if (Game.mode === 'menu') this.refreshMenu(); else { Game.paused = false; this.closeAll(); this.toMenu(); } });
   },
   syncSettings() {
-    $('#sGore').value = String(Settings.gore); $('#sXray').value = Settings.xray || 'fatal'; $('#sBloodCol').value = Settings.bloodColor; $('#sTouch').value = Settings.touch; $('#sQual').value = Settings.quality; $('#sLook').value = Settings.combatLook;
+    $('#sGore').value = String(Settings.gore); $('#sXray').value = Settings.xray || 'fatal'; $('#sShadow').value = Settings.shadows || 'auto'; $('#sBloodCol').value = Settings.bloodColor; $('#sTouch').value = Settings.touch; $('#sQual').value = Settings.quality; $('#sLook').value = Settings.combatLook;
     $('#sShake').checked = Settings.shake; $('#sNums').checked = Settings.dmgNums; $('#sTips').checked = Settings.tips; $('#sQuick').checked = !!Settings.quickStart; $('#sInv').checked = !!Settings.invertY; $('#sCursor').checked = Settings.cursor !== false;
     $('#sSens').value = Settings.sens; $('#oSens').textContent = (+Settings.sens).toFixed(2) + '×'; $('#sFov').value = Settings.fov; $('#oFov').textContent = Settings.fov + '°';
     $('#resetConfirm').hidden = true;
@@ -18211,7 +18223,8 @@ const HAWK = {
   ],
   fins: [{ z: 166, q: [[-0.22, 0], [-0.385, 182], [-0.455, 182], [-0.492, 0]], t0: 12, t1: 5 }],
   noz: [{ z: 134, r: 23, f0: -0.48, f1: -0.52, col: '#3e3a36' }],
-  canopy: { r: 0.03, f: 0.33, w: 37, h: 50, frames: [0.16, 0.52] },
+  canopy: { r: 0.03, f: 0.33, w: 37, h: 50, frames: [0.16, 0.52], eye: 0.7 },
+  seat2: 0.3,
   ins: { kind: 'uk', body: [0.32, 15], wing: [0.42, 0.62], wr: 34, wingBoth: true },
   pitot: 34,
   gear: [[0.3, 0], [-0.1, 138], [-0.1, -138]], gz: 86, pyl: [[-0.11, 210], [-0.11, -210]], pz: 102,
@@ -18711,7 +18724,9 @@ const Anatomy = {
       try { W = Anatomy.wound(this, o); } catch (e) { W = null; }
       if (W) {
         o.wound = W;
-        if (W.fatal && !this.dummy) o.dmg = Math.max(o.dmg, (this.hp + 60) / Math.max(0.05, this.mods.taken) * (o.part === 'head' && this.mods.skull ? 2 : 1));
+        /* an opened throat bleeds out over a few seconds (24x_throat.js); everything else fatal is at once */
+        if (W.fatal === 'neck' && o.type !== 'bullet' && !this.dummy && !this.mods.noBleed && !this.essential) { W.slow = true; o.dmg = Math.min(o.dmg * W.mul, Math.max(0, this.hp - 6) / Math.max(0.05, this.mods.taken)); }
+        else if (W.fatal && !this.dummy) o.dmg = Math.max(o.dmg, (this.hp + 60) / Math.max(0.05, this.mods.taken) * (o.part === 'head' && this.mods.skull ? 2 : 1));
         else o.dmg *= W.mul;
       }
     }
@@ -18719,6 +18734,7 @@ const Anatomy = {
     if (!W) return;
     W.at = Game.realTime; W.hp = Math.max(0, this.hp);
     (this.wounds || (this.wounds = [])).push(W); if (this.wounds.length > 12) this.wounds.shift();
+    if (W.slow && this.state !== 'dead') Throat.open(this, o, W);
     if (this.state !== 'dead' && !this.dummy) {
       if (W.bleed && !this.mods.noBleed) this.bleed = Math.min(6, this.bleed + W.bleed);
       if (W.artery && !this.mods.noBleed) this.t.artery = 9;
@@ -19508,6 +19524,1256 @@ const PName = {
     return r;
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => PName.init()); else PName.init();
+}
+
+/* ---- 24v_views.js ---- */
+/* ================= cockpit views =================
+   From the driver's seat the outside skin only faces outwards, so the roof, door panels, pillars and floor vanished and
+   you could see the road through them. These line the cabin with a copy of the skin turned inwards (headlining above the
+   window line, door cards beside you, carpet underfoot), cut the fuselage open under a jet's canopy so the panel and
+   HUD aren't buried inside it, and lean your head over your shoulder when you look back. */
+
+/* every outside triangle that pred() picks gets an inward-facing twin, nudged 1.2 cm towards the middle */
+function shellInside(B, pred, matFn, zc, inset = 1.2) {
+  const A = B.L.ext, PT = B.PT.ext, n = A.length / 7, part0 = B.part;
+  const ins = (p) => { const dy = -p[1], dz = zc - p[2], l = Math.hypot(dy, dz) || 1; return [p[0], p[1] + dy / l * inset, p[2] + dz / l * inset]; };
+  for (let i = 0; i < n; i++) {
+    const a = A[i * 7], b = A[i * 7 + 1], c = A[i * 7 + 2], m = A[i * 7 + 6];
+    if (m.e[0] > 0) continue; /* lamps and lit signs */
+    const g = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3], nrm = [A[i * 7 + 3], A[i * 7 + 4], A[i * 7 + 5]];
+    if (!pred(g, nrm, m, PT[i])) continue;
+    const mi = matFn(g, nrm, m); if (!mi) continue;
+    B.part = PT[i] || 0;
+    B.tri(ins(a), ins(b), ins(c), mi, true);
+  }
+  B.part = part0;
+}
+/* drop outside triangles (keeps the part tags in step) */
+function cutExt(B, pred) {
+  const A = B.L.ext, PT = B.PT.ext, n = A.length / 7, A2 = [], P2 = [];
+  for (let i = 0; i < n; i++) {
+    const a = A[i * 7], b = A[i * 7 + 1], c = A[i * 7 + 2];
+    const g = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3];
+    if (pred(g, [A[i * 7 + 3], A[i * 7 + 4], A[i * 7 + 5]], A[i * 7 + 6])) continue;
+    for (let k = 0; k < 7; k++) A2.push(A[i * 7 + k]);
+    P2.push(PT[i]);
+  }
+  B.L.ext = A2; B.PT.ext = P2;
+}
+const CABIN = {
+  liner: vm('#b3ada2', { t: 'int' }), linerDark: vm('#2e2e33', { t: 'int' }), card: vm('#4a4b52', { t: 'int' }), cardDark: vm('#26272b', { t: 'int' }),
+  carpet: vm('#232327', { t: 'int' }), arm: vm('#34353b', { t: 'int' }), pull: vm('#8d9096', { t: 'int' }), tub: vm('#4b5058', { t: 'int' }), tubDark: vm('#2a2d32', { t: 'int' }),
+  hud: vm('#3cff7a', { t: 'int', em: 235, grp: 6 }), hudGlass: vm('#1e3a2c', { t: 'int' }),
+};
+/* a road car: headlining, door cards with armrests and pulls, carpet. a0..a1 is the cabin, belt the window line */
+function carShell(B, T, type, a0, a1, belt, roof, cl, hw, dark) {
+  const SH = new Set([PART.body, PART.boot, PART.doorFL, PART.doorFR, PART.doorRL, PART.doorRR]);
+  shellInside(B, (g, n, m, pt) => SH.has(pt || 0) && g[0] > a0 - 6 && g[0] < a1 + 12, (g) => (g[2] > belt + 1.5 ? (dark ? CABIN.linerDark : CABIN.liner) : g[2] > cl + 16 ? (dark ? CABIN.cardDark : CABIN.card) : CABIN.carpet), (cl + roof) / 2);
+  /* armrests and door pulls on the front doors (and the back ones on four-doors) */
+  const doors = [[a1 - 28, Math.max(a0 + 40, a1 - 120)]];
+  for (const [x1, x0] of doors) for (const s of [-1, 1]) {
+    const y = s * (hw - 7);
+    B.obox((x0 + x1) / 2, y, belt - 18, (x1 - x0) / 2, 3.2, 2.2, 0, 0, CABIN.arm);
+    B.box(x1 - 34, y - s * 1.8 - 1.2, belt - 6, x1 - 24, y - s * 1.8 + 1.2, belt - 3, CABIN.pull);
+  }
+}
+/* a jet: open the skin under the canopy and line the cockpit sides */
+function jetOpen(B, S, L, eye) {
+  const cv = S.canopy, x0 = (cv.r + (cv.f - cv.r) * 0.06) * L, x1 = (cv.r + (cv.f - cv.r) * 0.92) * L;
+  const at = (x) => { const [ry, rzT, , cz] = jAt(S.st, x / L); return { ry, top: cz + rzT, cz }; };
+  const hole = (g, n) => { if (g[0] < x0 || g[0] > x1 || n[2] < 0.15) return false; const s = at(g[0]); return Math.abs(g[1]) < cv.w * 0.86 && g[2] > s.cz && g[2] < s.top + 1.5; };
+  cutExt(B, hole);
+  shellInside(B, (g) => { if (g[0] < x0 - 30 || g[0] > x1 + 30) return false; const s = at(g[0]); return Math.abs(g[1]) < Math.max(cv.w * 1.4, s.ry) && g[2] > s.cz - 45 && g[2] < s.top + 2; },
+    (g) => (g[2] > at(g[0]).top - 14 ? CABIN.tubDark : CABIN.tub), eye[2] - 40, 1.5);
+  /* the HUD: a glowing horizon, pitch ladder and flight-path marker */
+  const hx = eye[0] + 97, hz = eye[2] - 3;
+  for (const s of [-1, 1]) B.obox(hx, s * 9.6, hz, 0.4, 0.35, 7.5, -0.3, 0, CABIN.tubDark); /* the combiner's side frames; the glass itself you see through */
+  const g = (y0, z0, y1, z1) => B.obox(hx - 0.6, (y0 + y1) / 2, z0 - 0.2 + (z1 - z0) / 2, 0.15, Math.max(0.18, Math.abs(y1 - y0) / 2), Math.max(0.18, Math.abs(z1 - z0) / 2), -0.3, 0, CABIN.hud);
+  g(-7, 0, -2, 0); g(2, 0, 7, 0); /* horizon */
+  for (const dz of [-4, 4]) { g(-5, dz, -2, dz); g(2, dz, 5, dz); }
+  g(-1, -0.6, 1, -0.6); g(-0.25, -1.3, 0.25, 0.1); /* flight-path marker */
+  g(-8.5, -6.5, -8.5, 5); g(8.5, -6.5, 8.5, 5); /* speed and altitude tapes */
+}
+
+const Views = {
+  lean: 0,
+  /* look back over your shoulder: the head turns and leans towards the middle of the car */
+  after(dt) {
+    const g = Game, p = g.player, c = p && p.inCar;
+    if (!c || g.camMode !== 'cockpit' || c.T.kind === 'ship' || c.T.L > 3000) { this.lean = 0; return; }
+    const rel = angDiff(Cam.yaw, c.yaw), yaw = Math.abs(rel), k = smooth(clamp((yaw - 0.9) / 1.5, 0, 1)), jet = c.T.kind === 'jet';
+    this.lean = lerp(this.lean, k, 1 - Math.exp(-dt * 10));
+    if (this.lean < 0.01) return;
+    /* a driver leans in towards the middle of the car; a pilot (sat in the middle) leans the way he's turning, round the headrest */
+    const [F, R, U] = carFrame(c), side = jet ? -Math.sign(rel) || 1 : Math.sign((Cam.x - c.x) * R[0] + (Cam.y - c.y) * R[1] + (Cam.z - c.z) * R[2]) || 1;
+    const w = c.T.W || 170, l = this.lean, dy = -side * (jet ? 24 : Math.min(26, w * 0.16)) * l, dx = (jet ? 14 : 9) * l, dz = (jet ? 6 : 3) * l;
+    Cam.x += F[0] * dx + R[0] * dy + U[0] * dz; Cam.y += F[1] * dx + R[1] * dy + U[1] * dz; Cam.z += F[2] * dx + R[2] * dy + U[2] * dz;
+  },
+};
+{
+  const _cam = Game.camera;
+  Game.camera = function (dt) { _cam.call(this, dt); Views.after(dt); };
+}
+
+/* ---- 24w_look.js ---- */
+/* ================= the look: real sun shadows and a colour grade =================
+   A 2048 shadow map follows the camera (about 90 m each way, texel-snapped so edges don't crawl). Everything that is
+   lit by the sun samples it with four filtered taps: buildings throw shade across the street, cars and people sit on
+   their shadows, and a car's roof darkens its cabin. Then a gentle grade: a soft shoulder so sunlit white paint doesn't
+   flatten, a little contrast and colour, cool shade and warm light. Wet roads pick up the sun and the sky. */
+const SHADOW_GLSL = `
+precision highp sampler2DShadow;
+uniform highp sampler2DShadow u_shadow;
+uniform mat4 u_lvp;
+uniform vec3 u_shP;
+float g_sh = 1.0;
+float shadowF(vec3 wp, vec3 n) {
+  if (u_shP.x < 0.5) return 1.0;
+  float nd = dot(n, u_sunDir);
+  if (nd <= 0.02) return 0.0;
+  vec4 q = u_lvp * vec4(wp + n * u_shP.z * (1.0 + 1.5 * (1.0 - nd)), 1.0);
+  vec3 s = q.xyz * 0.5 + 0.5;
+  vec2 e2 = abs(s.xy - 0.5) * 2.0; float e = max(e2.x, e2.y);
+  if (e >= 1.0 || s.z >= 1.0) return 1.0;
+  float t = u_shP.y, b = s.z - 0.00012;
+  float sum = texture(u_shadow, vec3(s.xy + vec2(-0.7, -0.25) * t, b)) + texture(u_shadow, vec3(s.xy + vec2(0.25, -0.7) * t, b))
+            + texture(u_shadow, vec3(s.xy + vec2(0.7, 0.25) * t, b)) + texture(u_shadow, vec3(s.xy + vec2(-0.25, 0.7) * t, b));
+  return mix(sum * 0.25, 1.0, smoothstep(0.82, 1.0, e));
+}
+vec3 lightS(vec3 n, vec3 wp) {
+  g_sh = shadowF(wp, n);
+  float ndl = max(dot(n, u_sunDir), 0.0);
+  vec3 hemi = mix(u_gndCol, u_skyCol, n.z * 0.5 + 0.5);
+  return hemi * (0.8 + 0.2 * g_sh) + u_sunCol * ndl * g_sh;
+}
+`;
+const GRADE_GLSL = `
+uniform vec4 u_grade;
+vec3 grade(vec3 c) {
+  vec3 o = c;
+  vec3 k = max(o - vec3(0.78), 0.0); o = o - k + k / (1.0 + k * 2.2);
+  o = (o - 0.4) * u_grade.z + 0.4;
+  float l = dot(o, vec3(0.2126, 0.7152, 0.0722));
+  o = mix(vec3(l), o, u_grade.y);
+  o += u_grade.w * (vec3(0.02, 0.008, -0.018) * smoothstep(0.35, 0.9, l) + vec3(-0.012, 0.0, 0.02) * (1.0 - smoothstep(0.04, 0.38, l)));
+  return mix(c, max(o, 0.0), u_grade.x);
+}
+`;
+/* patch the shaders before they compile (R3.init compiles them at boot, after every module has loaded) */
+{
+  const rep = (src, a, b) => { if (src.indexOf(a) < 0) { console.warn('look: shader patch missed', a.slice(0, 40)); return src; } return src.replace(a, b); };
+  const fin = 'float l = dot(col, vec3(0.299, 0.587, 0.114));\n  return mix(col, vec3(l) * vec3(1.0, 0.98, 0.95), u_desat);';
+  const finG = 'col = grade(col);\n  ' + fin;
+  for (const k of ['staticFS', 'instFS']) {
+    SH[k] = rep(SH[k], 'vec3 finish(vec3 col, vec3 wp) {', GRADE_GLSL + 'vec3 finish(vec3 col, vec3 wp) {');
+    SH[k] = rep(SH[k], fin, finG);
+    SH[k] = rep(SH[k], 'uniform sampler2DArray u_tex;', SHADOW_GLSL + 'uniform sampler2DArray u_tex;');
+  }
+  SH.staticFS = rep(SH.staticFS, 'col = alb * lightN(n) * (0.5 + 0.5 * v_col.a);', 'col = alb * lightS(n, v_wp) * (0.5 + 0.5 * v_col.a);');
+  /* wet tarmac: a sun glint and a sheen of sky that grows at a glancing angle */
+  SH.staticFS = rep(SH.staticFS, 'col *= 1.0 - u_wet * 0.3 * clamp(n.z, 0.0, 1.0);', `col *= 1.0 - u_wet * 0.3 * clamp(n.z, 0.0, 1.0);
+    if (u_wet > 0.05 && n.z > 0.6) {
+      vec3 vd = normalize(u_cam - v_wp), hv = normalize(vd + u_sunDir);
+      float fr = pow(1.0 - max(dot(vd, n), 0.0), 5.0);
+      col = mix(col, u_skyCol * 1.1, u_wet * (0.08 + 0.5 * fr));
+      col += u_sunCol * pow(max(dot(n, hv), 0.0), 90.0) * u_wet * 0.9 * g_sh;
+    }`);
+  SH.instFS = rep(SH.instFS, 'vec3 col = alb * (lightN(n) + rim * u_skyCol);', 'vec3 col = alb * (lightS(n, v_wp) + rim * u_skyCol);');
+  SH.instFS = rep(SH.instFS, 'u_skyCol * 1.15 + 0.05, fr * 0.55) + u_sunCol * sp * 1.2;', 'u_skyCol * 1.15 + 0.05, fr * 0.55) + u_sunCol * sp * 1.2 * g_sh;');
+  SH.instFS = rep(SH.instFS, 'else col += u_sunCol * sp * 0.35 * v_vcol.a;', 'else col += u_sunCol * sp * 0.35 * v_vcol.a * g_sh;');
+  /* particles, decals and the sky get the same grade so blood and smoke sit in the picture */
+  SH.partFS = rep(SH.partFS, 'uniform sampler2DArray u_tex;', GRADE_GLSL + 'uniform sampler2DArray u_tex;');
+  SH.partFS = rep(SH.partFS, 'float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(c, vec3(l), u_desat);', 'if (v_ext.y < 0.5) c = grade(c);\n  float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(c, vec3(l), u_desat);');
+  SH.skyFS = rep(SH.skyFS, 'in vec2 v_ndc; out vec4 o;', GRADE_GLSL + 'in vec2 v_ndc; out vec4 o;');
+  SH.skyFS = rep(SH.skyFS, '  float l = dot(col, vec3(0.299, 0.587, 0.114));\n  o = vec4(', '  col = grade(col);\n  float l = dot(col, vec3(0.299, 0.587, 0.114));\n  o = vec4(');
+}
+const SHADOW_FS = GLSL_HEAD + 'void main() {}';
+
+const Look = {
+  size: 2048, R: 9000, D: 40000, tex: null, fbo: null, ok: false, on: false, lvp: new Float32Array(16), planes: new Float32Array(24), texel: 0, grade: [1, 1.1, 1.07, 1], drawn: 0,
+  wanted() {
+    if (!this.ok) return false;
+    const s = Settings.shadows || 'auto';
+    if (s === 'off') return false;
+    if (s === 'on') return true;
+    return R3.quality !== 'low' && !Perf.drop && !matchMedia('(pointer: coarse)').matches;
+  },
+  init() {
+    const gl = GLX.gl; if (!gl) return;
+    const mk = (n) => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, n, n);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+      return t;
+    };
+    try {
+      this.dummy = mk(1);
+      this.tex = mk(this.size);
+      this.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.tex, 0);
+      gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+      const st = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      GLX.progs.shStat = GLX.program(SH.staticVS, SHADOW_FS);
+      GLX.progs.shInst = GLX.program(SH.instVS, SHADOW_FS);
+      this.ok = st === gl.FRAMEBUFFER_COMPLETE;
+      if (!this.ok) console.warn('look: shadow framebuffer incomplete', st);
+    } catch (e) { console.warn('look: no shadows', e); this.ok = false; }
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    for (const k of ['stat', 'inst']) { const P = GLX.progs[k]; gl.useProgram(P.p); if (P.u.u_shadow) gl.uniform1i(P.u.u_shadow, 1); }
+  },
+  /* an orthographic box from the sun, centred a little ahead of the camera and snapped to whole texels */
+  setup() {
+    const S = Sky, d = S.sunDir;
+    this.on = this.wanted() && d[2] > 0.06 && S.night < 0.6;
+    if (!this.on) return false;
+    const R = this.R, D = this.D, t = (2 * R) / this.size;
+    const fx = Math.cos(Cam.yaw), fy = Math.sin(Cam.yaw), ah = Math.max(0, Cam.z - World.height(Cam.x, Cam.y));
+    if (ah > 6000) { this.on = false; return false; }
+    const cx = Cam.x + fx * R * 0.45, cy = Cam.y + fy * R * 0.45, cz = World.height(cx, cy) + 300;
+    const Lf = [-d[0], -d[1], -d[2]];
+    const up = Math.abs(Lf[2]) > 0.95 ? [1, 0, 0] : [0, 0, 1];
+    const rx = Lf[1] * up[2] - Lf[2] * up[1], ry = Lf[2] * up[0] - Lf[0] * up[2], rz = Lf[0] * up[1] - Lf[1] * up[0], rl = len3(rx, ry, rz) || 1, Lr = [rx / rl, ry / rl, rz / rl];
+    const Lu = [Lr[1] * Lf[2] - Lr[2] * Lf[1], Lr[2] * Lf[0] - Lr[0] * Lf[2], Lr[0] * Lf[1] - Lr[1] * Lf[0]];
+    const sr = Math.round((Lr[0] * cx + Lr[1] * cy + Lr[2] * cz) / t) * t, su = Math.round((Lu[0] * cx + Lu[1] * cy + Lu[2] * cz) / t) * t, sf = Lf[0] * cx + Lf[1] * cy + Lf[2] * cz;
+    const m = this.lvp;
+    m[0] = Lr[0] / R; m[4] = Lr[1] / R; m[8] = Lr[2] / R; m[12] = -sr / R;
+    m[1] = Lu[0] / R; m[5] = Lu[1] / R; m[9] = Lu[2] / R; m[13] = -su / R;
+    m[2] = Lf[0] / D; m[6] = Lf[1] / D; m[10] = Lf[2] / D; m[14] = -sf / D;
+    m[3] = 0; m[7] = 0; m[11] = 0; m[15] = 1;
+    M4.planes(this.planes, m);
+    this.texel = t;
+    return true;
+  },
+  /* depth from the sun: world chunks in the box, then everything instanced, the vehicles and the people */
+  pass(chunks) {
+    const gl = GLX.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+    gl.viewport(0, 0, this.size, this.size);
+    gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 3);
+    let P = GLX.progs.shStat; gl.useProgram(P.p);
+    gl.uniformMatrix4fv(P.u.u_vp, false, this.lvp); if (P.u.u_time) gl.uniform1f(P.u.u_time, R3.time);
+    let n = 0;
+    for (const c of chunks) {
+      if (!c.gpu.main) continue;
+      const bb = c.gpu.main.bb;
+      if (!aabbInFrustum(this.planes, bb[0], bb[1], bb[2], bb[3], bb[4], bb[5] + 50)) continue;
+      gl.bindVertexArray(c.gpu.main.vao); gl.drawElements(gl.TRIANGLES, c.gpu.main.n, gl.UNSIGNED_INT, 0); n++;
+    }
+    P = GLX.progs.shInst; gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.u_vp, false, this.lvp);
+    INST.draw();
+    R3.shadowPass = true;
+    try { Models.draw(); const B = Body.mesh, nv = B.nv, ni = B.ni; B.draw(); B.nv = nv; B.ni = ni; } finally { R3.shadowPass = false; }
+    gl.disable(gl.POLYGON_OFFSET_FILL); gl.enable(gl.CULL_FACE);
+    gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, GLX.W, GLX.H);
+    this.drawn = n;
+  },
+  /* the grade drifts with the time of day: warm and punchy in sun, flatter in rain, cool and blue at night */
+  tick() {
+    const S = Sky, g = this.grade, rain = S.rain || 0, night = S.night || 0;
+    g[0] = 1; g[1] = 1.1 - rain * 0.12 - night * 0.18; g[2] = 1.07 - rain * 0.04; g[3] = (1 - night) * (1 - rain * 0.7) - night * 0.6;
+  },
+};
+/* batches drawn in the shadow pass keep their instances for the real pass; flying debris only shows up in the real one */
+{
+  const _mbDraw = ModelBatch.prototype.draw;
+  ModelBatch.prototype.draw = function () { const n = this.n; _mbDraw.call(this); if (R3.shadowPass) this.n = n; };
+  const _debDraw = Debris.draw;
+  Debris.draw = function () { if (R3.shadowPass) return; return _debDraw.call(this); };
+  const _init = R3.init;
+  R3.init = function (canvas, overlay) { const r = _init.call(this, canvas, overlay); if (r) Look.init(); return r; };
+  const _common = R3.common;
+  R3.common = function (P) {
+    _common.call(this, P);
+    const gl = GLX.gl, u = P.u;
+    if (u.u_grade) gl.uniform4fv(u.u_grade, Look.grade);
+    if (u.u_shP) { gl.uniform3f(u.u_shP, Look.on ? 1 : 0, 1 / Look.size, Look.texel * 1.2); gl.uniformMatrix4fv(u.u_lvp, false, Look.lvp); }
+  };
+  /* the frame, as before but with the scene gathered first so the shadow pass can draw it */
+  R3.frame = function (dt) {
+    if (!GLX.ok || !this.ready) return;
+    this.time += dt;
+    const gl = GLX.gl, S = Sky;
+    Cam.far = S.fogEnd * 1.15;
+    Cam.update(dt);
+    Look.tick();
+    INST.reset(); PQ.parts.n = 0; PQ.decals.n = 0;
+    Scene.gather(dt);
+    if (Look.setup()) Look.pass(this.chunks);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, Look.on ? Look.tex : Look.dummy || null);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.viewport(0, 0, GLX.W, GLX.H);
+    gl.clearColor(S.fogCol[0], S.fogCol[1], S.fogCol[2], 1);
+    gl.depthMask(true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, GLX.tex);
+    /* sky */
+    { const P = GLX.progs.sky; gl.useProgram(P.p); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.depthMask(false);
+      gl.uniformMatrix4fv(P.u.u_ivp, false, Cam.ivp); gl.uniform3fv(P.u.u_zen, S.zen); gl.uniform3fv(P.u.u_hor, S.hor); gl.uniform3fv(P.u.u_sunDir, S.sunDir); gl.uniform3fv(P.u.u_sunCol, S.sunCol);
+      gl.uniform3fv(P.u.u_cloudA, S.cloudA); gl.uniform3fv(P.u.u_cloudB, S.cloudB); gl.uniform1f(P.u.u_time, this.time); gl.uniform1f(P.u.u_cloud, S.cloud); gl.uniform1f(P.u.u_night, S.night); gl.uniform1f(P.u.u_desat, Cam.desat); gl.uniform1f(P.u.u_sunVis, S.sunVis);
+      if (P.u.u_fogc) gl.uniform3fv(P.u.u_fogc, S.fogCol);
+      if (P.u.u_grade) gl.uniform4fv(P.u.u_grade, Look.grade);
+      gl.bindVertexArray(GLX.skyVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.depthMask(true); }
+    /* static world */
+    const P = GLX.progs.stat; gl.useProgram(P.p); this.common(P);
+    gl.uniform1f(P.u.u_wet, S.rain);
+    const vis = []; let tris = 0; const far = Cam.far, cx = Cam.x, cy = Cam.y;
+    for (const c of this.chunks) {
+      const bb = (c.gpu.main || c.gpu.deco).bb;
+      const dx = Math.max(bb[0] - cx, 0, cx - bb[3]), dy = Math.max(bb[1] - cy, 0, cy - bb[4]);
+      if (dx * dx + dy * dy > far * far) continue;
+      if (!aabbInFrustum(Cam.planes, bb[0], bb[1], bb[2], bb[3], bb[4], bb[5] + 50)) continue;
+      vis.push(c);
+      if (c.gpu.main) { gl.bindVertexArray(c.gpu.main.vao); gl.drawElements(gl.TRIANGLES, c.gpu.main.n, gl.UNSIGNED_INT, 0); tris += c.gpu.main.n / 3; }
+    }
+    if (this.sea) { gl.bindVertexArray(this.sea.vao); gl.drawElements(gl.TRIANGLES, this.sea.n, gl.UNSIGNED_INT, 0); }
+    /* dynamic instanced stuff */
+    const PI = GLX.progs.inst; gl.useProgram(PI.p); this.common(PI);
+    INST.draw(); Models.draw(); Body.mesh.draw();
+    /* road paint */
+    gl.useProgram(P.p);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+    for (const c of vis) if (c.gpu.deco) { gl.bindVertexArray(c.gpu.deco.vao); gl.drawElements(gl.TRIANGLES, c.gpu.deco.n, gl.UNSIGNED_INT, 0); }
+    /* decals */
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    gl.polygonOffset(-2, -4);
+    const PD = GLX.progs.decal; gl.useProgram(PD.p); this.common(PD); gl.disable(gl.CULL_FACE);
+    PQ.decals.draw();
+    if (PQ.odraw) PQ.odraw(this);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    /* particles */
+    const PP = GLX.progs.part; gl.useProgram(PP.p); this.common(PP);
+    gl.uniform3fv(PP.u.u_camR, Cam.R); gl.uniform3fv(PP.u.u_camU, Cam.U);
+    PQ.parts.draw();
+    gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
+    gl.bindVertexArray(null);
+    this.stats.chunks = vis.length; this.stats.tris = tris; this.stats.inst = INST.box.n + INST.cyl.n + INST.sph.n + INST.cone.n;
+    /* 2D overlay */
+    const o = this.octx, dd = this.odpr;
+    o.setTransform(dd, 0, 0, dd, 0, 0); o.clearRect(0, 0, Cam.cw, Cam.ch);
+    Scene.overlay(o, dt);
+  };
+}
+
+/* ---- 24x_throat.js ---- */
+/* ================= the throat =================
+   A blade drawn across the neck opens the carotid and jugular. That isn't instant in life: they drop, hands to the
+   throat, pulsing arterial spray that weakens with each beat, and are gone in a few seconds. Slashes that land low on
+   the head or high on the chest now count as the neck when they cross it. From behind, with a blade, you can take
+   someone quietly (E): grab, one cut, let go. With a blunt weapon or bare hands it's a chokehold instead: they
+   struggle for a couple of seconds and go limp, out cold for a minute, not dead. */
+
+/* a slash across the neck band hits the neck whether the game called it head or chest */
+{
+  const _wound = Anatomy.wound;
+  Anatomy.wound = function (f, o) {
+    const W = _wound.call(this, f, o);
+    if (!W || W.blunt || !W.q || (o.type !== 'cut' && o.type !== 'stab')) return W;
+    if (W.organs.includes('neck')) return W;
+    const q = W.q, inBand = o.neck || (q[2] > 141 && q[2] < 158 && Math.hypot(q[0] - 1.5, q[1]) < (o.type === 'cut' ? 10 : 7));
+    if (!inBand) return W;
+    const O = ORGANS.neck, deep = o.type === 'cut' ? o.dmg >= O.minCut : o.dmg >= O.minStab, boss = f.brain && f.brain.boss;
+    W.hits.unshift(['neck', 0]); W.organs.unshift('neck');
+    const side = W.dir && Math.abs(W.dir[1]) > 0.3 ? Math.sign(W.dir[1]) : 1;
+    W.p0 = [O.c[0] + 4, O.c[1] - side * 9, q[2]]; W.p1 = [O.c[0] + 4, O.c[1] + side * 9, q[2]];
+    if (deep && !boss) { W.fatal = 'neck'; W.label = 'Throat cut'; }
+    else { W.nick = W.nick || 'neck'; W.mul = Math.max(W.mul, boss ? 2.2 : 1.5); W.bleed += 2.5; W.label = 'Throat nicked'; }
+    W.bone = null;
+    return W;
+  };
+}
+
+const Throat = {
+  list: [],
+  /* called from the anatomy hit when the neck is opened by a blade: no instant death, a short bleed-out */
+  open(f, o, W) {
+    if (f.state === 'dead' || this.list.some((e) => e.f === f)) return;
+    const life = f.isPlayer ? rand(7, 9) : rand(4.5, 7.5);
+    this.list.push({ f, o, W, t: 0, life, beat: 0, side: W.p0 && W.p1 ? Math.sign(W.p1[1] - W.p0[1]) || 1 : 1 });
+    f.bleed = 0; f.t.artery = 0; /* the bleeding here is the throat's own, beat by beat */
+    if (f.upright) { f.knockDown((o.dx || 0) * 120, (o.dy || 0) * 120); }
+    f.downDur = 999; f.throat = true;
+    if (f.weapon) f.dropWeapon(true);
+    if (!f.isPlayer && o.from && o.from.isPlayer && Game.mode === 'play') { try { XRay.kill(f, { wound: W, from: o.from, weapon: o.weapon }); } catch (e) { /* no kill cam */ } }
+    if (f.isPlayer) { UI.toast('Your throat’s been cut. Hand on it, hold on… it isn’t enough.', 4); Cam.shake(0.5); }
+    else if (nearCam(f.x, f.y, 2500)) sfx('voHurt', { pitch: f.voice * 0.8, vol: 0.45, rate: 0.6 });
+  },
+  update(h) {
+    for (let i = this.list.length - 1; i >= 0; i--) {
+      const e = this.list[i], f = e.f;
+      if (!f || f.gone || f.state === 'dead') { this.list.splice(i, 1); continue; }
+      e.t += h; e.beat += h * (2.2 - e.t / e.life * 1.2);
+      const J = f.J, k = J_NECK * 3, nx = J[k], ny = J[k + 1], nz = J[k + 2];
+      /* each heartbeat throws a jet, weaker as the pressure goes */
+      if (e.beat >= 1) {
+        e.beat -= 1;
+        const strength = Math.max(0.15, 1 - e.t / e.life), a = (f.face || 0) + e.side * 1.4 + rand(-0.4, 0.4);
+        if (nearCam(nx, ny, 4000) && Settings.gore > 0) {
+          FX.blood(nx, ny, nz, Math.cos(a), Math.sin(a), 0.35, Math.round(10 * strength) + 3, 0.6 + strength * 0.8);
+          if (chance(0.5)) sfx('hitBlood', { vol: 0.25 * strength, rate: 0.7 });
+        }
+        if (typeof Blood !== 'undefined') Blood.feed(f, 45 * strength + 15, 'neck');
+      }
+      f.bleed = 0; f.t.artery = 0; f.hp = Math.max(f.isPlayer ? 1 : 2, f.hp - h * (f.isPlayer ? 12 : 1));
+      if (e.t >= e.life) {
+        this.list.splice(i, 1);
+        f.hp = 0;
+        f.die({ cause: 'throat', type: 'cut', from: e.o.from || null, weapon: e.o.weapon || null, wound: f.isPlayer ? e.W : null, x: nx, y: ny, z: nz, dx: 0, dy: 0, imp: 0 });
+      }
+    }
+  },
+  reset() { this.list.length = 0; },
+};
+
+/* ---- taking someone from behind ---- */
+const Takedown = {
+  cur: null,
+  isBlade(w) { return !!(w && !w.gun && (w.cut || 0) >= 0.9); },
+  /* someone with their back to you, close, that you're facing */
+  target(p) {
+    if (!p || !p.upright || p.inCar || p.swim || this.cur || Game.mode !== 'play') return null;
+    const fx = Math.cos(p.face), fy = Math.sin(p.face);
+    let best = null, bd = 1e9;
+    for (const f of Game.fighters) {
+      if (f === p || f.state === 'dead' || !f.upright || f.inCar || f.essential || f.dummy || f.swim || (f.brain && f.brain.boss) || f.throat) continue;
+      const dx = f.x - p.x, dy = f.y - p.y, d = Math.hypot(dx, dy);
+      if (d > 115 || d < 20 || Math.abs((f.bz || 0) - (p.bz || 0)) > 60) continue;
+      if ((dx * fx + dy * fy) / d < 0.7) continue; /* you're facing them */
+      if ((dx * Math.cos(f.face) + dy * Math.sin(f.face)) / d < 0.45) continue; /* they're facing away from you */
+      if (d < bd) { bd = d; best = f; }
+    }
+    return best;
+  },
+  start(p, f) {
+    const blade = this.isBlade(p.weapon);
+    this.cur = { p, f, blade, t: 0, cut: false, face: p.face };
+    f.t.dazed = Math.max(f.t.dazed || 0, 3);
+    if (f.brain) { f.brain.mode = 'idle'; f.brain.foe = null; }
+    sfx('hitPunch', { vol: 0.35, rate: 1.4 });
+    if (!blade && nearCam(f.x, f.y, 2000)) FX.bubble(f, pick(['Ghk—', 'Gerroff—', 'Hrrk']), 1.4);
+  },
+  /* hold them in front of you for the length of the move */
+  update(dt) {
+    const T = this.cur; if (!T) return;
+    const { p, f } = T;
+    if (!p || p.state === 'dead' || !f || f.state === 'dead' && !T.cut) { this.cur = null; return; }
+    T.t += dt;
+    const fx = Math.cos(T.face), fy = Math.sin(T.face);
+    p.vx = p.vy = 0; p.face = T.face;
+    if (f.upright) { f.x = p.x + fx * 38 * (f.sc || 1); f.y = p.y + fy * 38 * (f.sc || 1); f.vx = f.vy = 0; f.face = T.face; f.t.dazed = Math.max(f.t.dazed, 0.5); }
+    if (T.blade) {
+      if (!T.cut && T.t >= 0.42) {
+        T.cut = true;
+        const J = f.J, k = J_NECK * 3, rx = -fy, ry = fx;
+        sfx('hitSwoosh', { vol: 0.7, rate: 1.25 }); sfx('hitBlood', { vol: 0.7 });
+        f.takeHit({ dmg: 34, type: 'cut', part: 'head', x: J[k] + fx * 5, y: J[k + 1] + fy * 5, z: J[k + 2] - 2, dx: -rx, dy: -ry, dz: 0, imp: 40, from: p, weapon: p.weapon, cause: 'throat', quiet: true, neck: true });
+        if (Settings.gore > 0) FX.blood(J[k] + fx * 8, J[k + 1] + fy * 8, J[k + 2], fx, fy, 0.1, 26, 1.1);
+        Cam.shake(0.25);
+        Game.quiet = (Game.quiet || 0) + 1;
+      }
+      if (T.t >= 0.75) this.cur = null;
+    } else {
+      /* a rear chokehold: they struggle, weaken and go out */
+      if (f.upright) { f.flinch.vx += rand(-40, 40); f.flinch.vy += rand(-40, 40); }
+      if (T.t >= 2.4) {
+        this.cur = null;
+        if (f.upright) f.knockDown(fx * 60, fy * 60);
+        f.downDur = rand(45, 70); f.ko = Game.realTime + f.downDur; f.dropWeapon && f.weapon && f.dropWeapon(true);
+        if (nearCam(f.x, f.y, 2500)) FX.text(f.x, f.y, f.bz + 150, 'OUT COLD', '#ffffff', 16);
+        Game.onKnockDown && Game.onKnockDown(f);
+      }
+    }
+  },
+};
+{
+  const _scan = Game.interactScan;
+  Game.interactScan = function () {
+    _scan.call(this);
+    const p = this.player, f = Takedown.target(p); if (!f) return;
+    const blade = Takedown.isBlade(p.weapon);
+    const it = { x: f.x, y: f.y, d: 5, label: blade ? 'Cut their throat (from behind)' : 'Chokehold (from behind, non-lethal)', fn: () => Takedown.start(p, f), takedown: true };
+    if (!this.inter || !this.inter.takedown) this.inter = it;
+  };
+  const _step = Game.step;
+  Game.step = function (h) { _step.call(this, h); if (this.mode === 'play') { Takedown.update(h); Throat.update(h); } };
+  const _reset = Game.resetWorld;
+  Game.resetWorld = function (...a) { Throat.reset(); Takedown.cur = null; return _reset.apply(this, a); };
+  /* the victim of a takedown doesn't cry out */
+  const _hurt = Game.onHurt;
+  Game.onHurt = function (f, o, dmg) { if (o && o.quiet) { f.t.voice = 1; } return _hurt.call(this, f, o, dmg); };
+}
+
+/* ---- 24y_blood.js ---- */
+/* ================= blood on the ground =================
+   Blood is counted in millilitres now. The bleeding drip a trail as they walk and pool when they stop; the dead keep
+   draining from the wound (fast from an artery, slowly from a stab, hardly at all from a bruise) while the heart's
+   stopped, so a pool spreads out from under the head or chest over half a minute, runs a little downhill, thins at the
+   edge, darkens in the middle and dries brown over a few minutes. Rain thins it. Walk through it and you leave
+   footprints for a few steps. */
+TEX.def('pool', 'alpha', (g, m, S, r) => {
+  g.fillStyle = 'rgba(255,255,255,0.78)';
+  const blob = (k, a) => { g.globalAlpha = a; for (let i = 0; i < 7; i++) { const t = r() * TAU, d = r() * 26 * k; g.beginPath(); g.ellipse(128 + Math.cos(t) * d, 128 + Math.sin(t) * d, (44 + r() * 30) * k, (38 + r() * 26) * k, r() * TAU, 0, TAU); g.fill(); } };
+  blob(1.18, 0.7); blob(1, 1); g.globalAlpha = 1;
+  g.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { const t = r() * TAU, d = 92 + r() * 22; g.beginPath(); g.arc(128 + Math.cos(t) * d, 128 + Math.sin(t) * d, 2 + r() * 5, 0, TAU); g.fill(); }
+});
+
+const rgbaC = (r, g, b, a = 255) => rgba(clamp(Math.round(r), 0, 255), clamp(Math.round(g), 0, 255), clamp(Math.round(b), 0, 255), clamp(Math.round(a), 0, 255));
+const Blood = {
+  pools: [], max: 48, stepT: 0,
+  on() { return Settings.gore > 0; },
+  rgb(fresh) { return (fresh ? FX.col(true) : FX.col(false)).split(',').map(Number); },
+  /* where on the ground the blood from this wound lands */
+  spot(f, where) {
+    const J = f.J, at = (j) => [J[j * 3], J[j * 3 + 1]];
+    if (where === 'neck') return at(J_NECK);
+    if (where === 'head') return at(J_HEAD);
+    if (where === 'armR') return at(J_ELR); if (where === 'armL') return at(J_ELL);
+    if (where === 'legR') return at(J_KNR); if (where === 'legL') return at(J_KNL);
+    const a = at(J_NECK), b = at(J_PELV); return where === 'pelvis' ? b : [a[0] * 0.45 + b[0] * 0.55, a[1] * 0.45 + b[1] * 0.55];
+  },
+  /* add ml of blood from fighter f's wound to the pool under it (one pool per body and wound site) */
+  feed(f, ml, where = 'torso') {
+    if (!this.on() || !f || ml <= 0 || f.swim) return;
+    const [x, y] = this.spot(f, where); if (!isFinite(x)) return;
+    const gz = World.height(x, y); if (World.water(x, y) > gz) return;
+    let P = null;
+    for (const q of this.pools) if (q.f === f && Math.hypot(q.x - x, q.y - y) < Math.max(22, q.r * 0.6)) { P = q; break; }
+    if (!P) for (const q of this.pools) if (Math.hypot(q.x - x, q.y - y) < q.r * 0.5) { P = q; break; }
+    if (!P) P = this.make(x, y, gz, f);
+    P.vol += ml; P.wet = 0;
+  },
+  make(x, y, gz, f) {
+    if (this.pools.length >= this.max) this.pools.shift();
+    /* it runs downhill: stretch and shift it along the slope */
+    const e = 25, hx = (World.height(x + e, y) - World.height(x - e, y)) / (2 * e), hy = (World.height(x, y + e) - World.height(x, y - e)) / (2 * e), sl = Math.min(0.4, Math.hypot(hx, hy));
+    const ang = sl > 0.01 ? Math.atan2(-hy, -hx) : rand(0, TAU), c = this.rgb(true), rot = rand(0, TAU);
+    const P = { x, y, z: gz + 0.6, f, vol: 0, r: 2, ang, sl, age: 0, wet: 0, rot };
+    P.d = FX.decal(x, y, gz + 0.6, sl > 0.01 ? ang : rot, 2, 2, 'pool', rgbaC(c[0], c[1], c[2], 235));
+    P.d2 = FX.decal(x, y, gz + 0.62, rot + 1.3, 1, 1, 'pool', rgbaC(c[0] * 0.55, c[1] * 0.4, c[2] * 0.4, 0));
+    P.g = FX.decal(x, y, gz + 0.64, rot + 2.1, 1, 1, 'pool', rgbaC(0, 0, 0, 0), 1);
+    this.pools.push(P);
+    return P;
+  },
+  drop(x, y, s, fresh = true) {
+    const gz = World.height(x, y); if (World.water(x, y) > gz) return;
+    const c = this.rgb(fresh); FX.decal(x, y, gz + 0.5, rand(0, TAU), s * 1.5, s * 1.5 * rand(0.8, 1.1), 'pool', rgbaC(c[0], c[1], c[2], 225));
+  },
+  print(f, k) {
+    const ft = f.feet && f.feet[k]; if (!ft) return;
+    const gz = World.height(ft.x, ft.y); if (World.water(ft.x, ft.y) > gz) return;
+    const c = this.rgb(false), a = clamp(f._prints / 10, 0.15, 0.85), s = f.sc || 1;
+    FX.decal(ft.x, ft.y, gz + 0.5, f.face + Math.PI / 2, 5.5 * s, 13 * s, 'foot', rgbaC(c[0], c[1], c[2], 255 * a));
+  },
+  /* how fast a body drains after the heart stops, from the wound that killed it (ml a second at first) */
+  leak(f) {
+    const W = f.wounds && f.wounds[f.wounds.length - 1], cause = f.cause || '';
+    if (cause === 'throat' || (W && (W.fatal === 'neck' || W.organs && W.organs.includes('neck')))) return [55, 'neck'];
+    if (cause === 'drown' || cause === 'fall' && !W) return [0, 'torso'];
+    if (!W) return cause === 'bleed' ? [8, 'pelvis'] : [cause === 'bullet' ? 14 : cause === 'cut' || cause === 'stab' ? 12 : 3, 'torso'];
+    if (W.blunt) return [W.part === 'head' ? 6 : 2, W.part === 'head' ? 'head' : 'torso'];
+    const base = W.type === 'bullet' ? 16 : W.type === 'stab' ? 13 : 10, art = W.artery ? 2.2 : 1, fat = W.fatal ? 1.5 : 1;
+    const site = W.part === 'head' ? 'head' : W.part === 'torso' ? 'torso' : W.part;
+    return [base * art * fat, site];
+  },
+  update(h) {
+    if (!this.on()) return;
+    const cx = Cam.x, cy = Cam.y, rain = Sky.rain || 0;
+    for (const f of Game.fighters) {
+      if (f.gone || f.inCar || Math.abs(f.x - cx) > 7000 || Math.abs(f.y - cy) > 7000) continue;
+      if (f.state === 'dead') {
+        if (f._bl === undefined) { const [r, s] = this.leak(f); f._bl = r; f._bs = s; f._bt = 0; f._bv = 0; }
+        f._bt += h;
+        if (f._bl > 0 && f._bv < 2600) {
+          /* only while the body lies still: a corpse being flung about smears instead */
+          const J = f.J, k = J_PELV * 3, v = f._bpx === undefined ? 0 : Math.hypot(J[k] - f._bpx, J[k + 1] - f._bpy) / Math.max(h, 1e-3), ml = f._bl * Math.exp(-f._bt / 24) * h;
+          f._bpx = J[k]; f._bpy = J[k + 1];
+          if (v < 60) { this.feed(f, ml, f._bs); f._bv += ml; } else if (chance(h * 6)) { const [x, y] = this.spot(f, f._bs); this.drop(x, y, rand(3, 6)); }
+          if (f._bt > 90) f._bl = 0;
+        }
+        continue;
+      }
+      /* the living: a trail as they go, a pool where they stop or lie */
+      const b = f.bleed || 0, sp = Math.hypot(f.vx || 0, f.vy || 0);
+      if (b > 0.25) {
+        const ml = b * 9 * h;
+        if (sp > 50 && f.upright) {
+          f._dd = (f._dd || 0) + sp * h;
+          const gap = 90 / Math.min(4, b);
+          if (f._dd > gap) { f._dd = 0; const J = f.J, k = J_PELV * 3; this.drop(J[k] + rand(-12, 12), J[k + 1] + rand(-12, 12), clamp(2 + b * 1.1, 2, 8)); if (b > 2.5 && chance(0.5)) this.drop(J[k] + rand(-25, 25), J[k + 1] + rand(-25, 25), rand(1.5, 3)); }
+        } else this.feed(f, ml, f.upright ? 'pelvis' : (f.throat ? 'neck' : 'torso'));
+      }
+      /* bloody footprints */
+      if (f.upright && sp > 40 && Math.abs(f.x - cx) < 3500 && Math.abs(f.y - cy) < 3500) {
+        if (!(f._prints > 0)) for (const P of this.pools) { if (P.age > 240) continue; const ft = f.feet[0]; if (Math.hypot(ft.x - P.x, ft.y - P.y) < P.r * 0.85 || Math.hypot(f.feet[1].x - P.x, f.feet[1].y - P.y) < P.r * 0.85) { f._prints = 10; f._pd = 0; break; } }
+        if (f._prints > 0) { f._pd = (f._pd || 0) + sp * h; if (f._pd > 62 * (f.sc || 1)) { f._pd = 0; f._pf = 1 - (f._pf || 0); this.print(f, f._pf); f._prints--; } }
+      }
+    }
+    /* grow, darken, dry */
+    const fresh = this.rgb(true), old = this.rgb(false), sky = Sky.skyCol || [0.5, 0.5, 0.5], gm = 0.85 + Settings.gore * 0.15;
+    for (const P of this.pools) {
+      P.age += h; P.wet += h;
+      const target = Math.sqrt(P.vol / (Math.PI * 0.28)) * gm * (1 + rain * 0.35);
+      P.r += (Math.min(target, 160) - P.r) * Math.min(1, h * 1.4);
+      const st = 1 + P.sl * 3.5, rx = P.r * st * 1.6, ry = P.r / Math.sqrt(st) * 1.6; /* the blob fills about 60% of its square */
+      const off = P.r * P.sl * 1.4, ox = Math.cos(P.ang) * off, oy = Math.sin(P.ang) * off;
+      const dry = clamp((P.wet - 60) / 240, 0, 1), thin = rain * 0.35;
+      const col = [lerp(fresh[0], old[0] * 0.62, dry) + (255 - fresh[0]) * thin * 0.3, lerp(fresh[1], old[1] * 0.7 + 8, dry) + 40 * thin, lerp(fresh[2], old[2] * 0.7 + 4, dry) + 40 * thin];
+      const d = P.d; d.x = P.x + ox; d.y = P.y + oy; d.sx = rx; d.sy = ry; d.col = rgbaC(col[0], col[1], col[2], 235 - dry * 40 - thin * 60);
+      /* a darker, thicker middle where it's deepest */
+      const k = clamp((P.vol - 250) / 900, 0, 1), d2 = P.d2; d2.x = P.x + ox * 0.6; d2.y = P.y + oy * 0.6; d2.sx = rx * 0.6; d2.sy = ry * 0.6;
+      d2.col = rgbaC(col[0] * 0.55, col[1] * 0.45, col[2] * 0.45, 150 * k * (1 - dry * 0.5));
+      /* while it's wet it shines with the sky */
+      const gl = (1 - dry) * (1 - (Sky.night || 0) * 0.8) * clamp(P.r / 30, 0, 1), g = P.g;
+      g.x = P.x + ox * 0.8; g.y = P.y + oy * 0.8; g.sx = rx * 0.45; g.sy = ry * 0.3; g.col = rgbaC(sky[0] * 48 * gl, sky[1] * 48 * gl, sky[2] * 56 * gl, 255);
+    }
+  },
+  reset() { this.pools.length = 0; },
+};
+{
+  /* the old fixed pool at death gives way to the draining above */
+  FX.pool = function () {};
+  const _step = Game.step;
+  Game.step = function (h) { _step.call(this, h); if (this.mode === 'play' || this.mode === 'death') Blood.update(h); };
+  const _reset = Game.resetWorld;
+  Game.resetWorld = function (...a) { Blood.reset(); return _reset.apply(this, a); };
+}
+
+/* ---- 24z_ems.js ---- */
+/* ================= first responders: ambulances and fire engines =================
+   Someone who saw it rings 999 (phone to the ear, the address, "he's not breathing"), someone else kneels and presses
+   on the wound, a few people stop and stare and a couple film it. An ambulance comes on blue lights through traffic that
+   pulls over to the left for it, parks up, and two paramedics in green run over with the kit. The living get the
+   bleeding stopped and go off on a stretcher; for the dead there's a check for a pulse, a shake of the head and a sheet.
+   A burning wreck brings a fire engine: the crew run a hose out and put it out, then steam and smoke. */
+Object.assign(NPC_TYPES, {
+  paramedic: { title: 'Paramedic', hp: 80, weapon: null, voice: [150, 210], style: { torso: '#2c6a46', legs: '#2c6a46', sleeve: '#2c6a46', longSleeve: true, stripe: '#d9e636', belt: '#1a1a1a' }, ai: { windup: 0.6, strike: 0.22, cd: [1.1, 1.8] }, civ: { temper: 0.05, speed: 0.95 }, taunts: ['Stay with me.', 'Mind out, please.'] },
+  firefighter: { title: 'Firefighter', hp: 120, weapon: null, voice: [130, 170], style: { torso: '#1f232c', legs: '#1f232c', sleeve: '#1f232c', longSleeve: true, stripe: '#d8d33a', hat: 'hardhat', hatCol: '#f0eee4' }, ai: { windup: 0.6, strike: 0.22, cd: [1.1, 1.8] }, civ: { temper: 0.1, speed: 0.9 }, taunts: ['Stand back!', 'Keep clear, please.'] },
+});
+CAR_TYPES.fireengine = { name: 'Fire Engine', L: 820, W: 250, H: 330, R: 50, cl: 28, bodyH: 140, cab: [300, 220, 120], box: true, mass: 4.5, maxSp: 2600, acc: 420, brake: 1300, grip: 8.5, steer: 0.42, wb: 430, col: '#c1121b', fire: true };
+/* a fire engine: roof ladder, light bar, a reflective band, locker shutters and the pump bay */
+function fireExtras(B, T) {
+  const L = T.L, hw = T.W / 2, cl = T.cl + 2, belt = T.cl + T.bodyH, H = T.H, a0 = T.cab[0] - T.cab[1] / 2;
+  const alu = vm('#c9ccd0'), dark = vm('#1a1b1e'), yel = vm('#f2d21b'), wht = vm('#f4f4ee'), blue = vm('#2050ff', { em: 255, grp: 3 }), blue2 = vm('#2050ff', { em: 255, grp: 4 });
+  for (const s of [-1, 1]) {
+    B.box(-L / 2 + 10, s * hw - 1.2, belt - 30, L / 2 - 4, s * hw + 1.2, belt - 18, yel);
+    B.box(-L / 2 + 10, s * hw - 1.4, belt - 18, L / 2 - 4, s * hw + 1.4, belt - 12, wht);
+    for (let k = 0; k < 5; k++) { const x = -L / 2 + 40 + k * ((a0 - 30 + L / 2) / 5); B.box(x, s * hw - 1.6, cl + 30, x + 3, s * hw + 1.6, H - 30, dark); }
+    B.box(-L / 2 + 20, s * hw * 0.55 - 4, H, a0 - 10, s * hw * 0.55 + 4, H + 8, alu);
+  }
+  for (let x = -L / 2 + 40; x < a0 - 20; x += 32) B.box(x, -hw * 0.55, H + 2, x + 4, hw * 0.55, H + 6, alu);
+  B.box(T.cab[0] - 30, -hw * 0.7, belt + T.cab[2], T.cab[0] + 30, -4, belt + T.cab[2] + 12, blue);
+  B.box(T.cab[0] - 30, 4, belt + T.cab[2], T.cab[0] + 30, hw * 0.7, belt + T.cab[2] + 12, blue2);
+  B.box(-L / 2 - 2, -hw * 0.6, cl + 30, -L / 2 + 1, hw * 0.6, cl + 120, alu);
+  for (let k = 0; k < 4; k++) B.disc([-L / 2 - 2.5, -hw * 0.4 + k * hw * 0.27, cl + 80], [-1, 0, 0], 7, dark, 10);
+}
+{
+  const _get = Models.get;
+  Models.get = function (type) {
+    if (type !== 'fireengine' || this.B[type] !== undefined) return _get.call(this, type);
+    const T = CAR_TYPES[type]; if (!T || !GLX.gl) return null;
+    let r; try { r = buildBoxy(type, T); fireExtras(r.B, T); } catch (e) { console.error('model fireengine', e); this.B[type] = null; return null; }
+    const o = this.make(r.B, 8, true); o.meta = r.meta; this.B[type] = o; return o;
+  };
+}
+
+const EMS_LINES = {
+  call: ['Ambulance, please! Someone’s been stabbed!', 'He’s not breathing… I don’t know, there’s blood everywhere!', 'Yes, I’m with him now. Please hurry.', 'Police and ambulance. There’s a body.', 'Fire brigade! There’s a car on fire!'],
+  aid: ['Keep still, love, help’s coming.', 'Press here. Harder.', 'Stay with me, stay awake!', 'You’re alright, you’re alright.'],
+  gawk: ['Oh my God…', 'Is he dead?', 'Somebody do something!', 'I can’t look.', 'Has anyone called anyone?'],
+  medic: ['Can you hear me? What’s your name?', 'Pressure on that.', 'Trauma dressing, quick.', 'Stay with me, mate.', 'BP’s dropping. Let’s move.'],
+  dead: ['No pulse.', 'Nothing. He’s gone.', 'There’s nothing we can do for him.', 'Time of death…'],
+  fire: ['Water on!', 'Stand back, please!', 'Get that line round!', 'Knock it down.'],
+};
+
+const EMS = {
+  incs: [], scanT: 1, units: [],
+  near(x, y, r = 2500) { return this.incs.find((i) => Math.hypot(i.x - x, i.y - y) < r && !i.over); },
+  /* who's hurt or dead near enough to matter */
+  scan() {
+    const p = Game.player; if (!p || Game.mode !== 'play') return;
+    for (const f of Game.fighters) {
+      if (f._ems || f.gone || f.dummy || f.inCar || f.swim) continue;
+      const d = Math.hypot(f.x - p.x, f.y - p.y); if (d > 7500) continue;
+      const dead = f.state === 'dead', hurt = !dead && !f.upright && ((f.bleed || 0) > 1.5 || f.throat || f.ko || (f.sev && (f.sev.legR || f.sev.legL)));
+      if (!dead && !hurt) continue;
+      if (f.isPlayer && !hurt) continue;
+      f._ems = true;
+      /* a casualty stays put: no wandering off home on an errand while lying in the road */
+      if (!dead && !f.isPlayer && f.brain) { f.brain.mode = 'idle'; f.brain.errand = null; f.keep = true; }
+      let inc = this.near(f.x, f.y);
+      if (!inc) { if (this.incs.filter((i) => !i.over).length >= 2) { f._ems = false; continue; } inc = this.open('med', f.x, f.y); }
+      inc.cas.push(f);
+    }
+  },
+  open(kind, x, y, car = null) {
+    const inc = { kind, x, y, cas: [], car, t: 0, called: false, callAt: 0, unit: null, roles: [], over: false };
+    this.incs.push(inc);
+    /* a witness rings it in; without one somebody finds it later */
+    const w = this.bystander(x, y, 3000, true);
+    if (w) { this.give(w, { role: 'caller', inc }); inc.callAt = rand(4, 7); } else inc.callAt = rand(25, 45);
+    return inc;
+  },
+  bystander(x, y, r, needLos) {
+    let best = null, bd = r;
+    for (const f of Game.fighters) {
+      if (f.isPlayer || f.team !== 4 || f.state !== 'alive' || !f.upright || f.quest || f.essential || f.keep || !f.brain || f.inCar) continue;
+      if (f.brain.mode !== 'wander' && f.brain.mode !== 'idle' && f.brain.mode !== 'film') continue;
+      if (f.brain.job || NPC_TYPES[f.type] === NPC_TYPES.paramedic || f.type === 'firefighter' || f.type === 'paramedic') continue;
+      const d = Math.hypot(f.x - x, f.y - y); if (d > bd) continue;
+      if (needLos && !World.los(f.x, f.y, x, y)) continue;
+      bd = d; best = f;
+    }
+    return best;
+  },
+  give(f, job) { const B = f.brain; B.endLife && B.endLife(); B.job = job; B.mode = 'ems'; B.prevMode = 'wander'; job.t = 0; job.st = 'go'; job.inc.roles.push(f); },
+  release(f) { const B = f.brain; if (!B) return; B.job = null; if (B.mode === 'ems') { B.mode = 'wander'; B.home = { x: f.x, y: f.y, face: f.face }; } f.cower = false; f.prop = null; },
+  /* a vehicle on blue lights from out of sight, on a road */
+  spawnUnit(inc) {
+    const type = inc.kind === 'fire' ? 'fireengine' : 'ambulance';
+    const near = MAP.edges.filter((e) => { if (e.road.kind === 'track') return false; const A = MAP.nodes[e.a], d = len2(A.x + e.dx * e.len / 2 - inc.x, A.y + e.dy * e.len / 2 - inc.y); return d > 7000 && d < 24000; });
+    for (let k = 0; k < 14 && near.length; k++) {
+      const e = pick(near), s = rand(e.len * 0.2, e.len * 0.8), A0 = MAP.nodes[e.a], mx = A0.x + e.dx * s - inc.x, my = A0.y + e.dy * s - inc.y;
+      const dir = mx * e.dx + my * e.dy < 0 ? 1 : -1; /* the lane that heads towards the scene */
+      const [x, y] = Traffic.lanePoint(e, dir, s), d = len2(x - inc.x, y - inc.y);
+      if (d < 6000) continue;
+      const dx = x - Cam.x, dy = y - Cam.y, dc = Math.hypot(dx, dy) || 1; if ((dx * Cam.F[0] + dy * Cam.F[1]) / dc > 0.5 && dc < 9000 && World.los(Cam.x, Cam.y, x, y)) continue;
+      const c = Cars.add(type, x, y, Math.atan2(e.dy * dir, e.dx * dir), { mode: 'parked' });
+      c.mode = 'ems'; c.drivenBy = 'ems'; c.persist = true; c.siren = true; c.ems = { inc, st: 'drive', path: null, pathT: 0, t: 0, crew: [] };
+      inc.unit = c; this.units.push(c);
+      return c;
+    }
+    return null;
+  },
+  /* the nearest bit of road to a spot: which edge, how far along, and the point in the near-side lane */
+  roadPoint(x, y) {
+    let best = null, bd = 1e18;
+    for (const e of MAP.edges) {
+      if (e.road.kind === 'track') continue;
+      const A = MAP.nodes[e.a], s = clamp((x - A.x) * e.dx + (y - A.y) * e.dy, 0, e.len), px = A.x + e.dx * s, py = A.y + e.dy * s, d = (px - x) ** 2 + (py - y) ** 2;
+      if (d < bd) { bd = d; best = { e, s, x: px, y: py }; }
+    }
+    return best;
+  },
+  /* road driving with an emergency driver's urgency: along the roads to the edge nearest the scene, then along it */
+  drive(c, tx, ty, h, stopAt = 900) {
+    const E = c.ems;
+    if (!E.rp || E.rpFor !== tx + ',' + ty) { E.rp = this.roadPoint(tx, ty); E.rpFor = tx + ',' + ty; E.path = null; }
+    const rp = E.rp, gx = rp ? rp.x : tx, gy = rp ? rp.y : ty, d = Math.hypot(gx - c.x, gy - c.y);
+    E.pathT -= h;
+    let ax = gx, ay = gy;
+    /* once on the scene's own stretch of road, just drive along it */
+    let onEdge = false;
+    if (rp) { const A = MAP.nodes[rp.e.a], sc = clamp((c.x - A.x) * rp.e.dx + (c.y - A.y) * rp.e.dy, 0, rp.e.len); onEdge = Math.hypot(A.x + rp.e.dx * sc - c.x, A.y + rp.e.dy * sc - c.y) < 1200; }
+    if (onEdge) E.path = [];
+    else if (rp && (d > 2500 || !World.los(c.x, c.y, gx, gy))) {
+      if (!E.path || !E.path.length || E.pathT <= 0) {
+        E.pathT = 12;
+        /* start from the junction ahead of us on the road we're on, not one behind (no U-turns in narrow streets) */
+        const here = this.roadPoint(c.x, c.y), fwd = here && Math.hypot(here.x - c.x, here.y - c.y) < 1500 ? (here.e.dx * Math.cos(c.yaw) + here.e.dy * Math.sin(c.yaw) > 0 ? MAP.nodes[here.e.b] : MAP.nodes[here.e.a]) : null;
+        const st = fwd || Nav.nearestNode(c.x, c.y), plen = (P) => { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y); return L; };
+        const pa = Nav.path(st, MAP.nodes[rp.e.a]), pb = Nav.path(st, MAP.nodes[rp.e.b]);
+        E.path = (pa.length ? plen(pa) + rp.s : 1e18) <= (pb.length ? plen(pb) + rp.e.len - rp.s : 1e18) ? pa : pb;
+        if (fwd && (!E.path.length || E.path[0] !== fwd)) E.path.unshift(fwd);
+      }
+      /* drop nodes already reached, and a node behind us when the next one is nearer than it */
+      while (E.path && E.path.length && (len2(E.path[0].x - c.x, E.path[0].y - c.y) < 1000 || (E.path.length > 1 && len2(E.path[1].x - c.x, E.path[1].y - c.y) < len2(E.path[1].x - E.path[0].x, E.path[1].y - E.path[0].y)))) E.path.shift();
+      if (E.path && E.path[0]) { ax = E.path[0].x; ay = E.path[0].y; }
+    }
+    const da = angDiff(Math.atan2(ay - c.y, ax - c.x), c.yaw), sp = c.speed;
+    const cruise = d < stopAt + 1500 ? Math.max(250, (d - stopAt) * 0.9) : Math.abs(da) > 0.5 ? 900 : 2300;
+    let thr = sp < cruise - 60 ? clamp((cruise - sp) / 400, 0.25, 1) : sp > cruise + 80 ? -clamp((sp - cruise) / 500, 0.3, 1) : 0;
+    let steer = clamp(da * 2.2, -1, 1);
+    /* something in the way: pull out round it (they overtake on the right, into the oncoming lane, like the real thing) */
+    const fx = Math.cos(c.yaw), fy = Math.sin(c.yaw);
+    for (const o of Cars.list) {
+      if (o === c || o.sunk) continue; const ox = o.x - c.x, oy = o.y - c.y, ahead = ox * fx + oy * fy, side = -ox * fy + oy * fx;
+      if (ahead > 0 && ahead < 1400 && Math.abs(side) < (o.T.W + c.T.W) * 0.55) { steer = clamp(steer + (side > 0 ? -0.55 : 0.55) * (1 - ahead / 1400), -1, 1); if (ahead < 700 && Math.abs(o.speed || 0) < 200) thr = Math.min(thr, 0.35); }
+    }
+    /* people in the road: slow, and stop for them */
+    for (const o of Game.fighters) {
+      if (o.state === 'dead' || o.inCar || o.gone) continue; const ox = o.x - c.x, oy = o.y - c.y; if (Math.abs(ox) > 1600 || Math.abs(oy) > 1600) continue;
+      const ahead = ox * fx + oy * fy - c.T.L / 2, side = Math.abs(-ox * fy + oy * fx);
+      if (ahead > -50 && ahead < 1100 && side < c.T.W / 2 + 70) { thr = Math.min(thr, ahead < 450 ? (sp > 30 ? -1 : 0) : 0.15); if (sp > 200 && (c.ems.hornT = (c.ems.hornT || 0) - h) <= 0 && nearCam(c.x, c.y, 3000)) { c.ems.hornT = 2; Audio3.horn && Audio3.horn(0.6); } }
+    }
+    /* wedged: back off on opposite lock and try again */
+    if (E.unstick > 0) { E.unstick -= h; c.physics(h, -0.8, -Math.sign(da || 1), false); return d; }
+    if (thr > 0.2 && Math.abs(sp) < 60 && d > stopAt + 300) { E.stuckT = (E.stuckT || 0) + h; if (E.stuckT > 2.5) { E.stuckT = 0; E.unstick = c.T.L > 600 ? 2.4 : 1.6; E.stuckN = (E.stuckN || 0) + 1; } } else E.stuckT = 0;
+    if (Math.abs(sp) > 500) E.stuckN = 0;
+    /* a long vehicle wedged at a tight corner after a couple of shunts: let it swing round (it's what a good driver would manage) */
+    if ((E.stuckN || 0) >= 2 && Math.abs(da) > 0.25) { c.yaw += Math.sign(da) * Math.min(Math.abs(da), 0.9 * h); c.physics(h, 0.3, Math.sign(da), false); return d; }
+    /* facing the wrong way: back up on opposite lock, then go */
+    if (Math.abs(da) > 2.3 && d > stopAt && Math.abs(sp) < 500) { E.rev = (E.rev || 0) + h; if (E.rev < 1.8) { thr = sp > 150 ? -1 : -0.7; steer = -Math.sign(da); } else if (E.rev > 3.5) E.rev = 0; } else E.rev = 0;
+    if (Math.abs(da) > 1.1 && Math.abs(sp) > 700) thr = -0.5; /* brake for the corner */
+    if (d < stopAt) thr = sp > 30 ? -1 : 0;
+    c.physics(h, thr, steer, d < stopAt && Math.abs(sp) < 120);
+    return d;
+  },
+  step(h) {
+    if (Game.mode !== 'play') return;
+    this.scanT -= h; if (this.scanT <= 0) { this.scanT = 1; this.scan(); }
+    for (const inc of this.incs) {
+      inc.t += h;
+      if (inc.over) continue;
+      inc.cas = inc.cas.filter((f) => !f.gone);
+      if (!inc.called && inc.t > inc.callAt) {
+        inc.called = true; inc.dispatchAt = inc.t + rand(8, 14);
+        if (Game.player && Math.hypot(inc.x - Game.player.x, inc.y - Game.player.y) < 6000) UI.toast(inc.kind === 'fire' ? 'Somebody’s rung the fire brigade.' : 'Somebody’s rung for an ambulance.', 2.2);
+      }
+      /* while they wait: a first-aider for the living, a few onlookers */
+      if (inc.called && !inc.helped && inc.kind === 'med') {
+        inc.helped = true;
+        const live = inc.cas.find((f) => f.state !== 'dead' && !f.isPlayer);
+        if (live && Game.player && Math.hypot(Game.player.x - inc.x, Game.player.y - inc.y) > 900) { const a = this.bystander(inc.x, inc.y, 3500, false); if (a) this.give(a, { role: 'aid', inc, f: live }); }
+        for (let k = 0; k < 3; k++) { const g = this.bystander(inc.x, inc.y, 4500, false); if (!g) break; this.give(g, { role: 'gawk', inc, ang: rand(0, TAU), film: chance(0.4) }); }
+      }
+      if (inc.called && !inc.unit && inc.t > inc.dispatchAt) { if (!this.spawnUnit(inc)) inc.dispatchAt = inc.t + 3; }
+      if (inc.unit && (inc.unit.gone || !Cars.list.includes(inc.unit))) this.close(inc);
+      if (inc.t > 240) this.close(inc);
+    }
+    this.incs = this.incs.filter((i) => !(i.over && i.t > 400));
+    for (const c of this.units) this.unit(c, h);
+    this.units = this.units.filter((c) => Cars.list.includes(c));
+    for (const c of Cars.list) if (c.blaze > 0) this.burn(c, h);
+  },
+  close(inc) {
+    if (inc.over) return;
+    inc.over = true;
+    for (const f of inc.roles) if (f.brain && f.brain.job && f.brain.job.inc === inc && f.type !== 'paramedic' && f.type !== 'firefighter') this.release(f);
+  },
+  /* the vehicle: drive in, park, wait for its crew, drive off and away */
+  unit(c, h) {
+    const E = c.ems, inc = E.inc; E.t += h;
+    if (!c.alive) { c.mode = 'wreck'; c.drivenBy = null; c.siren = false; this.close(inc); for (const f of E.crew) this.release(f); return; }
+    if (E.st === 'drive') {
+      const tx = inc.kind === 'fire' && inc.car ? inc.car.x : inc.x, ty = inc.kind === 'fire' && inc.car ? inc.car.y : inc.y;
+      const d = this.drive(c, tx, ty, h, inc.kind === 'fire' ? 1300 : 1000);
+      if ((d < 1500 && Math.abs(c.speed) < 60) || E.t > 120) {
+        E.st = 'scene'; E.t = 0;
+        const n = inc.kind === 'fire' ? 3 : 2, fx = Math.cos(c.yaw), fy = Math.sin(c.yaw), rx = -fy, ry = fx;
+        for (let k = 0; k < n; k++) {
+          /* out on the side nearest the scene, so nobody has to walk round the vehicle */
+          const tx2 = inc.kind === 'fire' && inc.car ? inc.car.x : inc.x, ty2 = inc.kind === 'fire' && inc.car ? inc.car.y : inc.y, side = Math.sign((tx2 - c.x) * rx + (ty2 - c.y) * ry) || 1;
+          const back = c.T.L / 2 - 70 - k * 75, x = c.x - fx * back + rx * side * (c.T.W / 2 + 75), y = c.y - fy * back + ry * side * (c.T.W / 2 + 75);
+          const f = makeNPC(inc.kind === 'fire' ? 'firefighter' : 'paramedic', x, y, { mode: 'idle', face: c.yaw });
+          f.keep = true; f.noHat = true; Game.fighters.push(f); E.crew.push(f);
+          f.brain.job = { role: inc.kind === 'fire' ? 'ff' : 'medic', inc, unit: c, k, t: 0, st: 'go' }; f.brain.mode = 'ems';
+        }
+      }
+    } else if (E.st === 'scene') {
+      c.physics(h, 0, 0, true);
+      const left = E.crew.filter((f) => !f.gone && f.state !== 'dead');
+      if (!left.length || E.t > 150) { E.st = 'leave'; E.t = 0; c.siren = false; E.path = null; const a = c.yaw + rand(-0.6, 0.6); E.away = { x: c.x + Math.cos(a) * 30000, y: c.y + Math.sin(a) * 30000 }; /* on the way it was facing: no turning in the street */ this.close(inc); }
+    } else if (E.st === 'leave') {
+      c.siren = inc.kind === 'med' && inc.cas.some((f) => f._loaded && f.state !== 'dead' && E.t < 40);
+      this.drive(c, E.away.x, E.away.y, h, 0);
+      const dc = Math.hypot(c.x - Cam.x, c.y - Cam.y);
+      if (E.t > 70 || (dc > 9000 && !World.los(Cam.x, Cam.y, c.x, c.y)) || dc > 20000 || (E.t > 12 && Math.abs(c.speed) < 50 && !World.los(Cam.x, Cam.y, c.x, c.y))) { Cars.remove(c); }
+    }
+  },
+  /* a burning wreck: fire and black smoke until it's put out or burns itself out */
+  burn(c, h) {
+    c.blaze -= h * (c.hosed ? 9 : 0.6); c.hosed = 0;
+    if (nearCam(c.x, c.y, 9000)) {
+      const k = clamp(c.blaze / 60, 0.2, 1);
+      if (chance(h * 26 * k)) FX.fire(c.x + rand(-60, 60), c.y + rand(-60, 60), c.z + c.T.H * 0.45, 2, 50 * k + 20);
+      if (chance(h * 9)) FX.smoke(c.x, c.y, c.z + c.T.H * 0.8, 1, 0.9, 60);
+    }
+    if (c.blaze <= 0) { c.blaze = 0; c.steam = 8; }
+  },
+  /* civilians and crews: what each of them is doing */
+  think(f, B, c, h) {
+    const J = B.job, inc = J.inc; J.t += h;
+    if (!inc || (inc.over && J.role !== 'medic' && J.role !== 'ff')) { this.release(f); return; }
+    const at = (x, y, run) => { const d = B.steerTo(c, x, y, h); c.mf = d > 60 ? 1 : 0; c.sprint = !!run && d > 250; return d; };
+    const look = (x, y) => { c.faceX = x; c.faceY = y; };
+    const say = (L, gap = 4.5) => { if ((J.sayT = (J.sayT || rand(0.5, 2)) - h) <= 0) { J.sayT = rand(gap, gap * 1.8); if (nearCam(f.x, f.y, 2500)) FX.bubble(f, pick(L), 2.2); } };
+    /* triage: the living before the dead */
+    const open = inc.cas.filter((q) => !q.gone && !q._loaded && !(q._sheet && q.state === 'dead') && !(q.isPlayer && q._treated > Game.realTime - 30));
+    const cas = (J.f && !J.f.gone) ? J.f : open.find((q) => q.state !== 'dead') || open[0] || null;
+    if (J.role === 'caller') {
+      const d = Math.hypot(inc.x - f.x, inc.y - f.y);
+      if (d > 700) at(inc.x, inc.y); else look(inc.x, inc.y);
+      f.prop = 'phoneEar'; c.guard = 1; c.reach = 0.12;
+      if (J.t < 8) say(EMS_LINES.call, 2.5); else { f.prop = null; c.guard = 0.2; if (inc.unit && inc.unit.ems.st !== 'drive' || J.t > 60) this.release(f); }
+    } else if (J.role === 'gawk') {
+      const r = 600 + (f.id % 4) * 90, x = inc.x + Math.cos(J.ang) * r, y = inc.y + Math.sin(J.ang) * r;
+      if (Math.hypot(x - f.x, y - f.y) > 120) at(x, y); else look(inc.x, inc.y);
+      if (J.film) { f.prop = 'phoneUp'; c.guard = 0.55; c.reach = 0.62; } else { c.guard = 0.35 + Math.sin(J.t * 1.3 + f.id) * 0.2; }
+      say(EMS_LINES.gawk, 7);
+      if (J.t > 70 || (inc.unit && inc.unit.ems.st === 'leave')) this.release(f);
+    } else if (J.role === 'aid') {
+      const q = J.f; if (!q || q.gone || q.state === 'dead' || q._loaded) { this.release(f); return; }
+      const k = J_PELV * 3, qx = q.J[k], qy = q.J[k + 1];
+      if (Math.hypot(qx - f.x, qy - f.y) > 75) { at(qx - 40, qy + 40, true); f.cower = false; }
+      else { f.cower = true; look(qx, qy); c.guard = 0.4; c.reach = 0.62 + Math.sin(J.t * 3) * 0.05; q.bleed = Math.min(q.bleed || 0, 0.8); q._pressure = true; if (q.throat) { const e = Throat.list.find((e2) => e2.f === q); if (e) e.life += h * 0.6; } say(EMS_LINES.aid, 4); }
+      if (inc.unit && inc.unit.ems.st === 'scene' && J.t > 5 && inc.unit.ems.crew.some((m) => m.brain && m.brain.job && m.brain.job.st === 'treat')) this.release(f);
+    } else if (J.role === 'medic') this.medic(f, B, c, h, J, inc, cas, at, look, say);
+    else if (J.role === 'ff') this.firefighter(f, B, c, h, J, inc, at, look, say);
+  },
+  medic(f, B, c, h, J, inc, q, at, look, say) {
+    const u = J.unit, rear = () => [u.x - Math.cos(u.yaw) * (u.T.L / 2 + 70), u.y - Math.sin(u.yaw) * (u.T.L / 2 + 70)];
+    if (J.st === 'go') {
+      if (!q || q.gone || q._loaded || (q._sheet && q.state === 'dead')) { J.st = 'back'; return; }
+      const k = J_PELV * 3, qx = q.J[k], qy = q.J[k + 1], side = J.k ? 1 : -1, ox = Math.cos(q.face + Math.PI / 2) * 50 * side, oy = Math.sin(q.face + Math.PI / 2) * 50 * side;
+      const d = at(qx + ox * (J.flip ? -1 : 1), qy + oy * (J.flip ? -1 : 1), true); f.cower = false;
+      if (J.best === undefined || d < J.best - 15) { J.best = d; J.bestT = J.t; }
+      if (J.t - J.bestT > 3) { J.flip = !J.flip; J.best = undefined; } /* blocked that side: go round to the other */
+      if (d < 70 || (d < 140 && J.t - (J.bestT || 0) > 2)) { J.st = 'treat'; J.t = 0; J.q = q; J.best = undefined; }
+    } else if (J.st === 'treat') {
+      const q2 = J.q; if (!q2 || q2.gone) { J.st = 'back'; return; }
+      const k = J_PELV * 3, qx = q2.J[k], qy = q2.J[k + 1];
+      f.cower = true; look(qx, qy); c.guard = 0.45;
+      const dead = q2.state === 'dead';
+      /* CPR on the dead for a bit; pressure and dressings on the living */
+      c.reach = dead ? 0.55 + (Math.sin(J.t * 12) > 0 ? 0.08 : 0) : 0.6 + Math.sin(J.t * 2.5) * 0.05;
+      if (J.k === 0) say(dead ? EMS_LINES.dead : EMS_LINES.medic, 3.5);
+      if (!dead) { q2.bleed = 0; q2.t.artery = 0; if (q2.throat) { q2.throat = false; Throat.list = Throat.list.filter((e) => e.f !== q2); } q2.hp = Math.max(q2.hp, q2.isPlayer ? 35 : 25); }
+      if (J.t > (dead ? 9 : 7)) {
+        if (dead) { q2._sheet = true; J.st = 'go'; J.t = 0; } /* then on to anyone else; 'go' sends them back when there's nobody */
+        else if (q2.isPlayer) { q2._treated = Game.realTime; if (J.k === 0) UI.toast('The paramedic’s stopped the bleeding. “You were lucky, that. Get yourself checked over.”', 4); q2._ems = false; J.st = 'back'; }
+        else { q2._loaded = true; q2.gone = true; for (const m of u.ems.crew) if (m.brain && m.brain.job && !m.gone) { m.brain.job.st = 'carry'; m.brain.job.t = 0; } }
+      }
+    } else if (J.st === 'carry' || J.st === 'back') {
+      f.cower = false; const [rx, ry] = rear(); J.carry = J.st === 'carry';
+      const d = at(rx + (J.k ? 45 : -45) * Math.sin(u.yaw), ry - (J.k ? 45 : -45) * Math.cos(u.yaw));
+      /* in the back doors; or, if the way round is blocked for a few seconds, they've gone round the other side */
+      if (J.best === undefined || d < J.best - 20) { J.best = d; J.bestT = J.t; }
+      if (d < 160 || J.t - J.bestT > 5 || J.t > 40) { J.carry = false; f.gone = true; }
+    }
+  },
+  firefighter(f, B, c, h, J, inc, at, look, say) {
+    const car = inc.car, u = J.unit;
+    if (!car || !Cars.list.includes(car) || (car.blaze <= 0 && J.st !== 'back')) { if (J.st !== 'back' && car && car.steam > 0 && J.t < 30) { look(car.x, car.y); return; } J.st = 'back'; }
+    if (J.st === 'go') {
+      const a = Math.atan2(u.y - car.y, u.x - car.x) + (J.k - 1) * 0.3, x = car.x + Math.cos(a) * 650, y = car.y + Math.sin(a) * 650;
+      const d = at(x, y, true), dc = Math.hypot(car.x - f.x, car.y - f.y);
+      if (J.best === undefined || d < J.best - 20) { J.best = d; J.bestT = J.t; }
+      /* in position; or blocked but within reach of the hose */
+      if (d < 90 || (J.t - J.bestT > 3 && dc < 1800)) { J.st = 'spray'; J.t = 0; J.best = undefined; }
+    } else if (J.st === 'spray') {
+      look(car.x, car.y); c.guard = 0.75; c.reach = 0.85; J.spray = true;
+      car.hosed = (car.hosed || 0) + 1;
+      if (J.k === 0) say(EMS_LINES.fire, 4);
+      const H = f.hand, fx = Math.cos(f.face), fy = Math.sin(f.face);
+      const reach = Math.hypot(car.x - f.x, car.y - f.y);
+      if (H && nearCam(f.x, f.y, 6000)) for (let i = 0; i < 3; i++) { const sp = clamp(reach * 1.35, 850, 2100) * rand(0.92, 1.08), up = rand(0.16, 0.26); FX.add(3, H.x + fx * 20, H.y + fy * 20, H.z, fx * sp + rand(-40, 40), fy * sp + rand(-40, 40), sp * up, rand(1.6, 2.6), 1.2); }
+    } else {
+      J.spray = false; const [rx, ry] = [u.x - Math.cos(u.yaw) * (u.T.L / 2), u.y - Math.sin(u.yaw) * (u.T.L / 2)];
+      if (at(rx, ry) < 160 || J.t > 50) f.gone = true;
+    }
+  },
+  /* sheets over the dead, stretchers between paramedics, hoses */
+  gather() {
+    const white = hexc('#e9e7e1'), frame = hexc('#d6c63a'), blanket = hexc('#ab2b2b'), hose = hexc('#b3261e');
+    for (const f of Game.fighters) {
+      if (!f._sheet || f.state !== 'dead' || f.gone) continue;
+      const J = f.J, hx = J[0], hy = J[1], fx2 = (J[J_FTR * 3] + J[J_FTL * 3]) / 2, fy2 = (J[J_FTR * 3 + 1] + J[J_FTL * 3 + 1]) / 2;
+      if (!nearCam(hx, hy, 6000)) continue;
+      const dx = hx - fx2, dy = hy - fy2, l = Math.hypot(dx, dy) || 1, gz = World.height((hx + fx2) / 2, (hy + fy2) / 2);
+      INST.obox((hx + fx2) / 2, (hy + fy2) / 2, gz + 9, dx / l, dy / l, 0, 0, 0, 1, l + 40, 62, 18, white);
+    }
+    for (const c of this.units) for (const f of c.ems.crew) {
+      const J = f.brain && f.brain.job; if (!J || f.gone) continue;
+      if (J.carry && J.k === 0) {
+        const o = c.ems.crew.find((m) => m !== f && m.brain && m.brain.job && m.brain.job.carry);
+        const ax = f.x, ay = f.y, bx = o ? o.x : f.x - Math.cos(f.face) * 200, by = o ? o.y : f.y - Math.sin(f.face) * 200;
+        const mx = (ax + bx) / 2, my = (ay + by) / 2, dx = ax - bx, dy = ay - by, l = Math.hypot(dx, dy) || 1, z = World.height(mx, my) + 82;
+        INST.obox(mx, my, z, dx / l, dy / l, 0, 0, 0, 1, 195, 58, 6, frame);
+        INST.obox(mx, my, z + 12, dx / l, dy / l, 0, 0, 0, 1, 165, 50, 18, blanket);
+        INST.sphere(mx + dx / l * 70, my + dy / l * 70, z + 16, 11, hexc('#d9a77f'));
+      }
+      if (J.spray && f.hand) { const ux = c.x - Math.sin(c.yaw) * c.T.W * 0.5, uy = c.y + Math.cos(c.yaw) * c.T.W * 0.5; INST.cylAB(ux, uy, World.height(ux, uy) + 60, f.hand.x, f.hand.y, f.hand.z, 3.2, hose); }
+    }
+    for (const c of Cars.list) if (c.steam > 0 && chance(0.5) && nearCam(c.x, c.y, 6000)) FX.trail(c.x + rand(-80, 80), c.y + rand(-80, 80), c.z + c.T.H * 0.6, [225, 225, 222], 50, 2.2);
+  },
+  reset() { this.incs.length = 0; this.units.length = 0; },
+};
+{
+  /* the brain: crews and helpers run on their own logic and ignore the usual alarms */
+  const _think = Brain.prototype.think;
+  Brain.prototype.think = function (h) {
+    if (this.mode !== 'ems' || !this.job) return _think.call(this, h);
+    const c = this.c;
+    c.lunge = c.shove = c.kick = c.taunt = c.pick = c.half = c.block = false; c.sprint = false; c.faceX = undefined; c.aimX = undefined; c.grip = false; c.ms = 0; c.mf = 0; c.guard = 0; c.reach = 0.5;
+    this.t += h;
+    try { EMS.think(this.f, this, c, h); } catch (e) { console.error('ems', e); EMS.release(this.f); }
+    return c;
+  };
+  for (const k of ['alarm', 'hearShot']) { const _f = Brain.prototype[k]; if (!_f) continue; Brain.prototype[k] = function (...a) { if (this.mode === 'ems' && this.job && (this.job.role === 'medic' || this.job.role === 'ff' || this.job.role === 'aid')) return; if (this.mode === 'ems') EMS.release(this.f); return _f.apply(this, a); }; }
+  /* attack a paramedic and they'll leave you to it */
+  const _hit = Fighter.prototype.takeHit;
+  Fighter.prototype.takeHit = function (o) { const B = this.brain; if (B && B.mode === 'ems' && o && o.from && o.from.isPlayer && this.state !== 'dead') { EMS.release(this); this.cower = false; } return _hit.call(this, o); };
+  /* a wreck that's exploded keeps burning until the brigade puts it out */
+  const _boom = Car.prototype.explode;
+  Car.prototype.explode = function () {
+    _boom.call(this);
+    this.blaze = rand(70, 110);
+    const p = Game.player;
+    if (p && Game.mode === 'play' && Math.hypot(this.x - p.x, this.y - p.y) < 9000 && !EMS.incs.some((i) => i.car === this && !i.over) && EMS.incs.filter((i) => !i.over && i.kind === 'fire').length < 1) EMS.open('fire', this.x, this.y, this);
+  };
+  const _upd = Car.prototype.update;
+  Car.prototype.update = function (h) { _upd.call(this, h); if (this.steam > 0) this.steam -= h; };
+  const _step = Game.step;
+  Game.step = function (h) { _step.call(this, h); EMS.step(h); };
+  const _gather = Scene.gather;
+  Scene.gather = function (dt) { _gather.call(this, dt); if (Game.mode === 'play' || Game.mode === 'death') EMS.gather(); };
+  const _reset = Game.resetWorld;
+  Game.resetWorld = function (...a) { EMS.reset(); return _reset.apply(this, a); };
+  /* traffic pulls over to the left and slows for anything on blue lights coming up behind */
+  const _drive = Traffic.drive;
+  Traffic.drive = function (c, h) {
+    let y = 0;
+    for (const s of Cars.list) {
+      if (!s.siren || s === c || !s.alive) continue;
+      const dx = c.x - s.x, dy = c.y - s.y, d = Math.hypot(dx, dy); if (d > 5000 || d < 1) continue;
+      const fx = Math.cos(s.yaw), fy = Math.sin(s.yaw), ahead = (dx * fx + dy * fy) / d, same = Math.cos(c.yaw) * fx + Math.sin(c.yaw) * fy;
+      if (ahead > 0.85 && same > 0.6) { y = Math.max(y, 1 - d / 5000); }
+    }
+    /* and nobody drives through a scene: they wait behind the parked ambulance or engine */
+    let block = false;
+    for (const u of EMS.units) {
+      if (u.ems.st !== 'scene') continue;
+      const dx = u.x - c.x, dy = u.y - c.y, fx = Math.cos(c.yaw), fy = Math.sin(c.yaw), ahead = dx * fx + dy * fy, side = Math.abs(-dx * fy + dy * fx);
+      if (ahead > -200 && ahead < 3200 && side < 700) { block = true; break; }
+    }
+    if (block) { c._yield = 1; const sp = c.speed; c.physics(h, sp > 40 ? -1 : 0, 0, sp < 60); return; }
+    if (!y) { c._yield = 0; return _drive.call(this, c, h); }
+    c._yield = y;
+    const ph = c.physics;
+    c.physics = function (hh, thr, steer, hb) { return ph.call(this, hh, this.speed > 300 * (1 - y) ? -0.6 : Math.min(thr, 0.2), clamp(steer - 0.4 * y, -1, 1), false); };
+    try { return _drive.call(this, c, h); } finally { delete c.physics; }
+  };
+}
+
+/* ---- 24za_people.js ---- */
+/* ================= people under fire, like people =================
+   What people actually do when shots ring out, from accounts and the research on it: close by, most bolt and a good
+   number drop flat where they are; some freeze for a second first, which is the startle. Further off, people get
+   something solid between them and the noise (a parked car, a wall), crouch, wait, then go. A few just look round:
+   "was that a car backfiring?". Panic spreads: when the people around you run, you run, often before you know why.
+   Afterwards there's the talking about it. */
+const PEOPLE_LINES = {
+  startle: ['What the—', 'Was that a gun?!', 'Jesus!', 'Oh my God…'],
+  doubt: ['Was that a car backfiring?', 'Fireworks? At this time?', 'Did you hear that?'],
+  run: ['RUN!', 'He’s got a gun!', 'Get down! Get DOWN!', 'Move, move!'],
+  cover: ['Stay down!', 'Behind the car!', 'Is he still there?'],
+  after: ['I’m shaking. Look, I’m actually shaking.', 'Did you see that?!', 'I thought I was a goner.', 'Somebody should ring someone.', 'I’m going home. I’m going straight home.'],
+};
+const People = {
+  /* the nearest parked car to hide behind, and the spot on its far side from the shooter */
+  cover(f, sx, sy) {
+    let best = null, bd = 1300;
+    for (const c of Cars.list) { if (c.player || !c.alive && !c.burnt || c.T.kind) continue; const d = Math.hypot(c.x - f.x, c.y - f.y); if (d < bd) { bd = d; best = c; } }
+    if (!best) return null;
+    const dx = best.x - sx, dy = best.y - sy, l = Math.hypot(dx, dy) || 1, r = Math.max(best.T.W, best.T.L * 0.5) * 0.55 + 70;
+    return { x: best.x + dx / l * r, y: best.y + dy / l * r, car: best };
+  },
+};
+{
+  /* gunfire: a spread of reactions by distance */
+  const _hear = Brain.prototype.hearShot;
+  Brain.prototype.hearShot = function (shooter) {
+    const f = this.f;
+    if (f.team !== 4 || this.quest || f.state === 'dead' || this.mode === 'fight' || this.mode === 'cower' || this.mode === 'ems' || this.mode === 'cover' || this.mode === 'startle') return _hear.call(this, shooter);
+    const sx = shooter ? shooter.x : f.x, sy = shooter ? shooter.y : f.y, d = Math.hypot(f.x - sx, f.y - sy), r = Math.random();
+    this.endLife && this.endLife();
+    if (d < 1500) {
+      if (r < 0.35) return this.startCower(shooter);
+      if (r < 0.55) { this.mode = 'startle'; this.threat = shooter; this.startT = rand(0.5, 1.2); if (chance(0.6)) FX.bubble(f, pick(PEOPLE_LINES.startle), 1.2); return; }
+      return this.flee(shooter);
+    }
+    if (d < 6000) {
+      const cv = r < 0.5 ? People.cover(f, sx, sy) : null;
+      if (cv) { this.mode = 'cover'; this.threat = shooter; this.coverAt = cv; this.coverT = rand(6, 11); if (chance(0.4)) FX.bubble(f, pick(PEOPLE_LINES.cover), 1.4); return; }
+      if (r < 0.75) return this.flee(shooter);
+      this.mode = 'startle'; this.threat = shooter; this.startT = rand(1.5, 2.5); this.doubt = true; if (chance(0.6)) FX.bubble(f, pick(PEOPLE_LINES.doubt), 1.8); return;
+    }
+    return _hear.call(this, shooter);
+  };
+  /* panic spreads to the people round a runner (one step only, so it doesn't sweep the whole town) */
+  const _flee = Brain.prototype.flee;
+  Brain.prototype.flee = function (t) {
+    const r = _flee.call(this, t), f = this.f;
+    if (f.team === 4 && !this._herd && t && Game.mode === 'play') {
+      for (const o of Game.fighters) {
+        if (o === f || o.isPlayer || o.team !== 4 || o.state !== 'alive' || !o.brain || o.brain.quest || o.brain.mode !== 'wander' || o.brain._panicAt) continue;
+        if (Math.hypot(o.x - f.x, o.y - f.y) > 1000 || !chance(0.55)) continue;
+        o.brain._panicAt = Game.realTime + rand(0.3, 0.9); o.brain._panicFrom = t;
+      }
+    }
+    this.afterT = 1;
+    return r;
+  };
+  const _calm = Brain.prototype.calmDown;
+  Brain.prototype.calmDown = function () {
+    const r = _calm.call(this);
+    if (this.afterT && this.f.team === 4 && chance(0.35) && nearCam(this.f.x, this.f.y, 2500)) FX.bubble(this.f, pick(PEOPLE_LINES.after), 2.4);
+    this.afterT = 0;
+    return r;
+  };
+  const _think = Brain.prototype.think;
+  Brain.prototype.think = function (h) {
+    const f = this.f, c = this.c;
+    if (this._panicAt && Game.realTime >= this._panicAt) {
+      const t = this._panicFrom; this._panicAt = 0; this._panicFrom = null;
+      if (this.mode === 'wander' && f.state === 'alive') { this._herd = true; this.flee(t); this._herd = false; if (chance(0.25)) FX.bubble(f, pick(PEOPLE_LINES.run), 1.2); }
+    }
+    if (this.mode !== 'startle' && this.mode !== 'cover') return _think.call(this, h);
+    c.lunge = c.shove = c.kick = c.taunt = c.pick = c.half = c.block = false; c.sprint = false; c.faceX = undefined; c.aimX = undefined; c.grip = false; c.ms = 0; c.mf = 0; c.guard = 0; c.reach = 0.5;
+    this.t += h;
+    const t = this.threat;
+    if (this.mode === 'startle') {
+      /* the freeze: hands up to the face, looking towards the noise */
+      if (t) { c.faceX = t.x; c.faceY = t.y; }
+      c.guard = 0.9; c.reach = 0.2;
+      this.startT -= h;
+      if (this.startT <= 0) { if (this.doubt && chance(0.5)) { this.doubt = false; this.calmDown(); } else { this.doubt = false; this.flee(t || f); } }
+    } else {
+      const cv = this.coverAt, d = this.steerTo(c, cv.x, cv.y, h);
+      if (d > 70) { c.mf = 1; c.sprint = d > 200; f.cower = d < 160; }
+      else {
+        f.cower = true; c.guard = 1; c.reach = 0.1;
+        if (t) { c.faceX = f.x - (t.x - f.x); c.faceY = f.y - (t.y - f.y); }
+        this.coverT -= h;
+        /* every so often a peek over the bonnet */
+        if (Math.sin(this.t * 0.9 + f.id) > 0.93 && t) { f.cower = false; c.faceX = t.x; c.faceY = t.y; }
+        if (this.coverT <= 0 || !cv.car || !Cars.list.includes(cv.car)) { f.cower = false; this.flee(t || f); }
+      }
+    }
+    return c;
+  };
+}
+
+/* ---- 24zb_police.js ---- */
+/* ================= police who drive like police =================
+   UK roads policing doesn't ram: it follows, then uses TPAC (tactical pursuit and containment). When you're doing
+   between about 10 and 60 mph, a traffic car lines its front wing up with your rear quarter and steers in. That's the
+   PIT: your back end steps out and you spin. Slow down with two or more of them about and they box you in, one in
+   front, one behind, one alongside, and the crews get out. Armed officers shout before they act; the rest call out
+   "Stop! Police!". */
+const POLICE_LINES = {
+  armed: ['ARMED POLICE! STAND STILL!', 'ARMED POLICE! SHOW ME YOUR HANDS!', 'DROP THE WEAPON! DROP IT NOW!'],
+  stop: ['STOP! POLICE!', 'Oi! Stop right there!', 'Police! Stay where you are!'],
+  box: ['Stay in the vehicle!', 'Engine off! Hands on the wheel!', 'Out of the car! Now!'],
+  radio: ['Suspect vehicle, heading towards the town centre.', 'TPAC authorised.', 'Box him in, box him in.', 'Units to the junction.'],
+};
+const Pursuit = {
+  pitCD: 0, boxed: 0, saidT: 0,
+  local(c, o) { const fx = Math.cos(c.yaw), fy = Math.sin(c.yaw), dx = o.x - c.x, dy = o.y - c.y; return [dx * fx + dy * fy, -dx * fy + dy * fx]; },
+  /* steer and pedal a police car towards a point at a wanted speed */
+  aim(c, h, tx, ty, want) {
+    const da = angDiff(Math.atan2(ty - c.y, tx - c.x), c.yaw), sp = c.speed;
+    let thr = sp < want - 40 ? clamp((want - sp) / 350, 0.2, 1) : sp > want + 60 ? -clamp((sp - want) / 450, 0.25, 1) : 0.05;
+    if (Math.abs(da) > 1.6) thr = -0.6;
+    c.physics(h, thr, clamp(da * 2.6, -1, 1), false);
+  },
+  step(h) {
+    const p = Game.player, pc = p && p.inCar;
+    this.pitCD -= h; this.saidT -= h;
+    for (const c of Cars.list) {
+      if (c.drivenBy !== 'tpac') continue;
+      if (!pc || !c.alive || Game.wanted < 2 || !c.tac) { this.release(c); continue; }
+      this.drive(c, pc, h);
+    }
+    if (!pc || pc.T.kind || Game.wanted < 2 || !pc.alive) { this.boxed = 0; return; }
+    const vp = Math.abs(pc.speed), cops = Cars.list.filter((c) => c.T.police && c.alive && (c.mode === 'chase' || c.drivenBy === 'tpac') && !c.roadblock && Math.hypot(c.x - pc.x, c.y - pc.y) < 6000);
+    /* box in a slow car */
+    if (vp < 420 && cops.length >= 2) {
+      /* the nearest car takes the back, the next goes round the front, a third sits alongside */
+      const used = new Set(cops.filter((c) => c.tac && c.tac.kind === 'box').map((c) => c.tac.slot));
+      const free = ['back', 'front', 'side'].filter((k) => !used.has(k));
+      for (const c of cops.filter((c2) => !c2.tac).sort((a, b) => Math.hypot(a.x - pc.x, a.y - pc.y) - Math.hypot(b.x - pc.x, b.y - pc.y))) { const slot = free.shift(); if (!slot) break; this.take(c, { kind: 'box', slot, t: 0 }); }
+      if (cops.filter((c) => c.tac && c.tac.kind === 'box' && c.tac.there).length >= 2) {
+        this.boxed += h;
+        if (this.boxed > 0.6 && this.saidT <= 0) { this.saidT = 6; UI.toast('Boxed in. ' + pick(POLICE_LINES.box), 2.6); }
+        /* the crews get out once you're stopped */
+        if (this.boxed > 2.5) for (const c of cops) if (c.tac && c.tac.kind === 'box' && c.crew > 0 && Math.abs(c.speed) < 80 && chance(h * 1.5)) { c.crew--; const f = makeNPC(c.crewType || 'bobby', c.x - Math.sin(c.yaw) * 190, c.y + Math.cos(c.yaw) * 190, { mode: 'fight', foe: p, level: Game.level }); f.keep = true; Game.fighters.push(f); FX.bubble(f, pick(POLICE_LINES.box), 1.8); }
+      } else this.boxed = 0;
+      return;
+    }
+    this.boxed = 0;
+    for (const c of cops) if (c.tac && c.tac.kind === 'box') this.release(c);
+    /* TPAC: one car at a time, from behind, at a sensible speed */
+    if (this.pitCD > 0 || vp < 420 || vp > 2700 || cops.some((c) => c.tac && c.tac.kind === 'pit')) return;
+    let best = null, bd = 2200;
+    for (const c of cops) { if (c.tac) continue; const [lf] = this.local(pc, c), d = Math.hypot(c.x - pc.x, c.y - pc.y); if (lf < 0 && d < bd) { bd = d; best = c; } }
+    if (best) { const [, ls] = this.local(pc, best); this.take(best, { kind: 'pit', side: ls >= 0 ? 1 : -1, t: 0 }); if (this.saidT <= 0) { this.saidT = 8; UI.toast('Police radio: “' + pick(['TPAC authorised.', 'Tactical contact, go.']) + '”', 2.2); } }
+  },
+  take(c, tac) { c.tac = tac; c.drivenBy = 'tpac'; },
+  release(c) { c.tac = null; if (c.drivenBy === 'tpac') c.drivenBy = null; },
+  drive(c, pc, h) {
+    const T = c.tac; T.t += h;
+    const fx = Math.cos(pc.yaw), fy = Math.sin(pc.yaw), rx = -fy, ry = fx, vp = pc.speed;
+    if (T.kind === 'pit') {
+      const [lf, ls] = this.local(pc, c), side = T.side, rear = -pc.T.L / 2 + 40;
+      /* line our front wing up just behind their rear wheel, a car's width off their flank */
+      const lead = Math.max(0, vp) * 0.25, gap = T.go ? 0 : (pc.T.W + c.T.W) / 2 + 25;
+      const tx = pc.x + fx * (rear + lead - c.T.L * 0.32) + rx * side * gap, ty = pc.y + fy * (rear + lead - c.T.L * 0.32) + ry * side * gap;
+      const aligned = Math.abs(lf - (rear - c.T.L * 0.32)) < 90 && Math.abs(Math.abs(ls) - (pc.T.W + c.T.W) / 2 - 25) < 70;
+      if (vp < 300) { this.release(c); c.mode = 'chase'; return; }
+      if (!T.go && aligned && T.t > 1.2) T.go = 0.0001;
+      /* the turn in: contact at their rear quarter kicks the back end round */
+      const contact = T.t > 0.4 && Math.abs(ls) < (pc.T.W + c.T.W) / 2 + 14 && lf > -pc.T.L / 2 - c.T.L * 0.6 && lf < -pc.T.L * 0.05;
+      if (T.go || contact) {
+        T.go = (T.go || 0) + h;
+        if (contact && !T.hit) {
+          T.hit = true; this.pitCD = 9;
+          pc.w += -side * clamp(2.2 + Math.abs(vp) / 1400, 2.2, 3.6);
+          pc.vx += rx * -side * 160; pc.vy += ry * -side * 160;
+          c.w += side * 0.4;
+          FX.spark((pc.x + c.x) / 2, (pc.y + c.y) / 2, pc.z + 45, 14); sfx('hitCar', { vol: 0.7 }); Cam.shake(0.5);
+          UI.toast('TPAC: a traffic car’s clipped your rear quarter and spun you round.', 3);
+        }
+        if (T.hit || T.go > 1.6) { this.release(c); c.mode = 'chase'; c.physics(h, -0.6, side * 0.3, false); return; }
+      }
+      this.aim(c, h, tx, ty, Math.max(300, vp + (aligned ? 0 : 260)));
+      if (T.t > 14) this.release(c);
+    } else if (T.kind === 'box') {
+      const L = pc.T.L / 2 + c.T.L / 2 + 70, slot = T.slot;
+      const tx = slot === 'front' ? pc.x + fx * L : slot === 'back' ? pc.x - fx * L : pc.x + rx * (pc.T.W / 2 + c.T.W / 2 + 60), ty = slot === 'front' ? pc.y + fy * L : slot === 'back' ? pc.y - fy * L : pc.y + ry * (pc.T.W / 2 + c.T.W / 2 + 60);
+      const d = Math.hypot(tx - c.x, ty - c.y);
+      /* in its slot, or already pinned up against you */
+      T.there = d < 320 || (Math.hypot(pc.x - c.x, pc.y - c.y) < (pc.T.L + c.T.L) / 2 + 40 && Math.abs(vp) < 120 && T.t > 2);
+      /* going round to the front or the side: pass alongside first rather than through them */
+      const [lf, ls] = this.local(pc, c);
+      if (!T.there && slot !== 'back' && lf < pc.T.L * 0.3 && Math.abs(ls) < (pc.T.W + c.T.W) / 2 + 90) {
+        const sd = ls >= 0 ? 1 : -1, wx = pc.x + rx * sd * (pc.T.W / 2 + c.T.W / 2 + 120) + fx * (lf + 300), wy = pc.y + ry * sd * (pc.T.W / 2 + c.T.W / 2 + 120) + fy * (lf + 300);
+        this.aim(c, h, wx, wy, 500); if (T.t > 30) this.release(c); return;
+      }
+      if (T.there) { c.physics(h, c.speed > 40 ? -1 : 0, 0, true); c.siren = true; }
+      else this.aim(c, h, tx, ty, clamp(d * 0.8, 150, 1500));
+      if (T.t > 30) this.release(c);
+    }
+  },
+  /* officers on foot call out before they close in */
+  shout() {
+    const p = Game.player; if (!p) return;
+    for (const f of Game.fighters) {
+      if (f.team !== 5 || f._shout || f.state !== 'alive' || !f.brain || f.brain.mode !== 'fight') continue;
+      const d = Math.hypot(f.x - p.x, f.y - p.y); if (d > 2600 || !World.los(f.x, f.y, p.x, p.y)) continue;
+      f._shout = true;
+      const armed = f.type === 'aru' || f.type === 'soldier' || (f.weapon && f.weapon.gun);
+      FX.bubble(f, pick(armed ? POLICE_LINES.armed : POLICE_LINES.stop), 2.2);
+      /* armed officers hold for a beat after the challenge rather than firing straight off */
+      if (armed && f.brain) f.brain.gunCD = Math.max(f.brain.gunCD || 0, 1.2);
+    }
+  },
+  reset() { this.pitCD = 0; this.boxed = 0; },
+};
+{
+  const _pstep = Police.step;
+  Police.step = function (h) { _pstep.call(this, h); try { Pursuit.step(h); } catch (e) { console.error('pursuit', e); } };
+  const _disp = Police.dispatch;
+  Police.dispatch = function (dt) { _disp.call(this, dt); if (Game.wanted > 0) Pursuit.shout(); };
+  const _reset = Game.resetWorld;
+  Game.resetWorld = function (...a) { Pursuit.reset(); return _reset.apply(this, a); };
 }
 
 /* ---- 25_main.js ---- */

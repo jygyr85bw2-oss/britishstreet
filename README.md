@@ -36,6 +36,11 @@ To update the game later, upload a new `index.html` over the old one.
 - Wounds you can see: entry holes and ragged exit wounds, stab slits, slashes, burns and shrapnel; vehicles get bullet holes, cracked glass and torn, scorched metal from RPGs.
 - Muddleton Moor Speed Strip: a two-kilometre straight with start lights, timing (0-60, 0-100, quarter mile, kilometre, mile, top speed) and personal bests for every vehicle.
 - Type your own name on the main menu.
+- A better-looking town: real sun shadows (buildings shade the street, cars and people sit on their shadows), a colour grade, wet roads that shine, and fixed cockpit views: car cabins now have a headlining, door cards and a floor, sports cars sit you back from the dials, jets have a proper cockpit and HUD, and looking back leans you round your seat.
+- Throats: a blade across the neck opens the carotid and they bleed out in seconds, hands to the throat. Come up behind someone with a blade and press E to cut their throat quietly, or without one to put them in a chokehold and out cold.
+- Blood that pools: the bleeding leave drip trails, bodies drain into spreading pools that run downhill, darken and dry, and you leave bloody footprints if you walk through it.
+- First responders: someone rings 999, a passer-by presses on the wound and a crowd gathers to stare and film. An ambulance comes on blue lights through traffic that pulls over for it; paramedics treat the living and stretcher them off, and cover the dead. Burning wrecks bring a fire engine and a crew with hoses.
+- People who react like people: at gunfire they bolt, drop flat, freeze or get behind a parked car, and panic spreads through a crowd. Police use real tactics: TPAC (the PIT on your rear quarter) in a chase, boxing you in when you slow, and armed officers shout a challenge first.
 - Getting drunk: pints, shots and cans, double vision, staggering, being sick, drinking contests, drink-driving, blackouts and hangovers.
 - Gambling: roulette, fruit machine, blackjack, video poker, Crown and Anchor, Higher or Lower, greyhound racing at the bookies, scratchcards and Find the Lady.
 - Random street encounters: muggings, pickpockets, stabbings, bag snatches, drunks, hustlers and the odd lucky find.
