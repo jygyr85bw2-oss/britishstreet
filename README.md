@@ -33,6 +33,9 @@ To update the game later, upload a new `index.html` over the old one.
 - Smooth, more realistic car bodies (proper wheel arches, glasshouse, lamps, bumpers, UK plates, alloy wheels) and soft-body crashes like BeamNG: a node-and-beam frame in each car that bends for good, crumpled and scraped panels, and bumpers, bonnets, doors, glass and wheels that come off.
 - Military and street models reworked from real reference: the RAF's Typhoon (canards, chin intake, wingtip pods) and Red Arrows Hawk, tanks with real tracks, paired road wheels, skirts, stowage and sights, a Type 45 destroyer with its tall SAMPSON mast, a proper jet ski and speedboat, and a Royal Mail pillar box and modern bus shelter.
 - Hits land on a real body: rounds and blades are followed through the organs and bones they pass. Brain, heart, the neck's arteries and the spinal cord kill outright; lungs, liver, kidneys and guts bleed; a cut femoral artery bleeds out; a shattered femur hobbles. Fatal shots play an X-ray kill cam, and the death screen shows your own X-ray.
+- Wounds you can see: entry holes and ragged exit wounds, stab slits, slashes, burns and shrapnel; vehicles get bullet holes, cracked glass and torn, scorched metal from RPGs.
+- Muddleton Moor Speed Strip: a two-kilometre straight with start lights, timing (0-60, 0-100, quarter mile, kilometre, mile, top speed) and personal bests for every vehicle.
+- Type your own name on the main menu.
 - Getting drunk: pints, shots and cans, double vision, staggering, being sick, drinking contests, drink-driving, blackouts and hangovers.
 - Gambling: roulette, fruit machine, blackjack, video poker, Crown and Anchor, Higher or Lower, greyhound racing at the bookies, scratchcards and Find the Lady.
 - Random street encounters: muggings, pickpockets, stabbings, bag snatches, drunks, hustlers and the odd lucky find.

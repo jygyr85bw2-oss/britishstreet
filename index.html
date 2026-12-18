@@ -71,6 +71,11 @@ button{font-family:var(--ui)}
 #menu{align-items:stretch;background:linear-gradient(90deg,rgba(10,11,14,.9) 0%,rgba(10,11,14,.55) 38%,rgba(10,11,14,0) 66%)}
 .menu-col{display:flex;flex-direction:column;gap:14px;padding:max(26px,env(safe-area-inset-top)) 22px 22px max(26px,env(safe-area-inset-left));width:min(480px,100%);overflow:auto;touch-action:pan-y}
 .menu-btns{display:grid;gap:11px}
+.pname{display:flex;align-items:center;gap:10px;background:#121212;border-radius:8px;padding:6px 6px 6px 14px;box-shadow:inset 0 0 0 2px var(--sign),0 6px 16px rgba(0,0,0,.4)}
+.pname span{font:800 14px/1 var(--ui);color:var(--sign);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.pname input{flex:1;min-width:0;appearance:none;border:0;border-radius:6px;background:#f4f1e8;color:#121212;font:800 19px/1.1 var(--ui);padding:9px 12px;outline:none}
+.pname input:focus{box-shadow:0 0 0 3px #f2c51b}
+.pname input::placeholder{color:#8d8a82}
 .best{font:700 15px/1.4 var(--ui);color:#d9d5ca;margin:0;text-shadow:0 1px 2px #000}
 .rot{display:none;font:700 14px/1.35 var(--ui);color:#111;background:var(--hivis);padding:8px 12px;border-radius:6px;margin:0}
 .confirm{background:#1f2025;border-radius:10px;padding:12px;font:700 15px/1.35 var(--ui);display:grid;gap:10px}
@@ -84,6 +89,7 @@ button{font-family:var(--ui)}
   <div class="menu-col">
     <div class="sign"><div class="sign-name">Average British Street</div><div class="sign-borough">Muddleton-on-Sea &middot; Twinned with nowhere</div></div>
     <p class="rot">Turn your phone sideways for more town.</p>
+    <label class="pname" for="pName"><span>Your name</span><input id="pName" type="text" maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Gary" enterkeyhint="done"></label>
     <div class="menu-btns">
       <button class="plate primary" type="button" data-act="continue" hidden>Carry on <small id="contInfo"></small></button>
       <button class="plate" type="button" data-act="new" id="btnNew">New game <small>wake up on the street</small></button>
@@ -178,7 +184,9 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
         <tr><td>Supercars</td><td>Twelve supercars and hypercars turn up in traffic, on driveways and on Dave&rsquo;s lot instead of the odd sports car. Hypercars are rarer and quicker. Big power means big wheelspin: feed the throttle in.</td></tr>
         <tr><td>Tanks</td><td>Five main battle tanks sit on the RAF parade ground. <kbd>W</kbd>/<kbd>S</kbd> drive, <kbd>A</kbd>/<kbd>D</kbd> turn on the spot. The turret swings to wherever the crosshair is pointing. Click or <kbd>Space</kbd> fires the main gun (it reloads for a few seconds), hold <kbd>Right click</kbd> for the machine gun. Bullets barely scratch it. Stealing one brings the army.</td></tr>
         <tr><td>Speed</td><td>Past 30 mph the view widens, the road blurs and the wind gets loud. Turn off screen shake in Settings if the wobble is too much.</td></tr>
-        <tr><td>Wounds</td><td>Hits land on a real body. A round or a blade through the brain, the heart, the arteries in the neck or the spinal cord kills outright (bosses just take a lot more). Lungs, liver, spleen, kidneys, stomach and guts do extra damage and bleed; a cut femoral or brachial artery bleeds out in seconds; a shattered femur hobbles and a shattered arm drops the weapon. A fatal shot plays an X-ray kill cam (any key skips it, and Settings can turn it off), and when you die the death screen shows your own X-ray and the wounds that did it.</td></tr>
+        <tr><td>Wounds</td><td>Hits land on a real body. A round or a blade through the brain, the heart, the arteries in the neck or the spinal cord kills outright (bosses just take a lot more). Lungs, liver, spleen, kidneys, stomach and guts do extra damage and bleed; a cut femoral or brachial artery bleeds out in seconds; a shattered femur hobbles and a shattered arm drops the weapon. A fatal shot plays an X-ray kill cam (any key skips it, and Settings can turn it off), and when you die the death screen shows your own X-ray and the wounds that did it. Wounds show on the body too: a small entry hole and a ragged exit wound where a round went through, slits and slashes from blades, charring and shrapnel from blasts. Vehicles show it as well: bullet holes, cracked glass, rounds out the far side, and torn, scorched metal after an RPG.</td></tr>
+        <tr><td>Speed Strip</td><td>A dead-straight two-lane strip along the north edge of Muddleton Moor, up the Farm Track from Moor Lane. Stop behind the start line in anything and wait for the lights: the clock gives you reaction, 0-60, 0-100, the quarter mile with trap speed, the kilometre, the mile and top speed, and keeps your best for every vehicle. Brake after the mile gantry: there is a gravel trap and a tyre wall at the end.</td></tr>
+        <tr><td>Your name</td><td>Type it into the box on the main menu. People shout it at you, it goes in the kill feed and on your health bar, and it replaces Gary in the dialogue.</td></tr>
         <tr><td>Crashes</td><td>Cars are soft-bodied, the way BeamNG does it: a frame of nodes and beams inside each car bends and stays bent. Hit something and the panels crumple where you hit it, the paint scrapes off, and bumpers, the bonnet, the boot, doors, mirrors, glass and wheels can come off. A bent front end pulls the steering; a lost wheel drags. Dave&rsquo;s repair straightens it all out.</td></tr>
         <tr><td>Sound</td><td>Every engine is built from its cylinders firing, in its own firing order, through its exhaust: a V8 burbles, a V12 screams, a diesel clatters, the Abrams whistles. Sounds come from where they happen: far ones arrive late (you see the flash before the bang), duller and with more echo; walls muffle them; passing cars drop in pitch; a bullet that just misses you cracks before you hear the gun. Streets echo, the beach has waves, and a closed car shuts the world out.</td></tr>
         <tr><td>Petrol</td><td>Cars burn petrol. Fill up at a petrol station (purple on the map) or Dave&rsquo;s, or carry a jerry can from the DIY shop. Crashes knock the engine, pop tyres and smash headlights: Dave fixes the lot, and tyre weld patches a flat at the roadside (<kbd>E</kbd> in the car).</td></tr>
@@ -803,7 +811,7 @@ body.touchmode #bodyHud{display:none}
 <div id="hud">
   <div id="vig"></div>
   <div class="hud-l">
-    <div class="who"><span>Gaius &ldquo;Gary&rdquo;</span><span id="wName"></span></div>
+    <div class="who"><span id="hudName">Gaius &ldquo;Gary&rdquo;</span><span id="wName"></span></div>
     <div class="bar hp"><i id="hpFill"></i><span id="hpTxt">100</span></div>
     <div class="bar st" id="stBar"><i id="stFill"></i></div>
     <div id="needs" hidden><div class="need"><span>Food</span><div class="bar nd"><i id="needFood"></i></div></div><div class="need"><span>Sleep</span><div class="bar nd sl"><i id="needSleep"></i></div></div></div>
@@ -1223,7 +1231,7 @@ const IDB = (() => {
 })();
 
 const DEFAULT_SETTINGS = {
-  gore: 1, xray: 'fatal', bloodColor: 'red', shake: true, dmgNums: true, touch: 'auto', quality: 'auto', tips: true, quickStart: false,
+  gore: 1, xray: 'fatal', pname: '', bloodColor: 'red', shake: true, dmgNums: true, touch: 'auto', quality: 'auto', tips: true, quickStart: false,
   sens: 1, invertY: false, fov: 72, cursor: true, combatLook: 'edge',
   vol: { master: 0.9, music: 0.5, sfx: 0.9, ui: 0.7, voice: 0.85, rain: 0.45 },
 };
@@ -3506,6 +3514,7 @@ const TOWN = {
     /* ---- districts ---- */
     this.seafront();
     this.countryside();
+    if (this.speedStrip) this.speedStrip();
     this.park();
     this.civic();
     this.townEast();
@@ -3524,6 +3533,7 @@ const TOWN = {
     MAP.meshGround();
     this.edges();
     MAP.districts = [
+      ...(this.speedStrip ? [{ name: 'Muddleton Moor Speed Strip', x0: 0, y0: 0, x1: 2000, y1: 31, peds: 0, kind: 'country' }] : []),
       { name: 'Elmwood', x0: 40, y0: 150, x1: 380, y1: 410, peds: 0.6, kind: 'suburb' },
       { name: 'Wellington Estate', x0: 380, y0: 150, x1: 700, y1: 410, peds: 0.8, kind: 'estate' },
       { name: 'Mill Lane Industrial Estate', x0: 700, y0: 150, x1: 1000, y1: 410, peds: 0.4, kind: 'industrial' },
@@ -3720,7 +3730,7 @@ const TOWN = {
     for (let i = 0; i < xs.length - 1; i++) {
       const x0 = xs[i], x1 = xs[i + 1];
       if (C.rc(0.4)) MAP.fill(x0, 0, x1, top - 2, G.GRASS, [G.FIELD]);
-      if (x0 > 0 && x0 !== 230 && x0 !== 760) C.hedgeLine(x0, 4, x0, top - 6, 160);
+      if (x0 > 0 && x0 !== 230 && x0 !== 760) C.hedgeLine(x0, this.speedStrip ? 32 : 4, x0, top - 6, 160);
       if (C.rc(0.6) && (x0 >= 960 || (x0 >= 380 && x1 <= 760))) C.hedgeLine(x0 + 3, 70, x1 - 3, 70, 150);
     }
     { let a = 1; for (const [g0, g1] of gaps.sort((p, q) => p[0] - q[0])) { if (g0 - a > 2) C.hedgeLine(a, top - 3, g0, top - 3, 140); a = g1; } C.hedgeLine(a, top - 3, 1399, top - 3, 140); }
@@ -3756,7 +3766,7 @@ const TOWN = {
     }
     C.poi('allotments', 860, 100, { id: 'allotments', name: 'Moor Lane Allotments' });
     for (let i = 0; i < 90; i++) {
-      const x = C.rr(5, 1395), y = i < 70 ? C.rr(6, top - 8) : C.rr(160, 890);
+      const x = C.rr(5, 1395), y = i < 70 ? C.rr(this.speedStrip ? 34 : 6, top - 8) : C.rr(160, 890);
       if (i >= 70 && x > 34 && x < 1366) continue;
       const t = MAP.at(x, y);
       if ((t === G.FIELD || t === G.GRASS) && MAP.free(x - 2.5, y - 2.5, x + 2.5, y + 2.5) && Math.hypot(x - 120, y - 72) > 34 && !(x > 285 && x < 385 && y < 115) && !(x > 755 && x < 965 && y > 52)) C.tree(x, y, C.rr(0.8, 1.3));
@@ -4556,6 +4566,7 @@ const R3 = {
     gl.polygonOffset(-2, -4);
     const PD = GLX.progs.decal; gl.useProgram(PD.p); this.common(PD); gl.disable(gl.CULL_FACE);
     PQ.decals.draw();
+    if (PQ.odraw) PQ.odraw(this);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     /* particles */
     const PP = GLX.progs.part; gl.useProgram(PP.p); this.common(PP);
@@ -18927,6 +18938,576 @@ const XRay = {
   Game.startDeath = function (o) { _start.call(this, o); try { if (this.player && Settings.xray !== 'off') XRay.death(this.player, o); } catch (e) { console.error('xray', e); } };
   const _clear = UI.clearDeath;
   UI.clearDeath = function () { _clear.call(this); if (XRay.mode === 'death') XRay.stop(); };
+}
+
+/* ---- 24s_wounds.js ---- */
+/* ================= Visible wounds and vehicle damage =================
+   People: a bullet leaves a small dark entry hole with a bruise ring and a trickle of blood, and (when it goes through) a
+   bigger, ragged exit wound with spatter on the far side; blades leave slits and long slashes; blasts leave charred
+   patches and shrapnel holes on the side that faced them. Vehicles: bullet holes with a ring of bare metal, spider-web
+   cracks in glass, a hole out the far side for a rifle round that goes right through, and an RPG or shell leaves a torn
+   hole, scorching and shrapnel peppering. Everything is a small quad laid flat on the surface and follows it as it moves
+   (and as a crumpled car bends). */
+
+/* ---- textures for them ---- */
+TEX.def('drip', 'alpha', (g, m, S, r) => {
+  g.fillStyle = '#fff';
+  g.beginPath(); g.ellipse(128, 36, 26, 30, 0, 0, TAU); g.fill();
+  for (let k = 0; k < 3; k++) { const x = 104 + k * 22 + (r() - 0.5) * 10, w = 7 + r() * 9, l = 90 + r() * 120; g.beginPath(); g.moveTo(x - w, 40); g.quadraticCurveTo(x + (r() - 0.5) * 16, 40 + l * 0.6, x, 40 + l); g.quadraticCurveTo(x + w * 0.4, 40 + l * 0.5, x + w, 40); g.fill(); g.beginPath(); g.arc(x, 40 + l, w * 0.7, 0, TAU); g.fill(); }
+});
+TEX.def('ragged', 'alpha', (g, m, S, r) => {
+  g.fillStyle = '#fff'; g.beginPath();
+  for (let k = 0; k <= 40; k++) { const a = k / 40 * TAU, rr = 70 + r() * 44 * (k % 2 ? 1 : 0.45); const x = 128 + Math.cos(a) * rr, y = 128 + Math.sin(a) * rr; k ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.closePath(); g.fill();
+});
+TEX.def('crack', 'alpha', (g, m, S, r) => {
+  g.strokeStyle = '#fff'; g.lineCap = 'round';
+  const n = 14, arms = [];
+  for (let k = 0; k < n; k++) { const a = k / n * TAU + (r() - 0.5) * 0.3; let x = 128, y = 128; const pts = [[x, y]]; for (let s = 0; s < 6; s++) { const d = 10 + r() * 16; x += Math.cos(a + (r() - 0.5) * 0.5) * d; y += Math.sin(a + (r() - 0.5) * 0.5) * d; pts.push([x, y]); } arms.push(pts); g.lineWidth = 2.6; g.beginPath(); pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py))); g.stroke(); }
+  g.lineWidth = 1.6;
+  for (const ring of [2, 4]) { g.beginPath(); arms.forEach((A, i) => { const p = A[Math.min(ring, A.length - 1)]; i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath(); g.stroke(); }
+  const gr = g.createRadialGradient(128, 128, 0, 128, 128, 26); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
+});
+TEX.def('slash', 'alpha', (g, m, S) => {
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(128, 6); g.quadraticCurveTo(150, 128, 128, 250); g.quadraticCurveTo(108, 128, 128, 6); g.fill();
+});
+
+/* ---- a batch of quads laid on surfaces: centre, two half-axes, layer, colour ---- */
+const ODECAL_VS = GLSL_HEAD + `
+layout(location=0) in vec2 a_c;
+layout(location=1) in vec4 a_p;
+layout(location=2) in vec4 a_u;
+layout(location=3) in vec4 a_v;
+layout(location=4) in vec4 a_col;
+uniform mat4 u_vp;
+out vec2 v_uv; out vec4 v_col; flat out vec2 v_ext; out vec3 v_wp;
+void main() {
+  vec3 wp = a_p.xyz + a_u.xyz * a_c.x + a_v.xyz * a_c.y;
+  float lay = floor(a_p.w * 0.5);
+  v_uv = a_c * 0.5 + 0.5; v_col = a_col; v_ext = vec2(lay, a_p.w - lay * 2.0); v_wp = wp;
+  gl_Position = u_vp * vec4(wp, 1.0);
+}`;
+{
+  const _pqInit = PQ.init;
+  PQ.init = function () {
+    _pqInit.call(this);
+    try { this.od = new QuadBatch(6000, 13, [[1, 4, 'f'], [2, 4, 'f'], [3, 4, 'f'], [4, 4, 'c']]); GLX.progs.odecal = GLX.program(ODECAL_VS, SH.partFS); }
+    catch (e) { console.error('odecal', e); this.od = null; }
+  };
+}
+/* p centre, n normal (unit), U a direction in the surface, half sizes su, sv, layer, colour */
+function odecal(p, n, U, su, sv, layer, col) {
+  const B = PQ.od; if (!B || B.n >= B.cap) return;
+  let ux = U[0], uy = U[1], uz = U[2]; const d = ux * n[0] + uy * n[1] + uz * n[2]; ux -= n[0] * d; uy -= n[1] * d; uz -= n[2] * d;
+  let l = Math.hypot(ux, uy, uz); if (l < 1e-4) { ux = -n[1]; uy = n[0]; uz = 0; l = Math.hypot(ux, uy) || 1; if (l < 1e-4) { ux = 1; uy = 0; uz = 0; l = 1; } }
+  ux /= l; uy /= l; uz /= l;
+  const vx = n[1] * uz - n[2] * uy, vy = n[2] * ux - n[0] * uz, vz = n[0] * uy - n[1] * ux;
+  const o = B.n * 13, f = B.f;
+  f[o] = p[0]; f[o + 1] = p[1]; f[o + 2] = p[2]; f[o + 3] = layer * 2;
+  f[o + 4] = ux * su; f[o + 5] = uy * su; f[o + 6] = uz * su; f[o + 7] = 0;
+  f[o + 8] = vx * sv; f[o + 9] = vy * sv; f[o + 10] = vz * sv; f[o + 11] = 0;
+  B.u[o + 12] = col; B.n++;
+}
+const rotU = (n, a) => { /* a surface direction turned by angle a, from 'downhill' */
+  let gx = -n[0] * n[2], gy = -n[1] * n[2], gz = -1 + n[2] * n[2]; let l = Math.hypot(gx, gy, gz); if (l < 1e-3) { gx = 1; gy = 0; gz = 0; l = 1; } gx /= l; gy /= l; gz /= l;
+  const wx = n[1] * gz - n[2] * gy, wy = n[2] * gx - n[0] * gz, wz = n[0] * gy - n[1] * gx, c = Math.cos(a), s = Math.sin(a);
+  return [gx * c + wx * s, gy * c + wy * s, gz * c + wz * s];
+};
+/* a trickle running downhill from a wound: the texture's blob sits on the wound */
+const drip = (p, n, w, L, col) => { const g = rotU(n, 0); odecal([p[0] + g[0] * L * 0.72, p[1] + g[1] * L * 0.72, p[2] + g[2] * L * 0.72], n, rotU(n, -Math.PI / 2), w, L, TEX.L.drip, col); };
+/* where a line from h (2D, in the ring plane) along d first meets an ellipse (half width w, back depth db on +y, front df on -y) */
+function ellExit(hx, hy, dx, dy, w, db, df) {
+  let best = 1e9;
+  for (const D of [db, df]) {
+    const ax = dx / w, ay = dy / D, bx = hx / w, by = hy / D, A = ax * ax + ay * ay, B2 = 2 * (ax * bx + ay * by), C = bx * bx + by * by - 1, disc = B2 * B2 - 4 * A * C;
+    if (A < 1e-9 || disc < 0) continue;
+    const s = (-B2 + Math.sqrt(disc)) / (2 * A), y = hy + dy * s;
+    if (s >= -1 && (D === db ? y >= -0.01 : y <= 0.01)) best = Math.min(best, s);
+  }
+  return best < 1e9 ? best : 0;
+}
+
+const Wounds = {
+  /* body axes at this instant (same construction as the body mesh) */
+  torsoFrame(f) {
+    const J = f.J, pk = J_PELV * 3, nk = J_NECK * 3, P = [J[pk], J[pk + 1], J[pk + 2]];
+    let up = [J[nk] - P[0], J[nk + 1] - P[1], J[nk + 2] - P[2]]; const TL = Math.hypot(...up) || 1; up = up.map((v) => v / TL);
+    const ortho = (a, b) => { let x = J[a * 3] - J[b * 3], y = J[a * 3 + 1] - J[b * 3 + 1], z = J[a * 3 + 2] - J[b * 3 + 2]; const d = x * up[0] + y * up[1] + z * up[2]; x -= up[0] * d; y -= up[1] * d; z -= up[2] * d; const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    const sh = ortho(J_SHR, J_SHL), hp = ortho(J_HIR, J_HIL);
+    const right = (t) => { const k = sstep(0.2, 0.85, t), r = [hp[0] + (sh[0] - hp[0]) * k, hp[1] + (sh[1] - hp[1]) * k, hp[2] + (sh[2] - hp[2]) * k], l = Math.hypot(...r) || 1; return [r[0] / l, r[1] / l, r[2] / l]; };
+    return { P, up, TL, right };
+  },
+  plan(f) { const c = f._bp; return c ? c[0] || c[1] || c[2] : null; },
+  ringAt(f, t) {
+    const Pn = this.plan(f); if (!Pn) return [12 * f.sc, 8 * f.sc, 9 * f.sc];
+    const R = Pn.torsoR; let i = 0; while (i < R.length - 2 && R[i + 1][0] < t) i++;
+    const a = R[i], b = R[i + 1] || a, k = b[0] > a[0] ? clamp((t - a[0]) / (b[0] - a[0]), 0, 1) : 0;
+    return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k];
+  },
+  limbR(f, part, seg, t) {
+    const Pn = this.plan(f), P = Pn ? (part.startsWith('arm') ? Pn.armProf : Pn.legProf.map((s) => s.map((q) => [q[0], q[1]]))) : null;
+    if (!P || !P[seg] || !P[seg].length) return (part.startsWith('leg') ? (seg ? 4.6 : 6.5) : seg ? 3.2 : 4.6) * f.sc;
+    const S = P[seg]; let i = 0; while (i < S.length - 2 && S[i + 1][0] < t) i++;
+    const a = S[i], b = S[i + 1] || a, k = b[0] > a[0] ? clamp((t - a[0]) / (b[0] - a[0]), 0, 1) : 0;
+    return (a[1] + (b[1] - a[1]) * k) * (a[3] || 1);
+  },
+  LIMB: { armR: [[J_SHR, J_ELR], [J_ELR, J_HAR]], armL: [[J_SHL, J_ELL], [J_ELL, J_HAL]], legR: [[J_HIR, J_KNR], [J_KNR, J_FTR]], legL: [[J_HIL, J_KNL], [J_KNL, J_FTL]] },
+  limbFrame(f, part, seg) {
+    const J = f.J, [a, b] = this.LIMB[part][seg], A = [J[a * 3], J[a * 3 + 1], J[a * 3 + 2]], B = [J[b * 3], J[b * 3 + 1], J[b * 3 + 2]];
+    let ax = [B[0] - A[0], B[1] - A[1], B[2] - A[2]]; const L = Math.hypot(...ax) || 1; ax = ax.map((v) => v / L);
+    let x = [Math.cos(f.face), Math.sin(f.face), 0]; const d = av.dot(x, ax); x = av.norm([x[0] - ax[0] * d, x[1] - ax[1] * d, x[2] - ax[2] * d]);
+    if (!isFinite(x[0])) x = av.norm(av.cross(ax, [0, 0, 1]));
+    return { A, ax, L, x, y: av.cross(ax, x) };
+  },
+  headFrame(f) {
+    const J = f.J, tf = this.torsoFrame(f), up = tf.up, R = BODY.headR * f.sc, face = f.state === 'alive' && typeof headYaw === 'function' ? headYaw(f) : f.face;
+    const Z = av.norm([up[0] * 0.5, up[1] * 0.5, up[2] * 0.5 + 0.5]); let X = [Math.cos(face), Math.sin(face), 0]; const d = av.dot(X, Z); X = av.norm([X[0] - Z[0] * d, X[1] - Z[1] * d, X[2] - Z[2] * d]);
+    return { C: [J[0], J[1], J[2]], X, Y: av.cross(Z, X), Z, R };
+  },
+  /* ---- record a wound where a ray (point h on it, direction d) goes into and out of the body ---- */
+  add(f, w) { (f.vw || (f.vw = [])).push(w); if (f.vw.length > 40) f.vw.shift(); },
+  record(f, o, kinds) {
+    const h = [o.x, o.y, o.z ?? f.bz + 100], d = av.norm([o.dx || 0, o.dy || 0, o.dz || 0]), at = Game.realTime, rot = Math.random() * TAU;
+    const [kIn, kOut, sIn, sOut] = kinds;
+    if (o.part === 'torso') {
+      const F = this.torsoFrame(f), t = clamp(av.dot(av.sub(h, F.P), F.up) / F.TL, -0.1, 1.02), r = F.right(t), v = av.cross(F.up, r), C = av.add(F.P, F.up, F.TL * t);
+      const hx = av.dot(av.sub(h, C), r), hy = av.dot(av.sub(h, C), v), dx = av.dot(d, r), dy = av.dot(d, v), [w, db, df] = this.ringAt(f, t);
+      for (const [dir, kind, s] of [[-1, kIn, sIn], [1, kOut, sOut]]) {
+        if (!kind) continue;
+        const sx = ellExit(hx, hy, dx * dir, dy * dir, w, db, df), ex = hx + dx * dir * sx, ey = hy + dy * dir * sx;
+        this.add(f, { part: 'torso', t: clamp(t + av.dot(d, F.up) * dir * sx / F.TL, -0.05, 1), a: Math.atan2(ey / (ey >= 0 ? db : df), ex / w), kind, s, rot, at });
+      }
+    } else if (o.part === 'head') {
+      const H = this.headFrame(f), q = av.sub(h, H.C), loc = [av.dot(q, H.X), av.dot(q, H.Y), av.dot(q, H.Z)], dl = [av.dot(d, H.X), av.dot(d, H.Y), av.dot(d, H.Z)], rad = [H.R, H.R * 0.86, H.R * 1.1];
+      for (const [dir, kind, s] of [[-1, kIn, sIn], [1, kOut, sOut]]) {
+        if (!kind) continue;
+        const a = loc.map((v, i) => v / rad[i]), b = dl.map((v, i) => v * dir / rad[i]), A = av.dot(b, b), B2 = 2 * av.dot(a, b), Cc = av.dot(a, a) - 1, disc = B2 * B2 - 4 * A * Cc;
+        const s2 = disc >= 0 && A > 1e-9 ? (-B2 + Math.sqrt(disc)) / (2 * A) : 0, u = av.norm(av.add(a, b, s2));
+        this.add(f, { part: 'head', u, kind, s, rot, at });
+      }
+    } else if (this.LIMB[o.part]) {
+      const seg = o.seg || 0, F = this.limbFrame(f, o.part, seg), tb = clamp(o.t ?? av.dot(av.sub(h, F.A), F.ax) / F.L, 0.02, 0.98), C = av.add(F.A, F.ax, F.L * tb), rr = this.limbR(f, o.part, seg, tb);
+      const q = av.sub(h, C), hx = av.dot(q, F.x), hy = av.dot(q, F.y), dx = av.dot(d, F.x), dy = av.dot(d, F.y);
+      for (const [dir, kind, s] of [[-1, kIn, sIn], [1, kOut, sOut]]) {
+        if (!kind) continue;
+        const sx = ellExit(hx, hy, dx * dir, dy * dir, rr, rr, rr), ex = hx + dx * dir * sx, ey = hy + dy * dir * sx;
+        this.add(f, { part: o.part, seg, t: tb, a: Math.atan2(ey, ex), kind, s: Math.min(s, rr * 0.7), rot, at });
+      }
+    }
+  },
+  /* a blast: char and shrapnel on the side that faced it */
+  blast(f, x, y, z, k) {
+    const at = Game.realTime, F = this.torsoFrame(f), r = F.right(0.6), v = av.cross(F.up, r), toB = av.norm([x - f.x, y - f.y, z - (f.bz + 90)]), aB = Math.atan2(av.dot(toB, v), av.dot(toB, r));
+    const n = Math.round(3 + k * 6), m = Math.round(k * 10);
+    for (let i = 0; i < n; i++) this.add(f, { part: 'torso', t: rand(0.05, 0.95), a: aB + rand(-1.1, 1.1), kind: 'burn', s: rand(5, 10) * f.sc, rot: rand(0, TAU), at });
+    for (const part of ['armR', 'armL', 'legR', 'legL']) if (!f.sev[part] && chance(0.5 + k * 0.4)) { const seg = chance(0.5) ? 0 : 1, LF = this.limbFrame(f, part, seg); this.add(f, { part, seg, t: rand(0.15, 0.85), a: Math.atan2(av.dot(toB, LF.y), av.dot(toB, LF.x)) + rand(-0.9, 0.9), kind: 'burn', s: rand(3, 5) * f.sc, rot: rand(0, TAU), at }); }
+    for (let i = 0; i < m; i++) this.add(f, { part: 'torso', t: rand(0.05, 0.95), a: aB + rand(-1.2, 1.2), kind: 'frag', s: rand(0.6, 1.1) * f.sc, rot: rand(0, TAU), at });
+    if (!f.sev.head && k > 0.5) this.add(f, { part: 'head', u: av.norm([rand(-1, 1), rand(-1, 1), rand(-0.2, 1)]), kind: 'burn', s: rand(4, 7) * f.sc, rot: rand(0, TAU), at });
+  },
+  /* ---- draw ---- */
+  where(f, w) {
+    if (w.part === 'torso') {
+      const F = this.torsoFrame(f), r = F.right(w.t), v = av.cross(F.up, r), C = av.add(F.P, F.up, F.TL * w.t), [W, db, df] = this.ringAt(f, w.t), c = Math.cos(w.a), s = Math.sin(w.a), D = s >= 0 ? db : df;
+      const p = [C[0] + r[0] * W * c + v[0] * D * s, C[1] + r[1] * W * c + v[1] * D * s, C[2] + r[2] * W * c + v[2] * D * s];
+      return [p, av.norm([r[0] * c / W + v[0] * s / D, r[1] * c / W + v[1] * s / D, r[2] * c / W + v[2] * s / D])];
+    }
+    if (w.part === 'head') {
+      if (f.sev.head) return null;
+      const H = this.headFrame(f), q = skullFn(w.u[0], w.u[1], w.u[2]), nl = av.norm([q[0], q[1] / 0.74, q[2] / 1.21]);
+      return [[H.C[0] + (H.X[0] * q[0] + H.Y[0] * q[1] + H.Z[0] * q[2]) * H.R, H.C[1] + (H.X[1] * q[0] + H.Y[1] * q[1] + H.Z[1] * q[2]) * H.R, H.C[2] + (H.X[2] * q[0] + H.Y[2] * q[1] + H.Z[2] * q[2]) * H.R], av.norm([H.X[0] * nl[0] + H.Y[0] * nl[1] + H.Z[0] * nl[2], H.X[1] * nl[0] + H.Y[1] * nl[1] + H.Z[1] * nl[2], H.X[2] * nl[0] + H.Y[2] * nl[1] + H.Z[2] * nl[2]])];
+    }
+    if (f.sev[w.part] && (!f.cut[w.part] || (f.cut[w.part].seg < w.seg) || (f.cut[w.part].seg === w.seg && f.cut[w.part].t < w.t))) return null;
+    const F = this.limbFrame(f, w.part, w.seg), rr = this.limbR(f, w.part, w.seg, w.t), C = av.add(F.A, F.ax, F.L * w.t), c = Math.cos(w.a), s = Math.sin(w.a), n = [F.x[0] * c + F.y[0] * s, F.x[1] * c + F.y[1] * s, F.x[2] * c + F.y[2] * s];
+    return [av.add(C, n, rr), n];
+  },
+  draw(f) {
+    if (!f.vw || !f.vw.length) return;
+    const gore = Settings.gore > 0, bc = FX.col(false).split(',').map(Number), bf = FX.col(true).split(',').map(Number), now = Game.realTime;
+    const BLD = (a) => (gore ? rgba(bc[0] * 0.75, bc[1] * 0.75, bc[2] * 0.75, a) : rgba(60, 48, 40, a)), FRESH = (a) => (gore ? rgba(bf[0], bf[1], bf[2], a) : rgba(70, 58, 48, a)), HOLE = rgba(22, 6, 6, 245);
+    for (const w of f.vw) {
+      const g = this.where(f, w); if (!g) continue;
+      const [p0, n] = g, off = 0.25, p = [p0[0] + n[0] * off, p0[1] + n[1] * off, p0[2] + n[2] * off], U = rotU(n, w.rot), s = w.s, age = now - w.at;
+      switch (w.kind) {
+        case 'in':
+          odecal(p, n, U, s * 2, s * 2, 255, BLD(150));
+          odecal(p, n, U, s, s, 255, HOLE);
+          if (gore && f.state !== 'dead') drip(p, n, s * 1.3, Math.min(9, 2 + age * 1.6) * f.sc * 0.6, FRESH(220));
+          break;
+        case 'out':
+          odecal(p, n, U, s * 2.4, s * 2.4, TEX.L.splat, FRESH(gore ? 150 : 90));
+          odecal(p, n, U, s, s, TEX.L.ragged, BLD(240));
+          odecal(p, n, U, s * 0.5, s * 0.5, 255, HOLE);
+          break;
+        case 'stab':
+          odecal(p, n, U, s * 0.35, s * 1.6, 255, HOLE);
+          odecal(p, n, U, s * 0.9, s * 2.2, 255, BLD(110));
+          if (gore && f.state !== 'dead') drip(p, n, s * 1.2, Math.min(10, 3 + age * 2) * f.sc * 0.6, FRESH(220));
+          break;
+        case 'cut':
+          odecal(p, n, U, s * 0.45, s * 6, TEX.L.slash, BLD(235));
+          odecal(p, n, U, s * 1.2, s * 7, TEX.L.slash, FRESH(gore ? 90 : 50));
+          break;
+        case 'burn':
+          odecal(p, n, U, s, s, TEX.L.scorch, rgba(16, 12, 9, 235));
+          odecal(p, n, U, s * 0.55, s * 0.55, TEX.L.scorch, rgba(8, 6, 5, 230));
+          if (gore) odecal(p, n, U, s * 0.25, s * 0.25, 255, rgba(150, 40, 30, 140));
+          break;
+        case 'frag':
+          odecal(p, n, U, s, s, 255, HOLE);
+          if (gore) odecal(p, n, U, s * 2.2, s * 2.2, 255, BLD(120));
+          break;
+      }
+    }
+  },
+};
+
+/* ---- vehicles: holes, cracks, scorching, stuck to the car's own surface ---- */
+const VDam = {
+  /* local ray against the model's own triangles: nearest hit, its normal and part, glass or not */
+  ray(M, o, d, maxT = 1e9, minT = 0) {
+    let best = null;
+    for (const part of ['ext', 'glass']) {
+      const S = M.src && M.src[part]; if (!S) continue;
+      const v = S.v, pt = S.pt, n = v.length / 18;
+      for (let t = 0; t < n; t++) {
+        const i = t * 18, ax = v[i], ay = v[i + 1], az = v[i + 2], e1x = v[i + 6] - ax, e1y = v[i + 7] - ay, e1z = v[i + 8] - az, e2x = v[i + 12] - ax, e2y = v[i + 13] - ay, e2z = v[i + 14] - az;
+        const px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x, det = e1x * px + e1y * py + e1z * pz;
+        if (Math.abs(det) < 1e-9) continue;
+        const inv = 1 / det, tx = o[0] - ax, ty = o[1] - ay, tz = o[2] - az, u = (tx * px + ty * py + tz * pz) * inv; if (u < 0 || u > 1) continue;
+        const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, w = (d[0] * qx + d[1] * qy + d[2] * qz) * inv; if (w < 0 || u + w > 1) continue;
+        const tt = (e2x * qx + e2y * qy + e2z * qz) * inv; if (tt <= minT || tt >= maxT || (best && tt >= best.t)) continue;
+        let nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+        if (nx * d[0] + ny * d[1] + nz * d[2] > 0) { nx = -nx; ny = -ny; nz = -nz; }
+        best = { t: tt, p: [o[0] + d[0] * tt, o[1] + d[1] * tt, o[2] + d[2] * tt], n: [nx, ny, nz], part: pt ? pt[t * 3] : 0, glass: part === 'glass' };
+      }
+    }
+    return best;
+  },
+  local(c, p, dir) { const [F, R, U] = carFrame(c), q = dir ? p : [p[0] - c.x, p[1] - c.y, p[2] - c.z]; return [q[0] * F[0] + q[1] * F[1] + q[2] * F[2], q[0] * R[0] + q[1] * R[1] + q[2] * R[2], q[0] * U[0] + q[1] * U[1] + q[2] * U[2]]; },
+  add(c, d) { (c.vd || (c.vd = [])).push(d); if (c.vd.length > 80) c.vd.splice(c.vd.findIndex((q) => q.kind === 'hole' || q.kind === 'frag'), 1); },
+  model(c) { const M = Models.B[c.type] !== undefined ? Models.B[c.type] : Models.get(c.type); return M && M.src ? M : null; },
+  /* a round hits a vehicle */
+  bullet(c, x, y, z, dx, dy, dz, G) {
+    const M = this.model(c); if (!M) return;
+    const d = this.local(c, [dx, dy, dz], true), o = this.local(c, [x - dx * 600, y - dy * 600, z - dz * 600]), h = this.ray(M, o, d, 1400);
+    if (!h) return;
+    const big = G && G.explosive, kind = big ? 'tear' : h.glass ? 'glass' : 'hole', s = big ? 9 : h.glass ? rand(9, 15) : G && G.pellets > 1 ? 0.8 : G && G.dmg > 30 ? 1.6 : 1.25;
+    this.add(c, { p: h.p, n: h.n, kind, s, rot: Math.random() * TAU, part: h.part });
+    if (h.glass) this.add(c, { p: h.p, n: h.n, kind: 'hole', s: 0.7, rot: 0, part: h.part });
+    if (big) this.add(c, { p: h.p, n: h.n, kind: 'scorch', s: 32, rot: Math.random() * TAU, part: h.part });
+    /* rifle rounds go in one side and out the other */
+    if (!big && G && !(G.pellets > 1) && G.dmg >= 22) {
+      const h2 = this.ray(M, h.p, d, 900, 25);
+      if (h2 && chance(0.6)) { const n2 = [-h2.n[0], -h2.n[1], -h2.n[2]]; this.add(c, { p: h2.p, n: n2, kind: h2.glass ? 'glass' : 'exit', s: h2.glass ? rand(9, 15) : s * 1.5, rot: Math.random() * TAU, part: h2.part }); }
+    }
+  },
+  /* a blast near a vehicle: scorch on the side facing it, torn metal if it was close, shrapnel holes */
+  blast(c, x, y, z, k) {
+    const M = this.model(c); if (!M) return;
+    const o = this.local(c, [x, y, z]), cen = [0, 0, (c.T.H || 150) * 0.45], base = av.norm(av.sub(cen, o));
+    const rays = (n, spread) => { const out = []; for (let i = 0; i < n; i++) { const d = av.norm([base[0] + rand(-spread, spread), base[1] + rand(-spread, spread), base[2] + rand(-spread, spread) * 0.7]); const h = this.ray(M, o, d, 2000); if (h) out.push(h); } return out; };
+    const sc = rays(Math.round(3 + k * 5), 0.45);
+    for (const h of sc) this.add(c, { p: h.p, n: h.n, kind: 'scorch', s: 22 + k * 40 * Math.random(), rot: Math.random() * TAU, part: h.part });
+    if (k > 0.55) { const h = this.ray(M, o, base, 2000); if (h) this.add(c, { p: h.p, n: h.n, kind: 'tear', s: 8 + k * 18, rot: Math.random() * TAU, part: h.part }); }
+    for (const h of rays(Math.round(k * 14), 0.7)) this.add(c, { p: h.p, n: h.n, kind: h.glass ? 'glass' : 'frag', s: h.glass ? 12 : rand(0.8, 1.6), rot: Math.random() * TAU, part: h.part });
+  },
+  /* a dent moves the hole with it */
+  soft(c, p) {
+    const S = c.soft; if (!S || !S.X) return p;
+    const { NX, NY, NZ } = SOFT, mn = S.mn, sz = S.sz, u = [(p[0] - mn[0]) / sz[0], (p[1] - mn[1]) / sz[1], (p[2] - mn[2]) / sz[2]];
+    const ci = clamp(Math.floor(u[0]), 0, NX - 2), cj = clamp(Math.floor(u[1]), 0, NY - 2), ck = clamp(Math.floor(u[2]), 0, NZ - 2), fx = clamp(u[0] - ci, 0, 1), fy = clamp(u[1] - cj, 0, 1), fz = clamp(u[2] - ck, 0, 1), n0 = S.id(ci, cj, ck);
+    let ox = 0, oy = 0, oz = 0;
+    for (let q = 0; q < 8; q++) { const di = q & 1, dj = (q >> 1) & 1, dk = (q >> 2) & 1, n = n0 + di + dj * NX + dk * NX * NY, w = (di ? fx : 1 - fx) * (dj ? fy : 1 - fy) * (dk ? fz : 1 - fz); ox += (S.X[n * 3] - S.X0[n * 3]) * w; oy += (S.X[n * 3 + 1] - S.X0[n * 3 + 1]) * w; oz += (S.X[n * 3 + 2] - S.X0[n * 3 + 2]) * w; }
+    return [p[0] + ox, p[1] + oy, p[2] + oz];
+  },
+  draw(c) {
+    if (!c.vd || !c.vd.length) return;
+    const [F, R, U] = carFrame(c), W = (q) => [c.x + F[0] * q[0] + R[0] * q[1] + U[0] * q[2], c.y + F[1] * q[0] + R[1] * q[1] + U[1] * q[2], c.z + F[2] * q[0] + R[2] * q[1] + U[2] * q[2]], Wd = (q) => [F[0] * q[0] + R[0] * q[1] + U[0] * q[2], F[1] * q[0] + R[1] * q[1] + U[1] * q[2], F[2] * q[0] + R[2] * q[1] + U[2] * q[2]];
+    const gone = c.soft && c.soft.gone, metal = c.burnt ? rgba(70, 66, 60, 230) : rgba(176, 178, 182, 235);
+    for (const d of c.vd) {
+      if (gone && gone.has(d.part)) continue;
+      const lp = c.soft ? this.soft(c, d.p) : d.p, n = Wd(d.n), p0 = W(lp), p = [p0[0] + n[0] * 0.4, p0[1] + n[1] * 0.4, p0[2] + n[2] * 0.4], u = rotU(n, d.rot), s = d.s;
+      switch (d.kind) {
+        case 'hole': odecal(p, n, u, s * 1.9, s * 1.9, TEX.L.ring, metal); odecal(p, n, u, s, s, 255, rgba(10, 10, 10, 250)); break;
+        case 'exit': odecal(p, n, u, s * 1.6, s * 1.6, TEX.L.ragged, metal); odecal(p, n, u, s * 0.9, s * 0.9, TEX.L.ragged, rgba(12, 12, 12, 250)); break;
+        case 'frag': odecal(p, n, u, s * 1.6, s * 1.6, TEX.L.ring, metal); odecal(p, n, u, s, s, TEX.L.ragged, rgba(12, 12, 12, 250)); break;
+        case 'glass': odecal(p, n, u, s, s, TEX.L.crack, rgba(232, 240, 246, 210)); break;
+        case 'tear': odecal(p, n, u, s * 1.5, s * 1.5, TEX.L.ragged, metal); odecal(p, n, u, s * 1.15, s * 1.15, TEX.L.ragged, rgba(25, 20, 16, 250)); odecal(p, n, u, s * 0.8, s * 0.8, TEX.L.ragged, rgba(4, 4, 4, 255)); break;
+        case 'scorch': odecal(p, n, u, s, s, TEX.L.scorch, rgba(10, 8, 6, 225)); break;
+      }
+    }
+  },
+};
+
+/* ---- hooking in ---- */
+{
+  /* every model keeps its triangles so holes can be put on its real surface */
+  const _make = Models.make;
+  Models.make = function (B, cap, keep) { return _make.call(this, B, cap, true); };
+  /* people */
+  const _hitW = Fighter.prototype.takeHit;
+  Fighter.prototype.takeHit = function (o) {
+    const alive = this.state !== 'dead', inv = this.invuln;
+    _hitW.call(this, o);
+    if (!o || inv || this.dummy && !Settings.gore || o.x === undefined || !o.part) return;
+    try {
+      if (o.type === 'bullet') {
+        const W = o.weapon && o.weapon.gun, pel = W && W.pellets > 1, power = W ? W.dmg || 20 : 20;
+        const through = !pel && !(W && W.explosive) && (power >= 24 || chance(0.6));
+        Wounds.record(this, o, ['in', through ? 'out' : null, pel ? 0.7 * this.sc : 1.05 * this.sc, (power >= 40 ? 3.6 : 2.6) * this.sc]);
+      } else if (o.type === 'stab') Wounds.record(this, o, ['stab', null, 1.4 * this.sc, 0]);
+      else if (o.type === 'cut' && (o.dmg > 6 || !alive)) Wounds.record(this, o, ['cut', null, 1.1 * this.sc, 0]);
+    } catch (e) { /* a strange pose is no reason to stop the game */ }
+  };
+  const _blastW = Guns.blast;
+  Guns.blast = function (x, y, z, R, dmg, by, src, small) {
+    try {
+      for (const f of Game.fighters) { if (f.inCar || f.gone) continue; const d = len3(f.x - x, f.y - y, f.bz + 90 - z); if (d < R) Wounds.blast(f, x, y, z, 1 - d / R); }
+      for (const c of Cars.list) { if (c === src || c.sunk) continue; const d = len2(c.x - x, c.y - y); if (d < R * 1.2 && Math.abs(c.z - z) < R) VDam.blast(c, x, y, z, 1 - d / (R * 1.2)); }
+    } catch (e) { console.error('blast marks', e); }
+    return _blastW.call(this, x, y, z, R, dmg, by, src, small);
+  };
+  const _applyW = Guns.apply;
+  Guns.apply = function (shooter, hit, dx, dy, dz, G, W) {
+    if (hit.kind === 'car') try { VDam.bullet(hit.c, hit.x, hit.y, hit.z, dx, dy, dz, G); } catch (e) { console.error('car hole', e); }
+    return _applyW.call(this, shooter, hit, dx, dy, dz, G, W);
+  };
+  /* a repair at Dave's fills the holes; a body that has gone takes its wounds with it */
+  const _consumeW = Game.consume;
+  Game.consume = function (name, fx) { const car = Game.lastCar, p = Game.player; if (fx && fx.repair && car && p && len2(car.x - p.x, car.y - p.y) < 1600) car.vd = []; return _consumeW.call(this, name, fx); };
+  const _respW = Game.respawnAt;
+  Game.respawnAt = function (...a) { const r = _respW.apply(this, a); if (this.player) this.player.vw = []; return r; };
+  /* drawing: after the ground decals, with the same blending and depth offset */
+  PQ.odraw = function (R3) {
+    const B = PQ.od, P = GLX.progs.odecal; if (!B || !P) return;
+    B.n = 0;
+    const cx = Cam.x, cy = Cam.y, fp = Game.camMode === 'fp';
+    for (const f of Game.fighters) { if (f.gone || !f.vw || f.inCar) continue; const dx = f.x - cx, dy = f.y - cy; if (dx * dx + dy * dy > 3500 * 3500) continue; if (f.isPlayer && fp) continue; Wounds.draw(f); }
+    for (const c of Cars.list) { if (!c.vd || c.sunk) continue; const dx = c.x - cx, dy = c.y - cy; if (dx * dx + dy * dy > 9000 * 9000) continue; VDam.draw(c); }
+    if (!B.n) return;
+    const gl = GLX.gl; gl.useProgram(P.p); R3.common(P); B.draw(); B.n = 0;
+  };
+}
+
+/* ---- 24t_strip.js ---- */
+/* ================= Muddleton Moor Speed Strip =================
+   A dead-straight two-lane strip along the north edge of the moor, from the farm track to past the RAF fence: almost
+   two kilometres. Stop behind the start line in any vehicle and the start lights come on: three ambers, then green.
+   The clock runs from the moment you leave the line and records reaction, 0-60 and 0-100 mph, the quarter mile (time
+   and trap speed), the kilometre, the mile and your top speed, with personal bests kept for every vehicle.
+   There are distance boards every 100 m, gantries at the start and the mile, a grandstand, Armco both sides and a
+   gravel trap and tyre wall at the far end. Get there up the Farm Track from Moor Lane. */
+const STRIP = { x0: 18, x1: 1985, y0: 10, y1: 24, start: 36, mile: 1609.344, qm: 402.336, km: 1000 };
+STRIP.cy = (STRIP.y0 + STRIP.y1) / 2;
+TOWN.speedStrip = function () {
+  const C = CITY, S = STRIP, white = MAT('paint', hexc('#f2f2ea')), yellow = MAT('paint', hexc('#f2c51b')), red = MAT('paint', hexc('#d4202a')), black = MAT('paint', hexc('#141414'));
+  const steel = MAT('metal', hexc('#b9bec4')), dark = MAT('metal', hexc('#2b2e33')), conc = MAT('concrete', hexc('#c9c6bc')), tyreM = MAT('white', hexc('#1b1b1b'));
+  /* the surface, verges, run-off and the way in from the Farm Track */
+  MAP.fill(0, 4, MAP.W, 30, G.GRASS);
+  MAP.fill(S.x0, S.y0, S.x1, S.y1, G.ROAD);
+  MAP.fill(S.x1 - 45, S.y0 - 1, S.x1, S.y1 + 1, G.GRAVEL);
+  MAP.fill(227, S.y1, 233, 31, G.TRACK);
+  MAP.fill(24, 26, 46, 36, G.YARD);
+  const flat = (x0, y0, x1, y1, M) => { for (let x = x0; x < x1; x += 40) { const xe = Math.min(x1, x + 40), b = MESH.get(((x + xe) / 2) * MPC, ((y0 + y1) / 2) * MPC); MESH.flat(b, x * MPC, y0 * MPC, xe * MPC, y1 * MPC, 1.5, M, 100); } };
+  /* edge lines, the dashed centre line, the start line, the quarter, kilometre and mile lines, braking-zone kerbs */
+  flat(S.x0 + 2, S.y0 + 0.4, S.x1 - 46, S.y0 + 0.6, white); flat(S.x0 + 2, S.y1 - 0.6, S.x1 - 46, S.y1 - 0.4, white);
+  for (let x = S.start + 3; x < S.x1 - 50; x += 12) flat(x, S.cy - 0.08, x + 6, S.cy + 0.08, white);
+  flat(S.start - 0.3, S.y0 + 0.6, S.start + 0.3, S.y1 - 0.6, white);
+  for (let k = 0; k < 7; k++) flat(S.start - 8 + k * 1.1, S.cy - 0.6, S.start - 7.5 + k * 1.1, S.cy + 0.6, yellow);
+  for (const [d, M] of [[S.qm, yellow], [S.km, yellow], [S.mile, white]]) flat(S.start + d - 0.25, S.y0 + 0.6, S.start + d + 0.25, S.y1 - 0.6, M);
+  for (let i = 0; i < 14; i++) for (let j = 0; j < 2; j++) flat(S.start + S.mile + j * 0.7, S.y0 + 0.6 + i, S.start + S.mile + j * 0.7 + 0.7, S.y0 + 1.6 + i, (i + j) % 2 ? black : white);
+  for (let x = S.start + S.mile + 10; x < S.x1 - 46; x += 4) for (const y of [S.y0 - 0.9, S.y1 - 0.1]) flat(x, y, x + 2, y + 1, ((x - S.start) / 4) % 2 < 1 ? red : white);
+  /* Armco both sides (with a gap for the farm track), posts every four metres */
+  const armco = (y, xa, xb) => {
+    for (let x = xa; x < xb; x += 40) {
+      const xe = Math.min(xb, x + 40), b = MESH.get(((x + xe) / 2) * MPC, y * MPC);
+      MESH.box(b, x * MPC, y * MPC - 4, xe * MPC, y * MPC + 4, 45, 75, steel, { uv: 100 });
+      for (let p = x; p < xe; p += 4) MESH.box(b, p * MPC - 5, y * MPC - 5, p * MPC + 5, y * MPC + 5, 0, 70, dark, { uv: 100 });
+      MAP.addBox(x * MPC, y * MPC - 15, xe * MPC, y * MPC + 15, 75, 'metal');
+    }
+  };
+  armco(S.y0 - 2, S.x0 - 10, S.x1 + 2); armco(S.y1 + 2, S.x0 - 10, 226); armco(S.y1 + 2, 234, S.x1 + 2);
+  { const b = MESH.get(S.x0 * MPC, S.cy * MPC); MESH.box(b, (S.x0 - 10) * MPC - 4, (S.y0 - 2) * MPC, (S.x0 - 10) * MPC + 4, (S.y1 + 2) * MPC, 45, 75, steel, { uv: 100 }); MAP.addBox((S.x0 - 10) * MPC - 15, (S.y0 - 2) * MPC, (S.x0 - 10) * MPC + 15, (S.y1 + 2) * MPC, 75, 'metal'); }
+  /* tyre wall at the far end */
+  for (let y = S.y0 - 1; y < S.y1 + 1; y += 0.9) for (let k = 0; k < 3; k++) { const X = (S.x1 + 0.6) * MPC, Y = y * MPC + 45, b = MESH.get(X, Y); MESH.cyl(b, X, Y, k * 26, k * 26 + 25, 42, tyreM, 10); }
+  MAP.addBox((S.x1 + 0.1) * MPC, (S.y0 - 2) * MPC, (S.x1 + 1.1) * MPC, (S.y1 + 2) * MPC, 80, 'tyre');
+  /* distance boards every 100 m on the north verge, special ones at the quarter, the kilometre and the mile */
+  const board = (x, text, bg, fg) => {
+    const si = TEX.addSign(text, bg, fg, 'flat'), uv = TEX.signUV(si), M = { l: uv.layer, c: 0xffffffff, m: 4, s: 0 }, X = x * MPC, Y = (S.y0 - 3.4) * MPC, b = MESH.get(X, Y);
+    MESH.box(b, X - 5, Y - 5, X + 5, Y + 5, 0, 260, dark, { uv: 100 });
+    MESH.wall(b, X - 90, Y - 7, X + 90, Y - 7, 180, 250, M, 0, 1, uv.v0, uv.v1, 255);
+    MESH.wall(b, X + 90, Y + 7, X - 90, Y + 7, 180, 250, M, 0, 1, uv.v0, uv.v1, 255);
+    MESH.box(b, X - 92, Y - 6, X + 92, Y + 6, 176, 180, dark, { uv: 100 });
+  };
+  for (let d = 100; d < S.mile; d += 100) board(S.start + d, `${d} M`, '#f4f4ee', '#141414');
+  board(S.start + S.qm, '1/4 MILE', '#f2c51b', '#141414'); board(S.start + S.km, '1 KM', '#f2c51b', '#141414'); board(S.start + S.mile + 4, '1 MILE', '#141414', '#f4f4ee');
+  for (let d = 100; d <= 300; d += 100) board(S.start + S.mile + d, `BRAKE ${300 - d + 100}`, '#d4202a', '#f4f4ee');
+  /* gantries over the start and the mile */
+  const gantry = (x, text, bg, fg) => {
+    const si = TEX.addSign(text, bg, fg, 'flat'), uv = TEX.signUV(si), M = { l: uv.layer, c: 0xffffffff, m: 4, s: 0 }, X = x * MPC, b = MESH.get(X, S.cy * MPC);
+    for (const y of [S.y0 - 3, S.y1 + 3]) MESH.box(b, X - 18, y * MPC - 18, X + 18, y * MPC + 18, 0, 720, dark, { uv: 100 });
+    MESH.box(b, X - 30, (S.y0 - 3) * MPC, X + 30, (S.y1 + 3) * MPC, 640, 720, dark, { uv: 100 });
+    MESH.wall(b, X - 31, (S.y1 + 1) * MPC, X - 31, (S.y0 - 1) * MPC, 560, 650, M, 0, 1, uv.v0, uv.v1, 255);
+    MESH.wall(b, X + 31, (S.y0 - 1) * MPC, X + 31, (S.y1 + 1) * MPC, 560, 650, M, 0, 1, uv.v0, uv.v1, 255);
+    for (const y of [S.y0 - 3, S.y1 + 3]) MAP.addBox(X - 25, y * MPC - 25, X + 25, y * MPC + 25, 720, 'metal');
+  };
+  gantry(S.start - 6, 'MUDDLETON MOOR SPEED STRIP', '#141414', '#f2c51b');
+  gantry(S.start + S.mile, 'FINISH  -  ONE MILE', '#f4f4ee', '#141414');
+  /* the start lights, on a post on the north verge facing the line */
+  { const X = (S.start - 2) * MPC, Y = (S.y0 - 3.5) * MPC, b = MESH.get(X, Y);
+    MESH.box(b, X - 6, Y - 6, X + 6, Y + 6, 0, 330, dark, { uv: 100 }); MESH.box(b, X - 14, Y - 14, X + 14, Y + 14, 200, 340, dark, { uv: 100 });
+    S.lights = [0, 1, 2, 3].map((k) => [X - 15, Y, 320 - k * 30]); }
+  /* a small grandstand and a timing hut by the start */
+  for (let r = 0; r < 4; r++) { const b = MESH.get(88 * MPC, 30 * MPC); MESH.box(b, 64 * MPC, (27.5 + r * 1.6) * MPC, 112 * MPC, (29.1 + r * 1.6) * MPC, 0, 60 + r * 60, conc, { uv: 100 }); MESH.box(b, 64 * MPC, (27.5 + r * 1.6) * MPC, 112 * MPC, (27.8 + r * 1.6) * MPC, 60 + r * 60, 100 + r * 60, MAT('white', hexc(['#1f4fd0', '#d4202a', '#f2c51b', '#1f4fd0'][r])), { uv: 100 }); }
+  MAP.addBox(64 * MPC, 27.5 * MPC, 112 * MPC, 34 * MPC, 300, 'concrete');
+  { const b = MESH.get(88 * MPC, 36 * MPC); MESH.box(b, 62 * MPC, 34 * MPC, 114 * MPC, 34.4 * MPC, 0, 520, dark, { uv: 100 }); MESH.box(b, 62 * MPC, 26.8 * MPC, 114 * MPC, 34.4 * MPC, 500, 520, MAT('metal', hexc('#8a9298')), { uv: 100 }); }
+  C.bld(28, 28, 40, 34, { h: 3.4, front: 's', fac: 'office', units: 2, tint: hexc('#e8e8e2'), roof: 'flat', sign: { i: TEX.addSign('TIMING', '#141414', '#f2c51b', 'flat') } });
+  C.poi('speedstrip', S.start + 40, S.cy, { id: 'speedstrip', name: 'Speed Strip' });
+};
+
+/* ---- timing ---- */
+const Strip = {
+  st: 'idle', t: 0, green: 0, launch: 0, best: null, res: null, top: 0, msg: '', msgT: 0, hud: null, ev: {}, jump: false,
+  load() { if (this.best) return this.best; try { this.best = JSON.parse(localStorage.getItem('abs_strip') || '{}') || {}; } catch (e) { this.best = {}; } return this.best; },
+  save() { try { localStorage.setItem('abs_strip', JSON.stringify(this.best)); } catch (e) { /* private mode */ } },
+  el() {
+    if (this.hud) return this.hud;
+    const d = document.createElement('div'); d.id = 'stripHud';
+    d.innerHTML = '<div class="sh-tree"><i></i><i></i><i></i><b></b></div><div class="sh-main"><div class="sh-msg"></div><div class="sh-spd"><span class="sh-mph">0</span><small>mph</small><span class="sh-kmh">0 km/h</span></div><div class="sh-bar"><span></span><em style="left:25%"></em><em style="left:62.1%"></em></div><div class="sh-rows"></div></div>';
+    const st = document.createElement('style');
+    st.textContent = '#stripHud{position:fixed;left:50%;top:max(64px,9vh);transform:translateX(-50%);z-index:6;display:none;gap:12px;align-items:stretch;background:rgba(12,13,16,.82);border-radius:10px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 2px #f2c51b;color:#f4f1e8;font:600 14px/1.2 var(--ui,Arial);pointer-events:none;min-width:min(420px,92vw)}' +
+      '#stripHud.on{display:flex}.sh-tree{display:flex;flex-direction:column;gap:5px;justify-content:center}.sh-tree i,.sh-tree b{display:block;width:18px;height:18px;border-radius:50%;background:#2a2b2e;box-shadow:inset 0 0 0 2px #111}' +
+      '.sh-tree i.on{background:#ffb21a;box-shadow:0 0 12px #ffb21a}.sh-tree b.on{background:#2fe05a;box-shadow:0 0 14px #2fe05a}.sh-tree b.red{background:#ff3b30;box-shadow:0 0 14px #ff3b30}' +
+      '.sh-main{flex:1;min-width:0}.sh-msg{font:800 15px/1.2 var(--ui,Arial);color:#f2c51b;text-transform:uppercase;letter-spacing:.02em}.sh-spd{display:flex;align-items:baseline;gap:6px;margin:2px 0}.sh-mph{font:400 40px/1 var(--display,Impact),Impact,sans-serif}.sh-spd small{color:#bdb9ae}.sh-kmh{margin-left:auto;color:#bdb9ae}' +
+      '.sh-bar{position:relative;height:6px;background:#2a2b2e;border-radius:3px;margin:4px 0 6px}.sh-bar span{position:absolute;left:0;top:0;bottom:0;width:0;background:#f2c51b;border-radius:3px}.sh-bar em{position:absolute;top:-3px;width:2px;height:12px;background:#f4f1e8;opacity:.6}' +
+      '.sh-rows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px}.sh-rows div{display:flex;flex-direction:column}.sh-rows small{color:#9f9b90;font-size:11px;text-transform:uppercase}.sh-rows b{font-size:15px}.sh-rows b.pb{color:#2fe05a}' +
+      '@media (max-height:540px){#stripHud{top:6px;padding:6px 10px}.sh-mph{font-size:28px}.sh-rows b{font-size:13px}}';
+    document.head.appendChild(st); document.body.appendChild(d);
+    return (this.hud = d);
+  },
+  onStrip(x, y) { const X = x / MPC, Y = y / MPC; return X > STRIP.x0 - 12 && X < STRIP.x1 + 2 && Y > STRIP.y0 - 2 && Y < STRIP.y1 + 2; },
+  fmt(t) { return t == null ? '–' : t.toFixed(2) + ' s'; },
+  rows(R, B) {
+    const pb = (k, v, lower = true) => (v != null && B && (B[k] == null || (lower ? v < B[k] - 1e-6 : v > B[k] + 1e-6)) ? ' class="pb"' : '');
+    const cell = (label, k, val, txt, lower) => `<div><small>${label}</small><b${pb(k, val, lower)}>${txt}</b></div>`;
+    const mph = (v) => (v == null ? '–' : Math.round(v * 0.0224) + ' mph');
+    return [cell('React', 'rt', R.rt, this.fmt(R.rt)), cell('0-60', 's60', R.s60, this.fmt(R.s60)), cell('0-100', 's100', R.s100, this.fmt(R.s100)), cell('Top', 'top', R.top, mph(R.top), false),
+      cell('1/4 mile', 'qm', R.qm, this.fmt(R.qm)), cell('Trap', 'qmv', R.qmv, mph(R.qmv), false), cell('1 km', 'km', R.km, this.fmt(R.km)), cell('1 mile', 'mi', R.mi, this.fmt(R.mi))].join('');
+  },
+  update(dt) {
+    const p = Game.player, c = p && p.inCar;
+    const H = this.el(), here = c && this.onStrip(c.x, c.y) && Game.mode === 'play';
+    if (!here) { if (this.st !== 'idle' && this.st !== 'done') this.finish(c, 'left'); H.classList.remove('on'); if (this.st === 'done' && (this.t += dt) > 8) this.st = 'idle'; return; }
+    H.classList.add('on');
+    const v = Math.hypot(c.vx || 0, c.vy || 0), X = c.x / MPC - STRIP.start, B = this.load()[c.type] || null, now = Game.realTime;
+    const lights = H.querySelectorAll('.sh-tree i'), g = H.querySelector('.sh-tree b'), msg = (s) => { H.querySelector('.sh-msg').textContent = s; };
+    let lit = 0, grn = false, red = false;
+    if (this.st === 'idle' || this.st === 'done') {
+      if (X < 0 && X > -40 && v < 40 && Math.abs(c.y / MPC - STRIP.cy) < 7.5) { this.st = 'stage'; this.t = 0; this.jump = false; this.res = { type: c.type }; this.top = 0; }
+      else msg(X < 0 ? 'Stop behind the line to start a run' : this.st === 'done' ? (this.res && this.res.pbs ? `New best: ${this.res.pbs}` : 'Run complete') : 'Turn round: runs start at the west end');
+    }
+    if (this.st === 'stage') {
+      this.t += dt; lit = Math.min(3, Math.floor(this.t / 0.5));
+      msg(this.t < 0.4 ? 'Staged. Hold it...' : 'Wait for green');
+      if (X > 0.2 || v > 60) { this.jump = true; red = true; }
+      if (this.t >= 2.0) { this.st = 'run'; this.green = now; this.res.jump = this.jump; this.launch = null; this.ev = {}; if (this.jump) UI.toast('Red light: you jumped the start.', 2); }
+      if (X < -45 || Math.abs(c.y / MPC - STRIP.cy) > 8) this.st = 'idle';
+    }
+    if (this.st === 'run') {
+      lit = 3; grn = !this.jump; red = this.jump;
+      const R = this.res;
+      if (R.rt == null && X > 0.3) { R.rt = Math.max(0, now - this.green); this.launch = now; }
+      const t = this.launch != null ? now - this.launch : 0;
+      if (this.launch != null) {
+        const mph = v * 0.0224;
+        this.top = Math.max(this.top, v); R.top = this.top;
+        if (R.s60 == null && mph >= 60) R.s60 = t;
+        if (R.s100 == null && mph >= 100) R.s100 = t;
+        if (R.qm == null && X >= STRIP.qm) { R.qm = t; R.qmv = v; }
+        if (R.km == null && X >= STRIP.km) R.km = t;
+        if (R.mi == null && X >= STRIP.mile) { R.mi = t; R.miv = v; this.finish(c, 'mile'); }
+      }
+      msg(this.launch == null ? 'GO GO GO' : `${t.toFixed(2)} s · ${Math.max(0, X).toFixed(0)} m`);
+      if (this.launch != null && (v < 30 && t > 2)) this.finish(c, 'stopped');
+    }
+    if (this.st === 'done') { lit = 3; grn = !(this.res && this.res.jump); red = !!(this.res && this.res.jump); }
+    lights.forEach((e, i) => e.classList.toggle('on', i < lit && !grn));
+    g.classList.toggle('on', grn); g.classList.toggle('red', red);
+    H.querySelector('.sh-mph').textContent = String(Math.round(v * 0.0224));
+    H.querySelector('.sh-kmh').textContent = `${Math.round(v * 0.036)} km/h`;
+    H.querySelector('.sh-bar span').style.width = `${clamp(X / STRIP.mile, 0, 1) * 100}%`;
+    if (this.res) H.querySelector('.sh-rows').innerHTML = this.rows(this.res, B); else H.querySelector('.sh-rows').innerHTML = B ? this.rows(B, null) : '';
+  },
+  finish(c, why) {
+    if (this.st !== 'run' || !this.res) { this.st = 'idle'; return; }
+    this.st = 'done'; this.t = 0;
+    const R = this.res; if (!c || R.rt == null) return;
+    const all = this.load(), B = all[R.type] || (all[R.type] = {}), pbs = [];
+    if (!R.jump) {
+      for (const [k, lower, label] of [['s60', true, '0-60'], ['s100', true, '0-100'], ['qm', true, '1/4 mile'], ['km', true, '1 km'], ['mi', true, '1 mile'], ['top', false, 'top speed'], ['qmv', false, 'trap speed'], ['rt', true, 'reaction']]) {
+        const v = R[k]; if (v == null) continue;
+        if (B[k] == null || (lower ? v < B[k] : v > B[k])) { B[k] = v; if (k !== 'rt' && k !== 'qmv') pbs.push(label); }
+      }
+      this.save();
+    }
+    R.pbs = pbs.join(', ');
+    const name = CAR_TYPES[R.type] ? CAR_TYPES[R.type].name : 'that';
+    if (R.mi != null) UI.toast(`${name}: the mile in ${R.mi.toFixed(2)} s at ${Math.round(R.miv * 0.0224)} mph, top ${Math.round(R.top * 0.0224)} mph${pbs.length ? ' · new best ' + pbs.join(', ') : ''}`, 4);
+    else if (R.qm != null) UI.toast(`${name}: quarter mile ${R.qm.toFixed(2)} s at ${Math.round(R.qmv * 0.0224)} mph${pbs.length ? ' · new best ' + pbs.join(', ') : ''}`, 3.5);
+    if (R.jump) UI.toast('Red-lit run: times shown, but not counted for bests.', 3);
+  },
+  /* the start lights in the world, as glowing particles */
+  draw() {
+    const L = STRIP.lights; if (!L || !Game.player) return;
+    if (Cam.dist(L[0][0], L[0][1], L[0][2]) > 30000) return;
+    const lit = this.st === 'stage' ? Math.min(3, Math.floor(this.t / 0.5)) : this.st === 'run' || this.st === 'done' ? 3 : 0, grn = (this.st === 'run' || this.st === 'done') && !(this.res && this.res.jump), red = (this.st === 'run' || this.st === 'done') && this.res && this.res.jump;
+    L.forEach(([x, y, z], i) => {
+      const on = i < 3 ? lit > i && !grn : grn || red, col = i < 3 ? (on ? rgba(255, 178, 26, 255) : rgba(50, 40, 20, 255)) : red ? rgba(255, 59, 48, 255) : on ? rgba(47, 224, 90, 255) : rgba(20, 50, 28, 255);
+      PQ.part(x, y, z, 11, 0, 0, 0, 0, col, 255, 0);
+      if (on) PQ.part(x - 2, y, z, 34, 0, 0, 0, 0, col, TEX.L.glow, 1);
+    });
+  },
+};
+{
+  const _frameS = Game.frame;
+  Game.frame = function (dt) { _frameS.call(this, dt); try { Strip.update(dt); } catch (e) { console.error('strip', e); } };
+  const _odraw = PQ.odraw;
+  PQ.odraw = function (R3) { try { Strip.draw(); } catch (e) { /* lights are decoration */ } if (_odraw) _odraw.call(this, R3); };
+}
+
+/* ---- 24u_pname.js ---- */
+/* ================= Your name =================
+   Typed into the box on the main menu and kept with the settings. The player answers to it everywhere the game would
+   say "Gary": the kill feed, what people shout at you, dialogue (including your own lines), banners and toasts. */
+const PName = {
+  get() { const n = (Settings.pname || '').trim(); return n || 'Gary'; },
+  custom() { return !!(Settings.pname || '').trim(); },
+  sub(s) { if (typeof s !== 'string' || !this.custom()) return s; const n = this.get(); return s.replace(/\bGary\b/g, n); },
+  clean(v) { return String(v || '').replace(/[<>{}\\]/g, '').replace(/\s+/g, ' ').trimStart().slice(0, 18); },
+  apply() { const p = Game.player; if (p) p.name = this.get(); const h = document.getElementById('hudName'); if (h) h.textContent = this.custom() ? this.get() : 'Gaius “Gary”'; },
+  init() {
+    const el = document.getElementById('pName'); if (!el) return;
+    el.value = Settings.pname || ''; this.apply();
+    el.addEventListener('input', () => { const v = this.clean(el.value); if (v !== el.value) el.value = v; Settings.pname = v.trim(); saveSettings(); this.apply(); });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.blur(); e.stopPropagation(); });
+    el.addEventListener('keyup', (e) => e.stopPropagation());
+  },
+};
+{
+  const _mk = Game.makePlayer;
+  Game.makePlayer = function (...a) { const p = _mk.apply(this, a); if (p) PName.apply(); return p; };
+  const _bubble = FX.bubble;
+  FX.bubble = function (f, s, dur) { return _bubble.call(this, f, PName.sub(s), dur); };
+  for (const k of ['feed', 'toast']) { const o = UI[k]; UI[k] = function (msg, ...r) { return o.call(this, PName.sub(msg), ...r); }; }
+  const _banner = UI.banner;
+  UI.banner = function (t1, t2, ...r) { return _banner.call(this, PName.sub(t1), PName.sub(t2), ...r); };
+  const _dlg = UI.dialogue;
+  UI.dialogue = function (D) {
+    const r = _dlg.call(this, D);
+    if (D && D.lines && PName.custom()) { const n = document.getElementById('dlgName'), t = document.getElementById('dlgText'); if (n) n.textContent = PName.sub(n.textContent); if (t) t.textContent = PName.sub(t.textContent); }
+    return r;
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => PName.init()); else PName.init();
 }
 
 /* ---- 25_main.js ---- */
