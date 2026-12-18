@@ -3374,9 +3374,20 @@ const CITY = {
   },
   bin(X, Y) { const b = MESH.get(X, Y), g = MAT('white', hexc('#1f2a24')), g2 = MAT('white', hexc('#2b3a30')); MESH.cyl(b, X, Y, 0, 10, 22, g2, 10); MESH.cyl(b, X, Y, 10, 95, 24, g, 10, false, 27); MESH.cyl(b, X, Y, 70, 78, 27.6, MAT('white', hexc('#c9a54a')), 10, false); MESH.cyl(b, X, Y, 95, 101, 29, g2, 10); MESH.blob(b, X, Y, 101, 26, 26, 12, g2, () => 0.5); MAP.addCircle(X, Y, 28, 110, 'metal'); },
   postbox(X, Y) {
-    const b = MESH.get(X, Y), red = MAT('white', hexc('#c8102e'));
-    MESH.cyl(b, X, Y, 0, 18, 29, MAT('white', hexc('#111')), 12); MESH.cyl(b, X, Y, 18, 138, 25, red, 12); MESH.cyl(b, X, Y, 138, 148, 28.5, red, 12); MESH.blob(b, X, Y, 148, 27, 27, 17, red, () => 0.5);
-    MESH.obox(b, X + 24.5, Y, 112, 117, 1.6, 11, 0, MAT('white', hexc('#111'))); MESH.obox(b, X + 24.6, Y, 80, 100, 0.8, 9, 0, MAT('white', hexc('#e8e2d0')));
+    /* a Royal Mail pillar box: black plinth, red column, a moulded band under an overhanging cap with a domed top and a
+       finial; the posting slot under its rain hood, the white collection plate, the door with its keyhole, the cypher */
+    const b = MESH.get(X, Y), red = MAT('white', hexc('#c8102e')), blk = MAT('white', hexc('#141414')), gold = MAT('white', hexc('#d4a640'));
+    MESH.cyl(b, X, Y, 0, 7, 31, blk, 16); MESH.cyl(b, X, Y, 7, 16, 30, blk, 16, true, 26.5);
+    MESH.cyl(b, X, Y, 16, 126, 25.5, red, 16, false);
+    MESH.cyl(b, X, Y, 126, 131, 25.5, red, 16, false, 27.5); MESH.cyl(b, X, Y, 131, 136, 27.5, red, 16, false);
+    MESH.cyl(b, X, Y, 136, 143, 30, red, 16, true);
+    let z = 143; for (let k = 0; k < 5; k++) { const a0 = k / 5 * Math.PI / 2, a1 = (k + 1) / 5 * Math.PI / 2, z1 = 143 + Math.sin(a1) * 15; MESH.cyl(b, X, Y, z, z1, 27.5 * Math.cos(a0) + 0.5, red, 16, k === 4, 27.5 * Math.cos(a1) + 0.5); z = z1; }
+    MESH.cyl(b, X, Y, 157, 160, 6, red, 8, true, 5); MESH.cyl(b, X, Y, 160, 166, 3.5, red, 8, true, 1.5);
+    MESH.obox(b, X + 24.8, Y, 113, 116.5, 1.6, 11, 0, blk); MESH.obox(b, X + 26, Y, 116.5, 120, 2.6, 13, 0, red);
+    MESH.obox(b, X + 24.9, Y, 92, 106, 1.0, 8, 0, MAT('white', hexc('#ece6d4')));
+    MESH.obox(b, X + 24.8, Y, 28, 86, 1.2, 10, 0, red);
+    MESH.obox(b, X + 25.8, Y, 58, 62, 0.6, 1.2, 0, blk);
+    MESH.obox(b, X + 25.8, Y, 70, 80, 0.6, 5, 0, gold);
     MAP.addCircle(X, Y, 28, 165, 'metal'); MAP.pois.push({ kind: 'postbox', x: X, y: Y });
   },
   phonebox(X, Y, yaw) {
@@ -3399,14 +3410,26 @@ const CITY = {
     MAP.pois.push({ kind: 'phonebox', x: X, y: Y });
   },
   busStop(X, Y, nx, ny, name) {
-    const b = MESH.get(X, Y), frame = MAT('white', hexc('#2b3036')), glass = { l: TEX.L.white, c: hexc('#5a6b78'), m: 0, s: 0 };
-    const tx = -ny, ty = nx, cx = X - nx * 80, cy = Y - ny * 80;
-    MESH.obox(b, cx - nx * 70, cy - ny * 70, 0, 230, Math.abs(nx) > 0.5 ? 3 : 170, Math.abs(nx) > 0.5 ? 170 : 3, 0, glass);
-    MESH.obox(b, cx, cy, 230, 245, Math.abs(nx) > 0.5 ? 80 : 180, Math.abs(nx) > 0.5 ? 180 : 80, 0, frame);
-    for (const k of [-170, 170]) MESH.cyl(b, cx + tx * k - nx * 70, cy + ty * k - ny * 70, 0, 232, 5, frame, 4);
-    MESH.obox(b, cx - nx * 55, cy - ny * 55, 45, 52, Math.abs(nx) > 0.5 ? 18 : 120, Math.abs(nx) > 0.5 ? 120 : 18, 0, MAT('wood', hexc('#7a5a3a')));
-    MESH.cyl(b, X + tx * 220, Y + ty * 220, 0, 280, 5, frame, 4);
-    MESH.cyl(b, X + tx * 220, Y + ty * 220, 265, 268, 30, { l: TEX.L.white, c: hexc('#d4202a'), m: 4, s: 0 }, 10);
+    /* a modern shelter: framed glass back and one glass end, a lit advert panel at the other end, a flat roof with a
+       fascia, a perch seat and a timetable case; the stop's flag on its own post at the kerb */
+    const b = MESH.get(X, Y), frame = MAT('white', hexc('#2b3036')), metal = MAT('white', hexc('#8a9096')), glass = { l: TEX.L.white, c: hexc('#5a6b78'), m: 0, s: 0 };
+    const lit = { l: TEX.L.white, c: hexc('#f2efe0'), m: 4, s: 0 }, tx = -ny, ty = nx, cx = X - nx * 80, cy = Y - ny * 80, ax = Math.abs(nx) > 0.5;
+    const box = (a, t, hn, ht, z0, z1, M) => MESH.obox(b, cx + nx * a + tx * t, cy + ny * a + ty * t, z0, z1, ax ? hn : ht, ax ? ht : hn, 0, M);
+    box(-70, 0, 1.2, 168, 16, 226, glass);
+    for (const z of [10, 226]) box(-70, 0, 3, 171, z, z + 6, frame);
+    for (const t of [-170, -57, 57, 170]) box(-70, t, 3, 3, 0, 234, frame);
+    for (const t of [-170, 170]) box(70, t, 3, 3, 0, 234, frame);
+    box(-25, 170, 45, 1.2, 16, 226, glass); for (const z of [10, 226]) box(-25, 170, 45, 3, z, z + 6, frame); box(20, 170, 3, 3, 0, 234, frame);
+    box(-2, -170, 58, 9, 30, 222, frame); box(-2, -170, 54, 9.6, 40, 214, lit);
+    box(5, 0, 88, 184, 234, 242, frame); box(93, 0, 3, 184, 232, 250, frame); box(-83, 0, 3, 184, 232, 246, frame);
+    box(-54, 20, 10, 100, 62, 66, metal); for (const t of [-70, 110]) box(-64, t, 2, 2, 40, 66, metal);
+    box(-67, 95, 1.5, 24, 118, 168, lit); box(-67.5, 95, 1.6, 26, 116, 170, frame);
+    MESH.cyl(b, X + tx * 220, Y + ty * 220, 0, 290, 4.5, frame, 6);
+    MESH.obox(b, X + tx * 220, Y + ty * 220, 230, 286, ax ? 24 : 1, ax ? 1 : 24, 0, MAT('white', hexc('#f4f4ee')));
+    MESH.hcyl(b, X + tx * 218, Y + ty * 218, 268, X + tx * 222, Y + ty * 222, 268, 13, MAT('white', hexc('#d4202a')), 14);
+    MESH.hcyl(b, X + tx * 217.5, Y + ty * 217.5, 268, X + tx * 222.5, Y + ty * 222.5, 268, 8, MAT('white', hexc('#f4f4ee')), 14);
+    MESH.obox(b, X + tx * 220, Y + ty * 220, 245, 249, ax ? 20 : 2.6, ax ? 2.6 : 20, 0, MAT('white', hexc('#1f3f8f')));
+    MESH.obox(b, X + tx * 220, Y + ty * 220, 150, 190, ax ? 12 : 3, ax ? 3 : 12, 0, lit);
     MAP.addBox(Math.min(cx - nx * 72 - tx * 172, cx - nx * 68 + tx * 172), Math.min(cy - ny * 72 - ty * 172, cy - ny * 68 + ty * 172), Math.max(cx - nx * 72 - tx * 172, cx - nx * 68 + tx * 172), Math.max(cy - ny * 72 - ty * 172, cy - ny * 68 + ty * 172), 245, 'glass');
     MAP.pois.push({ kind: 'busstop', x: X, y: Y, name, nx, ny });
   },
@@ -9469,14 +9492,14 @@ function jDuct(B, L, d, s, m) {
   for (let k = 0; k <= N; k++) {
     const u = k / N, x = (d.f0 + (d.f1 - d.f0) * u) * L, w = d.w + ((d.w1 ?? d.w) - d.w) * Math.pow(u, 0.8), h = d.h + ((d.h1 ?? d.h) - d.h) * Math.pow(u, 0.8);
     const e = (d.e0 ?? 4) + ((d.e1 ?? d.e0 ?? 4) - (d.e0 ?? 4)) * u, zc = d.z + ((d.z1 ?? d.z) - d.z) * u;
-    let r = seRing(x, s * d.y, zc, w, h, e);
-    if (k === 0) r = r.map(([px, py, pz]) => [px + (d.rake || 0) * (pz - d.z) + (d.sweep || 0) * (Math.abs(py) - Math.abs(d.y)), py, pz]);
+    let r = seRing(x, s * (d.y || 0), zc, w, h, e);
+    if (k === 0) r = r.map(([px, py, pz]) => [px + (d.rake || 0) * (pz - d.z) + (d.sweep || 0) * (Math.abs(py) - Math.abs((d.y || 0))), py, pz]);
     R.push(r);
   }
   R.reverse();
   B.loft(R, () => m, null, null);
   /* the mouth: an inner funnel down to a dark recessed face */
-  const mouth = R[R.length - 1], lip = mouth.map(([px, py, pz]) => [px - 45, s * d.y + (py - s * d.y) * 0.8, d.z + (pz - d.z) * 0.8]), back = [mouth[0][0] - 2000, s * d.y, d.z];
+  const mouth = R[R.length - 1], lip = mouth.map(([px, py, pz]) => [px - 45, s * (d.y || 0) + (py - s * (d.y || 0)) * 0.8, d.z + (pz - d.z) * 0.8]), back = [mouth[0][0] - 2000, s * (d.y || 0), d.z];
   B.loft([mouth, lip], () => vm('#2a2d30'), null, null, back);
   B.poly(lip, vm('#0c0d0e'), back);
   return R;
@@ -9528,6 +9551,7 @@ function buildJetSpec(type, T) {
   /* paint: base colour from the vehicle, plus camouflage patches and a lighter belly */
   const cm = S.camo ? S.camo.cols.map((h) => vm(h)) : [], belly = S.belly ? vm(S.belly) : null, sc = S.camo ? S.camo.scale || 260 : 1;
   const paint = (p, side) => {
+    if (S.paintFn) { const m = S.paintFn(p, side); if (m) return m; }
     if (belly && side < 0) return belly;
     if (S.camo) {
       const n = camoN(p[0] / sc, p[1] / sc, p[2] / sc, 3) * 0.7 + camoN(p[0] / sc * 2.3, p[1] / sc * 2.3, p[2] / sc * 2.3, 7) * 0.3, th = S.camo.th || [0.4, 0.6];
@@ -9593,6 +9617,8 @@ function buildJetSpec(type, T) {
     if (I.body) for (const s of [-1, 1]) { const [f, r] = I.body, [ry, , , cz] = jAt(S.st, f); insignia(B, I.kind, [f * L, s * ry, cz], [0, s, 0], [0, 0, 1], r, 1.2); }
     if (I.flash) for (const [fn, , r] of fins) { if (fn.down) continue; for (const side of [1, -1]) I.flash.forEach((h, k) => { const u0 = 0.3 + k * 0.16, u1 = u0 + 0.16, v0 = 0.3, v1 = 0.62, g = side > 0 ? r.top : r.bot, n = surfN(r, (u0 + u1) / 2, (v0 + v1) / 2, side), pt = (u, v) => vadd(g(u, v), n, 1.0); B.poly([pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1)], insM(h), r.mid((u0 + u1) / 2, (v0 + v1) / 2)); }); }
   }
+  /* anything particular to this aircraft (pods, splitters, smoke pods) */
+  if (S.extra) S.extra(B, L, { paint, wing, fins, ducts });
   /* cockpit */
   const eye = jEye(S, L); jetCockpit(B, eye[0], eye[2]);
   /* where things attach */
@@ -9748,7 +9774,7 @@ const JET_SPECS = {
     name: 'J-10C Vigorous Dragon', flag: 'China', L: 1690, W: 975, H: 520, col: '#aab3b9', maxSp: 9500, vTO: 3500, acc: 1750, turn: 1.22,
     spec: {
       st: [[0.5, 2, 2, 2, 152, 0], [0.45, 20, 20, 18, 152, 0], [0.38, 36, 36, 30, 152, 0], [0.3, 44, 48, 38, 154, 0.1], [0.2, 50, 54, 42, 156, 0.2], [0.1, 56, 50, 48, 154, 0.2], [-0.05, 62, 48, 50, 152, 0.1], [-0.25, 58, 46, 46, 152, 0], [-0.4, 50, 40, 42, 152, 0], [-0.46, 46, 38, 38, 152, 0], [-0.5, 44, 36, 36, 152, 0]],
-      ducts: [{ z: 86, w: 48, h: 32, f0: 0.21, f1: -0.03, w1: 34, h1: 24, z1: 104, e0: 4, e1: 3, rake: -0.35 }],
+      ducts: [{ y: 0, z: 86, w: 48, h: 32, f0: 0.21, f1: -0.03, w1: 34, h1: 24, z1: 104, e0: 4, e1: 3, rake: -0.35 }],
       panels: [
         { main: true, q: [[0.04, 60], [-0.31, 487], [-0.35, 487], [-0.4, 60]], z0: 130, z1: 126, t0: 18, t1: 5 },
         { q: [[0.21, 46], [0.085, 200], [0.055, 200], [0.1, 46]], z0: 160, z1: 164, t0: 8, t1: 4, nv: 2 },
@@ -18104,6 +18130,471 @@ Game.consume = function (name, fx) {
   if (fx && fx.repair && near && car.soft) SoftBody.reset(car);
   return _consumeSoft.call(this, name, fx);
 };
+
+/* ---- 24q_refmodels.js ---- */
+/* ================= Models redrawn from reference: proportions and features taken from the real things =================
+   Typhoon and Hawk (RAF Muddleton), the five tanks, the Type 45 destroyer, the jet ski and speedboat.
+   Sizes are the game's own (the vehicles keep their lengths); shapes follow published dimensions and the features
+   each one is known by. */
+
+/* ---------- Eurofighter Typhoon FGR4 ('fighter') ----------
+   15.96 m long, 10.95 m span, 5.28 m tall. Long slim nose, canards just ahead of and below the cockpit,
+   a 'smiling' chin intake split down the middle, a cranked 53-degree delta wing with pods on the tips,
+   one big swept fin, two engines side by side. All-over light grey with toned-down roundels. */
+const TYPHOON = {
+  st: [[0.5, 3, 3, 3, 166, 0], [0.47, 17, 17, 15, 167, 0], [0.42, 29, 30, 26, 169, 0], [0.36, 38, 39, 34, 171, 0.1], [0.3, 44, 47, 40, 174, 0.15],
+    [0.23, 49, 54, 46, 177, 0.2], [0.16, 54, 56, 52, 178, 0.25], [0.08, 62, 50, 58, 176, 0.3], [-0.02, 72, 46, 60, 173, 0.3], [-0.15, 78, 44, 56, 171, 0.3],
+    [-0.28, 82, 42, 50, 169, 0.25], [-0.4, 84, 40, 46, 167, 0.2], [-0.46, 84, 38, 43, 166, 0.1], [-0.5, 82, 36, 40, 166, 0]],
+  ducts: [{ y: 0, z: 106, w: 58, h: 30, f0: 0.17, f1: -0.16, w1: 74, h1: 34, z1: 122, e0: 5, e1: 4, rake: -0.4 }],
+  panels: [
+    /* the delta: 53 degrees on the leading edge, a nearly straight trailing edge */
+    { main: true, q: [[0.07, 70], [-0.308, 540], [-0.385, 540], [-0.455, 70]], z0: 150, z1: 145, t0: 22, t1: 6, nu: 5, nv: 4 },
+    /* the canards */
+    { q: [[0.335, 44], [0.215, 214], [0.193, 214], [0.262, 44]], z0: 163, z1: 166, t0: 8, t1: 3, nv: 2 },
+  ],
+  fins: [{ z: 206, q: [[-0.215, 0], [-0.393, 245], [-0.468, 245], [-0.482, 0]], t0: 15, t1: 5 }],
+  noz: [{ y: 42, z: 165, r: 38, f0: -0.47, f1: -0.53, col: '#4a4642' }],
+  canopy: { r: 0.115, f: 0.3, w: 38, h: 47, frames: [0.22] },
+  ins: { kind: 'uk', wing: [0.42, 0.62], wr: 44, wingBoth: true, body: [0.02, 22] },
+  pitot: 46,
+  gear: [[0.27, 0], [-0.13, 118], [-0.13, -118]], gz: 112, pyl: [[-0.17, 250], [-0.17, -250], [-0.23, 365], [-0.23, -365]], pz: 138,
+  extra(B, L) {
+    const dark = vm('#24272b'), grey = VM.paint;
+    /* the splitter down the middle of the intake mouth, and the boundary-layer gap above it */
+    B.box(0.17 * L - 50, -1.5, 78, 0.17 * L + 4, 1.5, 134, dark);
+    B.box(0.155 * L, -50, 134, 0.175 * L, 50, 137, dark);
+    /* wingtip electronic-warfare pods: rounded tubes with a dark radome at each end */
+    for (const s of [-1, 1]) {
+      const y = s * 546, z = 145;
+      B.cyl([-0.4 * L, y, z], [-0.3 * L, y, z], 9, grey, 10, null, null, 9);
+      B.cyl([-0.3 * L, y, z], [-0.27 * L, y, z], 9, dark, 10, null, dark, 3);
+      B.cyl([-0.43 * L, y, z], [-0.4 * L, y, z], 4, dark, 10, dark, null, 9);
+    }
+    /* the air-to-air refuelling probe fairing on the right of the cockpit, and the cannon port in the right wing root */
+    B.cyl([0.2 * L, 40, 205], [0.31 * L, 40, 203], 5, grey, 8, null, dark, 3);
+    B.box(0.0 * L, 66, 140, 0.03 * L, 72, 150, dark);
+    /* formation lights and a blade aerial on the spine */
+    for (const s of [-1, 1]) B.box(0.1 * L, s * 53 - 0.5, 186, 0.14 * L, s * 53 + 0.5, 190, vm('#c8e060', { em: 160, grp: 6 }));
+    B.box(0.02 * L, -1, 220, 0.05 * L, 1, 236, dark);
+    /* a small fin flash near the top of the fin, red leading */
+    ['#c8102e', '#f4f4f0', '#1f3f8f'].forEach((h, k) => { for (const s of [-1, 1]) B.box(-0.43 * L - k * 13, s * 3.4 - 0.6, 380, -0.43 * L - k * 13 + 13, s * 3.4 + 0.6, 412, vm(h)); });
+  },
+};
+
+/* ---------- BAE Hawk T1 ('hawk'), Red Arrows ----------
+   11.2 m long, 9.4 m span, 4.0 m tall. A tandem two-seater under one long canopy with the back seat raised,
+   D-shaped intakes at the wing roots, a low wing with a little dihedral, a tailplane set low with anhedral,
+   one fin and a single small nozzle. Gloss red with white flashes and a smoke pod under the belly. */
+const HAWK = {
+  st: [[0.5, 2, 2, 2, 126, 0], [0.47, 11, 11, 10, 126, 0], [0.42, 22, 22, 19, 127, 0], [0.35, 33, 36, 28, 130, 0.05], [0.26, 40, 48, 33, 133, 0.1],
+    [0.16, 45, 58, 37, 136, 0.15], [0.07, 49, 62, 40, 137, 0.15], [-0.03, 53, 54, 42, 136, 0.15], [-0.15, 50, 48, 41, 135, 0.1],
+    [-0.28, 42, 42, 36, 135, 0.05], [-0.4, 33, 37, 31, 135, 0], [-0.47, 27, 33, 28, 135, 0], [-0.5, 25, 31, 27, 135, 0]],
+  ducts: [{ y: 51, z: 132, w: 15, h: 27, f0: 0.07, f1: -0.16, w1: 6, h1: 20, e0: 2.6, e1: 3, rake: -0.12 }],
+  panels: [
+    { main: true, q: [[0.02, 48], [-0.152, 470], [-0.232, 470], [-0.225, 48]], z0: 106, z1: 122, t0: 21, t1: 7, nu: 5, nv: 4 },
+    /* low tailplane, drooping out */
+    { q: [[-0.335, 26], [-0.43, 214], [-0.475, 214], [-0.47, 26]], z0: 116, z1: 88, t0: 8, t1: 4, nv: 2 },
+  ],
+  fins: [{ z: 166, q: [[-0.22, 0], [-0.385, 182], [-0.455, 182], [-0.492, 0]], t0: 12, t1: 5 }],
+  noz: [{ z: 134, r: 23, f0: -0.48, f1: -0.52, col: '#3e3a36' }],
+  canopy: { r: 0.03, f: 0.33, w: 37, h: 50, frames: [0.16, 0.52] },
+  ins: { kind: 'uk', body: [0.32, 15], wing: [0.42, 0.62], wr: 34, wingBoth: true },
+  pitot: 34,
+  gear: [[0.3, 0], [-0.1, 138], [-0.1, -138]], gz: 86, pyl: [[-0.11, 210], [-0.11, -210]], pz: 102,
+  /* the Red Arrows scheme: red all over, a white flash swept down each side and white under the wings */
+  paintFn(p, side) {
+    const x = p[0] / 1200, ay = Math.abs(p[1]), z = p[2];
+    if (ay < 75 && x > -0.46 && x < 0.4 && Math.abs(z - (133 + x * 8)) < 9) return HAWK_WHITE;
+    if (side < 0 && ay > 90 && z < 130) return HAWK_WHITE;
+    return null;
+  },
+  extra(B, L) {
+    const dark = vm('#2a2c30');
+    /* the smoke pod under the belly, where a gun pod would go */
+    B.cyl([0.14 * L, 0, 76], [0.18 * L, 0, 76], 4, dark, 10, dark, null, 12);
+    B.cyl([0.18 * L, 0, 76], [-0.12 * L, 0, 76], 12, vm('#9a1020'), 12, null, null, 12);
+    B.cyl([-0.12 * L, 0, 76], [-0.16 * L, 0, 76], 12, dark, 12, null, dark, 6);
+    B.box(-0.02 * L, -2, 84, 0.08 * L, 2, 96, dark);
+    /* the windscreen arch, wing fences and the tail bumper */
+    B.box(-0.47 * L, -6, 96, -0.43 * L, 6, 104, dark);
+  },
+};
+const HAWK_WHITE = vm('#f4f4f0');
+
+for (const [k, S, col] of [['fighter', TYPHOON, '#868d93'], ['hawk', HAWK, '#c8102e']]) {
+  const T = CAR_TYPES[k], fw = Math.max(...S.st.map((s) => s[1])), duct = Math.max(0, ...(S.ducts || []).map((d) => (d.y || 0) + d.w));
+  T.spec = S; T.col = col; T.seat = jEye(S, T.L); T.colW = Math.round(2 * Math.max(fw, duct) + 60);
+}
+
+/* ---------- tanks ----------
+   What makes a tank read as a tank: a real track (links with pads and guide horns wrapped round the wheels), paired road
+   wheels on a toothed drive sprocket at the back and an idler at the front, armoured skirts in panels, a hull with an
+   upper and lower glacis and chamfered edges, a turret with sloped cheeks, stowage, sights, smoke dischargers and a gun
+   with its thermal sleeve, fume extractor and muzzle sensor. Per type:
+   Challenger 2: boxy turret, big stowage bins, the commander's sight on a mast, two fuel drums on the back.
+   M1A2: low flat turret with a huge bustle rack, remote weapon station.  Leopard 2A7: arrowhead turret front, bins.
+   T-90M: rounded turret covered in reactive armour, slat cage at the back, no return rollers, rubber side flaps.
+   Type 99A: wedge armour on a long turret, stowage, muzzle brake. */
+const TANK_REF = {
+  challenger: { ret: 4, skirtN: 6, heavy: 2, bins: true, voss: true, drums: true, mrs: true, bands: 4 },
+  abrams: { ret: 2, skirtN: 7, heavy: 2, rack: true, crows: true, mrs: true, bands: 3 },
+  leopard: { ret: 4, skirtN: 6, heavy: 2, bins: true, mrs: true, bands: 3, wedge: true },
+  t90: { ret: 0, rubber: true, eraHull: true, cage: true, bands: 2 },
+  type99: { ret: 3, skirtN: 6, heavy: 1, bins: true, eraHull: true, bands: 2 },
+};
+/* convex hull of points in (x, z) */
+function hull2(P) {
+  const p = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+/* walk a closed polygon at a fixed pitch */
+function resampleLoop(P, step) {
+  const seg = P.map((p, i) => { const q = P[(i + 1) % P.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]); }), tot = seg.reduce((a, b) => a + b, 0), n = Math.max(8, Math.round(tot / step)), out = [];
+  let i = 0, acc = 0;
+  for (let k = 0; k < n; k++) {
+    const d = k / n * tot; while (acc + seg[i] < d) { acc += seg[i]; i = (i + 1) % P.length; }
+    const t = (d - acc) / (seg[i] || 1), p = P[i], q = P[(i + 1) % P.length]; out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+  }
+  return out;
+}
+function buildTank2(type) {
+  const D = TANKS[type], X = TANK_REF[type] || {}, tk = D.tk, L = D.L, hw = D.W / 2, tw = tk.trackW, th = tk.trackH, deck = tk.deck, hi = hw - tw;
+  const B = new VB(), Tb = new VB(), Gb = new VB();
+  const paint = VM.paint, steel = vm('#3d3c37'), link = vm('#34322d'), pad = vm('#161614'), rubber = vm('#131312'), dark = vm('#1b1c19'), glass = VM.glass;
+  const bag = [vm('#6b6447'), vm('#58573f'), vm('#4c5038')], grille = vm('#222320');
+  /* ---- running gear ---- */
+  const R = tk.wheelR, zw = R + 7, n = tk.wheels, rs = th * 0.4, ri = th * 0.34, xs = -L / 2 + rs + 6, xi = L / 2 - ri - 10, zs = th * 0.55, zi = th * 0.6;
+  const x0w = xs + rs + R * 0.7, x1w = xi - ri - R * 0.55, wx = []; for (let i = 0; i < n; i++) wx.push(x0w + (x1w - x0w) * i / (n - 1));
+  const rr = 10, rz = th - 7 - rr, rx = []; for (let i = 0; i < (X.ret || 0); i++) rx.push(x0w + (x1w - x0w) * (i + 0.5) / X.ret);
+  const circ = (cx, cz, r, out) => { for (let k = 0; k < 24; k++) { const a = k / 24 * TAU; out.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]); } };
+  const pts = [];
+  for (const x of wx) circ(x, zw, R + 3.5, pts);
+  circ(xs, zs, rs + 3.5, pts); circ(xi, zi, ri + 3.5, pts);
+  for (const x of rx) circ(x, rz, rr + 3.5, pts);
+  if (!rx.length) for (const x of wx) circ(x, zw, R + 3.5, pts);
+  const loop = resampleLoop(hull2(pts), 15), cxz = loop.reduce((a, p) => [a[0] + p[0] / loop.length, a[1] + p[1] / loop.length], [0, 0]);
+  for (const s of [-1, 1]) {
+    const yc = s * (hw - tw / 2);
+    loop.forEach((p, i) => {
+      const q = loop[(i + 1) % loop.length], mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2, a = Math.atan2(q[1] - p[1], q[0] - p[0]), len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      let nx = -Math.sin(a), nz = Math.cos(a); if (nx * (mx - cxz[0]) + nz * (mz - cxz[1]) < 0) { nx = -nx; nz = -nz; }
+      B.obox(mx, yc, mz, len * 0.46, tw / 2, 3.2, a, 0, link);
+      B.obox(mx + nx * 3.8, yc, mz + nz * 3.8, len * 0.16, tw / 2 - 2, 1.6, a, 0, pad);
+      B.obox(mx - nx * 6, yc, mz - nz * 6, 2.6, 2.6, 3.4, a, 0, steel);
+    });
+    /* paired road wheels either side of the guide horns */
+    const wheel = (x, z, r, yA, yB, face) => {
+      B.cyl([x, yA, z], [x, yB, z], r, rubber, 16, rubber, rubber);
+      const yo = Math.abs(yA) > Math.abs(yB) ? yA : yB, sg = Math.sign(yo) || 1;
+      B.cyl([x, yo, z], [x, yo + sg * 1.2, z], r * 0.8, face, 16, face, face);
+      B.cyl([x, yo + sg * 1.2, z], [x, yo + sg * 5, z], r * 0.3, steel, 10, steel, steel, r * 0.24);
+      for (let k = 0; k < 6; k++) { const t = k / 6 * TAU; B.box(x + Math.cos(t) * r * 0.5 - 1.5, yo + sg * 1.2 - 0.5, z + Math.sin(t) * r * 0.5 - 1.5, x + Math.cos(t) * r * 0.5 + 1.5, yo + sg * 2.6, z + Math.sin(t) * r * 0.5 + 1.5, dark); }
+    };
+    const yO = s * (hw - 1), yM1 = s * (hw - tw / 2 + 5), yM2 = s * (hw - tw / 2 - 5), yI = s * (hi + 1);
+    for (const x of wx) { wheel(x, zw, R, yO, yM1, paint); wheel(x, zw, R, yM2, yI, steel); }
+    wheel(xi, zi, ri, yO, yM1, steel); wheel(xi, zi, ri, yM2, yI, steel);
+    for (const x of rx) B.cyl([x, yO, rz], [x, yI, rz], rr, steel, 10, dark, dark);
+    /* the drive sprocket with its teeth */
+    B.cyl([xs, yO, zs], [xs, yI, zs], rs * 0.86, steel, 16, paint, steel);
+    for (let k = 0; k < 13; k++) { const t = k / 13 * TAU; for (const yy of [yM1, yM2]) B.obox(xs + Math.cos(t) * (rs - 1), yy, zs + Math.sin(t) * (rs - 1), 4, 2.5, 5.5, t, 0, steel); }
+    B.cyl([xs, yO, zs], [xs, yO + s * 6, zs], rs * 0.35, dark, 10, dark, dark);
+    /* skirts in panels (thick armour ones at the front), or rubber flaps on the T-90 */
+    const zs0 = th * 0.38, zs1 = th + 12, ysk = s * (hw + 4);
+    if (X.skirtN) {
+      const xa = -L / 2 + 26, xb = L / 2 - 30, w = (xb - xa) / X.skirtN;
+      for (let k = 0; k < X.skirtN; k++) {
+        const heavy = k >= X.skirtN - (X.heavy || 0), t = heavy ? 9 : 3.5, a0 = xa + k * w + 1.2, a1 = xa + (k + 1) * w - 1.2;
+        B.box(a0, ysk - (s > 0 ? 0 : t), zs0 + (heavy ? -6 : 0), a1, ysk + (s > 0 ? t : 0), zs1, paint);
+        B.box(a0, ysk - 1, zs0 - 9, a1, ysk + 1, zs0 + (heavy ? -6 : 0), rubber);
+        for (const xx of [a0 + 10, a1 - 10]) B.box(xx - 2, ysk + s * (heavy ? 9 : 3.5) - 0.6, zs1 - 9, xx + 2, ysk + s * (heavy ? 9.8 : 4.3), zs1 - 5, dark);
+      }
+    } else if (X.rubber) {
+      for (let k = 0; k < 10; k++) { const a0 = -L / 2 + 40 + k * (L - 70) / 10 + 2, a1 = a0 + (L - 70) / 10 - 4; B.box(a0, ysk - 1, zs0 + 14, a1, ysk + 1, zs1, rubber); }
+      for (let k = 0; k < 4; k++) { const a0 = L / 2 - 190 + k * 42; B.box(a0, ysk - (s > 0 ? 0 : 12), zs1 - 50, a0 + 38, ysk + (s > 0 ? 12 : 0), zs1 + 4, paint); }
+    }
+    /* front mudguards */
+    B.poly([[L / 2 - 10, s * hw, th + 6], [L / 2 - 10, s * hi, th + 6], [L / 2 + 14, s * hi, th - 6], [L / 2 + 14, s * hw, th - 6]], paint, [L / 2, s * (hw - tw / 2), th + 40], paint);
+  }
+  /* ---- hull: lofted cross-sections from the back plate to the nose, with chamfered top edges ---- */
+  const xg = L / 2 - tk.glacis, belly = 44, spz = th + 6;
+  const topAt = (x) => (x <= xg ? deck : deck + (th + 16 - deck) * (x - xg) / (L / 2 - 8 - xg)), botAt = (x) => (x <= L / 2 - 95 ? belly : belly + (spz - 2 - belly) * (x - (L / 2 - 95)) / 87);
+  const ring = (x, back) => {
+    const t = topAt(x), b = Math.min(botAt(x), spz - 2), c = Math.min(12, (t - spz) * 0.4), rb = back ? 10 : 0;
+    return [[x, hi, b], [x, hi, spz], [x, hw, spz], [x + rb, hw, t - c], [x + rb, hw - c, t], [x + rb, -hw + c, t], [x + rb, -hw, t - c], [x, -hw, spz], [x, -hi, spz], [x, -hi, b]];
+  };
+  const hx = [-L / 2 + 12, -L / 2 + 40, xg - 2, xg + (L / 2 - 8 - xg) * 0.5, L / 2 - 8];
+  B.loft(hx.map((x, i) => ring(x, i === 0)), () => paint, paint, paint);
+  /* engine deck louvres, driver's hatch and periscopes, lights with guards, towing eyes */
+  for (let k = 0; k < 9; k++) { const x = -L / 2 + 50 + k * 18; B.box(x, -hi * 0.85, deck - 1, x + 10, hi * 0.85, deck + 3, grille); }
+  B.box(-L / 2 + 50, -hi * 0.88, deck, -L / 2 + 216, -hi * 0.86, deck + 5, dark); B.box(-L / 2 + 50, hi * 0.86, deck, -L / 2 + 216, hi * 0.88, deck + 5, dark);
+  const dh = xg + 28, dz = topAt(dh);
+  B.cyl([dh, 0, dz - 4], [dh, 0, dz + 6], 30, paint, 12, null, steel);
+  for (const y of [-26, -9, 9, 26]) B.obox(dh + 34, y, topAt(dh + 34) + 4, 4, 6.5, 5, 0, 0, glass);
+  for (const s of [-1, 1]) {
+    const yl = s * (hw - 26), xl = L / 2 - 26, zl = topAt(xl) - 6;
+    B.box(xl - 6, yl - 12, zl - 10, xl + 8, yl + 12, zl + 4, dark); B.box(xl + 7.5, yl - 9, zl - 7, xl + 9, yl + 9, zl + 1, vm('#fff3cf', { em: 255, grp: 1 }));
+    B.cyl([xl + 10, yl - 15, zl - 12], [xl + 10, yl - 15, zl + 8], 1.2, steel, 4); B.cyl([xl + 10, yl + 15, zl - 12], [xl + 10, yl + 15, zl + 8], 1.2, steel, 4);
+    B.cyl([L / 2 - 14, s * hi * 0.55, spz - 18], [L / 2 + 6, s * hi * 0.55, spz - 18], 6, steel, 8);
+    B.cyl([-L / 2 + 6, s * hi * 0.55, 70], [-L / 2 - 12, s * hi * 0.55, 70], 6, steel, 8);
+    B.box(-L / 2 + 8, s * (hw - 30) - 8, deck - 26, -L / 2 + 10, s * (hw - 30) + 8, deck - 16, vm('#b01010', { em: 200, grp: 2 }));
+  }
+  /* reactive armour on the glacis (T-90, Type 99) */
+  if (X.eraHull) { const ga = Math.atan2(th + 16 - deck, L / 2 - 8 - xg); for (let r = 0; r < 3; r++) for (let k = -4; k <= 4; k++) { const x = xg + 26 + r * 32; B.obox(x, k * 36, topAt(x) + 3, 14, 15, 4.5, ga, 0, paint); } }
+  /* Challenger: two drums on the back plate, the exhaust grille on the left */
+  if (X.drums) for (const s of [-1, 1]) { B.cyl([-L / 2 + 2, s * 40, deck - 30], [-L / 2 + 2, s * 150, deck - 30], 28, paint, 14); B.cyl([-L / 2 + 2, s * 40, deck - 30], [-L / 2 + 2, s * 44, deck - 30], 29, dark, 14); B.box(-L / 2 + 10, s * 30 - 3, deck - 62, -L / 2 + 14, s * 160 + 3, deck - 56, steel); }
+  B.box(-L / 2 + 30, -hw - 1, spz + 20, -L / 2 + 120, -hw + 1, spz + 46, grille);
+  /* ---- turret: undercut base, full outline at the cheeks, the roof drawn in ---- */
+  const T = tk.turret, top = T.h, P = T.pts, cen = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]);
+  const tr = (k, z, pull = 0) => P.map(([x, y]) => [cen[0] + (x - cen[0]) * k - (x > cen[0] ? pull : 0), cen[1] + (y - cen[1]) * k, z]);
+  Tb.loft([tr(0.93, 0), tr(1, top * 0.42), tr(T.top, top, 6)], () => paint, paint, paint);
+  /* roof: commander's cupola with vision blocks, loader's hatch, sights */
+  const [cx, cy] = T.cupola || tk.cupola, [sx, sy] = tk.sight;
+  Tb.cyl([cx, cy, top - 2], [cx, cy, top + 18], 33, paint, 16, null, steel);
+  for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; Tb.obox(cx + Math.cos(a) * 31, cy + Math.sin(a) * 31, top + 10, 3, 6, 4, 0, a, glass); }
+  Tb.cyl([cx, cy, top + 18], [cx, cy, top + 24], 26, steel, 14);
+  Tb.cyl([cx + 46, -cy, top - 2], [cx + 46, -cy, top + 7], 27, paint, 14, null, steel); Tb.box(cx + 20, -cy - 3, top + 7, cx + 72, -cy + 3, top + 10, steel);
+  Tb.box(sx - 24, sy - 20, top - 2, sx + 22, sy + 20, top + 30, paint);
+  Tb.poly([[sx + 22, sy - 16, top + 4], [sx + 22, sy + 16, top + 4], [sx + 30, sy + 16, top + 26], [sx + 30, sy - 16, top + 26]], glass, [sx, sy, top + 14]);
+  for (const s of [-1, 1]) Tb.box(sx + 20, sy + s * 20 - 1, top + 2, sx + 34, sy + s * 20 + 1, top + 30, paint);
+  /* the commander's panoramic sight on its little mast (Challenger), or a remote weapon station (Abrams) */
+  if (X.voss) { Tb.cyl([cx - 30, cy - 56, top - 2], [cx - 30, cy - 56, top + 40], 9, paint, 10); Tb.box(cx - 48, cy - 72, top + 40, cx - 10, cy - 40, top + 72, paint); Tb.box(cx - 10.5, cy - 68, top + 46, cx - 9, cy - 44, top + 66, glass); }
+  if (X.crows) { Tb.box(cx - 30, cy - 22, top + 24, cx + 30, cy + 22, top + 54, paint); Tb.box(cx + 30, cy - 12, top + 30, cx + 40, cy + 12, top + 48, glass); Tb.cyl([cx + 10, cy + 26, top + 42], [cx + 130, cy + 26, top + 42], 3.5, dark, 8); Tb.box(cx - 20, cy + 20, top + 34, cx + 20, cy + 34, top + 50, dark); }
+  else if (tk.mg) { Tb.cyl([cx + 30, -cy, top + 7], [cx + 30, -cy, top + 30], 2.5, steel, 6); Tb.cyl([cx + 10, -cy, top + 32], [cx + 100, -cy, top + 32], 3, dark, 8); Tb.box(cx + 6, -cy - 6, top + 24, cx + 34, -cy + 6, top + 40, dark); Tb.box(cx + 34, -cy - 9, top + 22, cx + 40, -cy - 6, top + 42, steel); }
+  /* smoke grenade dischargers, five a side on the front corners */
+  if (tk.smoke) for (const s of [-1, 1]) {
+    const fp = P.reduce((b, p) => (p[0] > cen[0] && Math.sign(p[1]) === s && Math.abs(p[1]) > Math.abs(b[1]) ? p : b), [0, 0]), bx = fp[0] - 30, by = fp[1] * 0.98;
+    Tb.box(bx - 14, by - s * 4, top * 0.6, bx + 14, by + s * 8, top * 0.72, dark);
+    for (let k = 0; k < 5; k++) { const a = s * (0.5 + k * 0.16), o = [bx - 10 + k * 5, by + s * 4, top * 0.74]; Tb.cyl(o, [o[0] + Math.cos(a) * 24, o[1] + Math.sin(a) * 24, o[2] + 14], 4.8, paint, 8, paint, vm('#0a0a0a')); }
+  }
+  /* stowage: bins on the cheeks and back, a bustle rack full of bags, or a slat cage */
+  const back = P.reduce((m, p) => Math.min(m, p[0]), 0), wid = P.reduce((m, p) => Math.max(m, Math.abs(p[1])), 0);
+  if (X.bins) {
+    for (const s of [-1, 1]) Tb.box(back + 30, s * (wid - 2) - (s > 0 ? 0 : 30), top * 0.18, back + 150, s * (wid - 2) + (s > 0 ? 30 : 0), top * 0.9, paint);
+    Tb.box(back - 42, -wid * 0.8, top * 0.16, back + 2, wid * 0.8, top * 0.88, paint);
+    for (let k = 0; k < 3; k++) Tb.sph([back - 20, -wid * 0.5 + k * wid * 0.5, top * 0.96], 22, 34, 14, bag[k], 8);
+  }
+  if (X.rack) {
+    const rx0 = back - 70, z0 = top * 0.2, z1 = top * 0.95;
+    for (const z of [z0, z1]) { Tb.cyl([rx0, -wid, z], [rx0, wid, z], 2, steel, 5); for (const s of [-1, 1]) Tb.cyl([rx0, s * wid, z], [back + 20, s * wid, z], 2, steel, 5); }
+    for (let k = -3; k <= 3; k++) Tb.cyl([rx0, k * wid / 3, z0], [rx0, k * wid / 3, z1], 1.6, steel, 4);
+    for (let k = 0; k < 5; k++) Tb.sph([rx0 + 36, -wid * 0.75 + k * wid * 0.37, top * 0.6], 30, 26, 26, bag[k % 3], 8);
+  }
+  if (X.cage) { const cx0 = back - 60; for (let k = -5; k <= 5; k++) Tb.box(cx0 - 1, k * wid / 5 - 1.5, top * 0.1, cx0 + 1, k * wid / 5 + 1.5, top * 1.02, steel); for (const z of [top * 0.12, top * 0.55, top]) Tb.box(cx0 - 2, -wid, z - 1.5, cx0 + 2, wid, z + 1.5, steel); for (const s of [-1, 1]) Tb.box(cx0, s * wid - 1.5, top - 1.5, back + 10, s * wid + 1.5, top + 1.5, steel); }
+  /* reactive armour on the turret (T-90: blocks on the cheeks and roof front; Type 99: the wedge) */
+  if (tk.era === 'wedge') for (const s of [-1, 1]) Tb.poly([[300, 0, top * 0.95], [170, s * 110, top * 0.95], [170, s * 110, top * 0.2]], paint, [100, 0, top * 0.5]);
+  if (tk.era === true) for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const a = (0.12 + i * 0.13) * s, r = 154; Tb.obox(Math.cos(a) * r, Math.sin(a) * r, top * 0.6, 16, 24, 14, 0, a, paint); Tb.obox(Math.cos(a) * (r - 40), Math.sin(a) * (r - 40), top + 5, 18, 24, 5, 0, a, paint); }
+  /* whip aerials at the back */
+  for (const s of [-1, 1]) { Tb.cyl([back + 30, s * wid * 0.7, top], [back + 30, s * wid * 0.7, top + 8], 4, dark, 6); Tb.cyl([back + 30, s * wid * 0.7, top + 8], [back + 30, s * wid * 0.7, top + 210], 0.8, dark, 4); }
+  /* ---- gun: canvas-covered mantlet, barrel with a banded thermal sleeve, fume extractor, muzzle sensor ---- */
+  const g = tk.gun, canvas = vm('#5a5c44');
+  Gb.loft([[-24, 44, 32], [10, 44, 32], [44, 26, 22]].map(([x, w, h]) => [[x, -w, -h], [x, w, -h], [x, w, h], [x, -w, h]]), () => canvas, canvas, canvas);
+  Gb.cyl([40, 0, 0], [96, 0, 0], g.r + 4, paint, 14, paint, null, g.r + 3);
+  Gb.cyl([96, 0, 0], [g.L, 0, 0], g.r + 2.2, paint, 14, null, null, g.r + 1.2);
+  const nb = X.bands || 3; for (let k = 1; k <= nb; k++) { const x = 96 + (g.L - 96) * k / (nb + 1); Gb.cyl([x - 4, 0, 0], [x + 4, 0, 0], g.r + 3.6, steel, 14); }
+  const ex = g.L * g.evac; Gb.loft([[ex - 20, g.r + 2], [ex, g.r + 8.5], [ex + 62, g.r + 8.5], [ex + 82, g.r + 2]].map(([x, r]) => { const Rr = []; for (let k = 0; k < 14; k++) { const t = k / 14 * TAU; Rr.push([x, Math.cos(t) * r, Math.sin(t) * r]); } return Rr; }), () => paint);
+  Gb.cyl([g.L - 24, 0, 0], [g.L, 0, 0], g.r + 2.8, paint, 14);
+  if (X.mrs) { Gb.box(g.L - 30, -4, g.r + 2, g.L - 12, 4, g.r + 9, dark); }
+  if (g.brake) { Gb.box(g.L - 40, -g.r - 8, -g.r - 4, g.L + 4, g.r + 8, g.r + 4, dark); }
+  Gb.cyl([g.L - 1, 0, 0], [g.L + 0.5, 0, 0], g.r - 1.5, vm('#050505'), 12);
+  Gb.cyl([36, 30, -6], [46, 30, -6], 3, dark, 6);
+  return { B, Tb, Gb, meta: { eye: [T.x + cx, cy, deck + top + 70] } };
+}
+{
+  const _getT2 = Models.get;
+  Models.get = function (type) {
+    if (this.B[type] !== undefined || !TANKS[type] || !TANK_REF[type]) return _getT2.call(this, type);
+    if (!GLX.gl) return null;
+    let r;
+    try { r = buildTank2(type); } catch (e) { console.error('tank ' + type, e); return _getT2.call(this, type); }
+    const o = this.make(r.B, 8); o.turret = this.make(r.Tb, 8).ext; o.gun = this.make(r.Gb, 8).ext; o.meta = r.meta; this.B[type] = o; return o;
+  };
+}
+
+/* ---------- Type 45 destroyer ('warship') ----------
+   152 m long and 21 m wide in life. From the bow: the 4.5-inch gun in its faceted house, the 48-cell missile silo,
+   a bridge with windows all round, then the tall enclosed pyramid foremast with the SAMPSON radar on top (two flat
+   arrays back to back), a big forward funnel, the main mast carrying the long-range radar, a smaller aft funnel,
+   the hangar and a flight deck big enough for a Chinook. Clean, sloped superstructure with the boats behind doors. */
+function frustum(B, a, b, m) {
+  /* a and b are [x0, x1, halfWidth, z] rectangles, a below b */
+  const rc = ([x0, x1, w, z]) => [[x0, -w, z], [x1, -w, z], [x1, w, z], [x0, w, z]];
+  B.loft([rc(a), rc(b)], () => m, m, m);
+}
+function buildType45(T) {
+  const B = new VB(), L = T.L, hw = T.W / 2, grey = VM.paint, deckM = vm('#585e63'), dark = VM.dark, light = vm('#c4c9cc'), white = vm('#e8e8e2'), deckA = 420, deckF = 560;
+  hullLoft(B, L, hw, -T.draft, 40, deckF, deckA, (i, j, fc) => (j === 3 ? deckM : fc[2] < -10 ? vm('#6a2a24') : fc[2] < 30 ? dark : grey), 18);
+  const dz = (x) => HULL_DECK(L, x, deckA, deckF), hwAt = (x) => HULL_W(L, hw, x);
+  hullNumber(B, L, hw, '35', L * 0.37, dz(L * 0.37) - 290, 210, vm('#f4f4f0'));
+  /* forecastle: breakwater ahead of the gun, the missile silo between gun and bridge */
+  const gx = L * T.gunX;
+  for (const s of [-1, 1]) B.poly([[gx + 340, 0, dz(gx + 340)], [gx + 160, s * 330, dz(gx + 160)], [gx + 160, s * 330, dz(gx + 160) + 70], [gx + 340, 0, dz(gx + 340) + 70]], grey, [gx, 0, dz(gx) + 30], grey);
+  B.box(1560, -270, dz(1560) - 4, 1960, 270, dz(1960) + 12, grey);
+  vlsGrid(B, 1580, -250, 6, 8, 62, dz(1960) + 12, vm('#4a4f54'));
+  /* the long superstructure from hangar to bridge, sides leaning in */
+  const zTop = 1100, xs0 = -2150, xs1 = 1500;
+  slopeBlock(B, xs0, xs1, 470, 420, dz(xs0) - 20, zTop, grey, 30);
+  B.box(xs1 - 30, -430, dz(xs1) + 300, xs1 + 4, 430, dz(xs1) + 320, dark);
+  /* bridge with wings, windows all round (the eye position matches the seat) */
+  const eye = shipBridge(B, 900, 1500, -330, 330, zTop, 1400, grey);
+  for (const s of [-1, 1]) { B.box(1180, s * 330, zTop, 1440, s * 500, zTop + 22, grey); B.box(1180, s * 498, zTop + 22, 1440, s * 500, zTop + 110, grey); }
+  /* the foremast: a tall enclosed pyramid, a gallery, then SAMPSON's twin arrays on a turntable */
+  frustum(B, [560, 960, 300, zTop], [760, 880, 85, 2300], grey);
+  frustum(B, [700, 940, 150, 1700], [700, 940, 150, 1720], dark);
+  B.box(690, -170, 1690, 950, 170, 1700, grey);
+  B.cyl([820, 0, 2300], [820, 0, 2330], 80, light, 16);
+  B.loft([[2330, 60, 150], [2440, 150, 170], [2580, 56, 140]].map(([z, d, w]) => [[820 - d, -w, z], [820 + d, -w, z], [820 + d, w, z], [820 - d, w, z]]), () => light, light, light);
+  for (const s of [-1, 1]) B.poly([[820 + s * 149, -156, 2450], [820 + s * 149, 156, 2450], [820 + s * 66, 128, 2566], [820 + s * 66, -128, 2566]], vm('#aab0b4'), [820, 0, 2450]);
+  B.cyl([820, 0, 2580], [820, 0, 2760], 6, grey, 6); B.box(810, -70, 2700, 830, 70, 2712, grey);
+  B.box(1500, -14, 1400, 1520, 14, 1412, vm('#ff3020', { em: 255, grp: 6 }));
+  /* forward funnel: broad, faceted, black-capped */
+  frustum(B, [120, 560, 230, zTop], [200, 500, 150, 1560], grey);
+  frustum(B, [200, 500, 150, 1560], [220, 480, 136, 1600], dark);
+  /* main mast with the long-range radar turning on top (drawn live from T.radar) */
+  frustum(B, [-560, -200, 200, zTop], [-430, -330, 60, 1760], grey);
+  B.box(-470, -120, 1640, -290, 120, 1652, grey);
+  /* aft funnel */
+  frustum(B, [-1080, -760, 170, zTop], [-1040, -800, 120, 1380], grey);
+  frustum(B, [-1040, -800, 120, 1380], [-1030, -810, 110, 1410], dark);
+  /* Phalanx on sponsons either side, 30 mm guns abreast the funnel */
+  for (const s of [-1, 1]) {
+    B.box(-260, s * 420, zTop - 10, -40, s * 520, zTop, grey);
+    B.cyl([-150, s * 470, zTop], [-150, s * 470, zTop + 90], 46, white, 12); B.sph([-150, s * 470, zTop + 120], 46, 46, 44, white, 10); B.cyl([-110, s * 470, zTop + 60], [40, s * 470, zTop + 60], 6, dark, 6);
+    B.box(250, s * 420, zTop - 10, 420, s * 500, zTop, grey); B.box(300, s * 440, zTop, 380, s * 490, zTop + 50, grey); B.cyl([380, s * 465, zTop + 28], [520, s * 465, zTop + 28], 4, dark, 6);
+  }
+  /* boat bays: doors open in the side, an orange sea boat in each */
+  for (const s of [-1, 1]) {
+    const y = s * (470 - 34), z0 = dz(-700) + 160;
+    B.box(-920, y - 3, z0, -440, y + 3, z0 + 260, vm('#2a2d30'));
+    B.box(-880, s * 470 - 60, z0 + 30, -480, s * 470 + 10 * s - 10, z0 + 110, vm('#e8641a'));
+  }
+  /* hangar door, and the flight deck with its markings and nets */
+  const hz = dz(xs0);
+  B.box(xs0 - 4, -330, hz, xs0 - 1, 330, 980, vm('#5e6469'));
+  for (let z = hz + 60; z < 980; z += 60) B.box(xs0 - 5, -330, z, xs0 - 4, 330, z + 3, dark);
+  const fx0 = -L / 2 + 30, fx1 = xs0 - 10, fz = dz(-2800) + 2;
+  B.poly([[fx0, -hwAt(fx0) + 20, fz], [fx1, -hwAt(fx1) + 20, fz], [fx1, hwAt(fx1) - 20, fz], [fx0, hwAt(fx0) - 20, fz]], vm('#4a4f53'), [-2800, 0, 0]);
+  B.disc([-2800, 0, fz + 1], [0, 0, 1], 300, white, 28); B.disc([-2800, 0, fz + 2], [0, 0, 1], 278, vm('#4a4f53'), 28);
+  B.box(fx0 + 40, -6, fz + 1, fx1 - 40, 6, fz + 3, white);
+  for (const s of [-1, 1]) { B.box(fx0, s * (hwAt(-2800) - 8) - 4, fz - 30, fx1, s * (hwAt(-2800) - 8) + 4, fz + 2, dark); B.box(fx0 + 20, s * (hwAt(-2800) - 30) - 3, fz + 1, fx1 - 20, s * (hwAt(-2800) - 30) + 3, fz + 3, vm('#f2c51b')); }
+  /* bow: anchors, a jackstaff; stern: the ensign staff */
+  for (const s of [-1, 1]) B.box(L * 0.42, s * (hwAt(L * 0.42) * 1.02 + 1) - 2, dz(L * 0.42) - 140, L * 0.42 + 70, s * (hwAt(L * 0.42) * 1.02 + 1) + 2, dz(L * 0.42) - 80, dark);
+  B.cyl([L * 0.5 - 140, 0, dz(L * 0.47)], [L * 0.5 - 140, 0, dz(L * 0.47) + 220], 3, dark, 5);
+  B.cyl([-L / 2 + 40, 0, deckA], [-L / 2 + 40, 0, deckA + 300], 3, dark, 5);
+  for (const s of [-1, 1]) { const x = L * 0.12, y = s * (hwAt(x) * 1.02 + 2); B.box(x - 25, y - 1, dz(x) - 60, x + 25, y + 1, dz(x) - 30, vm(s > 0 ? '#20c040' : '#d02020', { em: 200, grp: 6 })); }
+  B.box(-L / 2 + 10, -14, deckA + 20, -L / 2 + 30, 14, deckA + 40, vm('#e8e8e2', { em: 200, grp: 6 }));
+  return { B, meta: { eye: eye.slice() } };
+}
+Object.assign(CAR_TYPES.warship, { gunX: 0.31, gunZ: Math.round(HULL_DECK(7000, 7000 * 0.31, 420, 560) + 10), radar: [-380, 0, 1770, 240] });
+
+/* ---------- jet ski ----------
+   A sit-down personal watercraft: white hull, a moulded coloured top with a long saddle on a pedestal, footwells
+   either side, a hood over the engine rising to the handlebar pod, a boarding step and grab handle at the back. */
+function rRect(x, w, z0, z1, k = 0.35, n = 6) {
+  /* a cross-section in y-z at station x: flat bottom at z0, straight sides, shoulders rounded off at the top (z1) */
+  const r = Math.max(0.5, Math.min(w, (z1 - z0) * 0.95) * Math.min(1, k * 2)), R = [[x, w, z0]];
+  for (let i = 0; i <= n; i++) { const a = i / n * Math.PI / 2; R.push([x, w - r + Math.cos(a) * r, z1 - r + Math.sin(a) * r]); }
+  for (let i = 0; i <= n; i++) { const a = Math.PI / 2 + i / n * Math.PI / 2; R.push([x, -(w - r) + Math.cos(a) * r, z1 - r + Math.sin(a) * r]); }
+  R.push([x, -w, z0]);
+  return R;
+}
+function buildJetski(T) {
+  const B = new VB(), L = T.L, hw = T.W / 2, white = vm('#f2f2ee'), mat = vm('#2b2d30'), seat = vm('#1c1c1e'), dark = VM.dark, grey = vm('#8a9096');
+  hullLoft(B, L, hw, -15, 12, 40, 34, (i, j) => (j === 3 ? mat : white), 12);
+  /* coloured gunwales down each side */
+  for (const s of [-1, 1]) { const P = []; for (let k = 0; k <= 10; k++) { const x = -L / 2 + 6 + k * (L * 0.86) / 10, w = HULL_W(L, hw, x); P.push([x, s * (w - 6), 41 + Math.max(0, x) * 0.04]); } for (let k = 0; k < P.length - 1; k++) B.cyl(P[k], P[k + 1], 4.2, VM.paint, 8); }
+  /* pedestal and saddle */
+  B.loft([[-138, 15], [-110, 20], [-40, 23], [20, 22], [40, 18]].map(([x, w]) => rRect(x, w, 34, 60)), () => VM.paint, VM.paint, VM.paint);
+  B.loft([[-132, 13, 62], [-110, 18, 68], [-40, 21, 72], [14, 20, 73], [34, 15, 70]].map(([x, w, z]) => rRect(x, w, 56, z, 0.5)), () => seat, seat, seat);
+  B.loft([[-100, 18.5], [-96, 18.5]].map(([x, w]) => rRect(x, w, 56, 70, 0.5)), () => vm('#d0d4d8'));
+  /* the hood, rising to the bar pod, falling to the bow */
+  B.loft([[26, 26, 74], [56, 32, 88], [86, 31, 90], [112, 26, 78], [134, 17, 60], [148, 6, 46]].map(([x, w, z]) => rRect(x, w, 36, z, 0.45)), () => VM.paint, VM.paint, VM.paint);
+  B.loft([[64, 20, 91], [80, 22, 93], [96, 16, 86]].map(([x, w, z]) => rRect(x, w, 84, z, 0.5)), () => vm('#1d2833', { glass: 1 }));
+  /* steering column, bar and grips at the rider's hands */
+  B.cyl([82, 0, 88], [62, 0, 94], 5, dark, 8); B.box(52, -9, 90, 68, 9, 98, dark); B.box(55, -7, 97.5, 65, 7, 98.5, VM.screen);
+  B.cyl([60, -42, 92], [60, 42, 92], 2.4, grey, 8);
+  for (const s of [-1, 1]) { B.cyl([60, s * 30, 92], [60, s * 45, 92], 3.4, dark, 8); B.box(64, s * 36 - 4, 90, 70, s * 36 + 4, 92, dark); }
+  /* grab handle behind the saddle, boarding step, the jet nozzle under the stern */
+  for (const s of [-1, 1]) B.cyl([-128, s * 16, 60], [-140, s * 16, 76], 2.2, dark, 6);
+  B.cyl([-140, -16, 76], [-140, 16, 76], 2.2, dark, 6);
+  B.box(-L / 2 - 6, -34, 26, -L / 2 + 20, 34, 31, mat);
+  B.cyl([-L / 2 + 4, 0, 6], [-L / 2 - 14, 0, 6], 9, dark, 10, dark, vm('#050505'), 7);
+  B.box(-L / 2 - 2, -2, -6, -L / 2 + 40, 2, 0, dark);
+  return { B, meta: { eye: T.seat.slice() } };
+}
+
+/* ---------- speedboat ----------
+   A sports runabout: deep-V hull with a coloured topside and a rub rail, a wraparound windscreen in a chrome frame,
+   two bucket helm seats and a dash with the wheel, a bench at the back, a sun pad on the foredeck, a bow rail and
+   twin outboards with proper cowls, legs and propellers. */
+function buildSpeedboat(T) {
+  const B = new VB(), L = T.L, hw = T.W / 2, deck = 70, cream = vm('#e8e0cc'), teak = vm('#c9a77a'), chrome = VM.chrome, dark = VM.dark, blk = vm('#1b1c1e');
+  const R = hullLoft(B, L, hw, -T.draft, 20, deck + 14, deck, (i, j, fc) => (j === 3 ? teak : j === 2 || j === 4 ? (fc[2] > deck - 22 ? VM.paint : vm('#f4f4f2')) : vm('#1f3f8f')), 14);
+  /* rub rail along the sheer */
+  for (const s of [-1, 1]) for (let k = 0; k < R.length - 1; k++) { const a = R[k][s > 0 ? 3 : 4], b = R[k + 1][s > 0 ? 3 : 4]; B.cyl([a[0], a[1] + s * 1, a[2] - 4], [b[0], b[1] + s * 1, b[2] - 4], 3.4, chrome, 6); }
+  /* wraparound windscreen */
+  const ws = [[52, -104], [82, -88], [100, -52], [106, 0], [100, 52], [82, 88], [52, 104]], zb = deck + 16, zt = deck + 62, back = (p) => [p[0] - 24, p[1] * 0.93];
+  for (let k = 0; k < ws.length - 1; k++) {
+    const a = ws[k], b = ws[k + 1], at = back(a), bt = back(b);
+    B.poly([[a[0], a[1], zb], [b[0], b[1], zb], [bt[0], bt[1], zt], [at[0], at[1], zt]], VM.glass, [0, 0, deck + 30]);
+    B.cyl([at[0], at[1], zt], [bt[0], bt[1], zt], 1.8, chrome, 5);
+    B.cyl([a[0], a[1], zb], [b[0], b[1], zb], 2.4, cream, 5);
+  }
+  for (const p of [ws[0], ws[3], ws[6]]) B.cyl([p[0], p[1], zb], [back(p)[0], back(p)[1], zt], 1.8, chrome, 5);
+  /* dash and helm (the wheel sits where the driver's hands go) */
+  B.loft([[40, 26], [90, 22]].map(([x, h]) => [[x, 26, deck], [x, 92, deck], [x, 92, deck + h], [x, 26, deck + h]]), () => cream, cream, cream);
+  B.obox(82, 59, deck + 27, 10, 30, 2.5, -0.5, 0, blk);
+  for (const y of [44, 74]) B.obox(86.5, y, deck + 29, 0.6, 6, 4, -0.5, 0, VM.gauge);
+  const wc = [70, 55, deck + 40]; B.cyl([76, 55, deck + 26], wc, 1.8, dark, 5);
+  for (let k = 0; k < 10; k++) { const a0 = k / 10 * TAU, a1 = (k + 1) / 10 * TAU; B.cyl([wc[0], 55 + Math.cos(a0) * 13, wc[2] + Math.sin(a0) * 13], [wc[0], 55 + Math.cos(a1) * 13, wc[2] + Math.sin(a1) * 13], 1.4, blk, 5); }
+  for (const a of [0.5, 2.6, 4.7]) B.cyl(wc, [wc[0], 55 + Math.cos(a) * 12, wc[2] + Math.sin(a) * 12], 0.8, chrome, 4);
+  B.cyl([76, 88, deck + 26], [70, 88, deck + 42], 1.6, chrome, 5); B.box(66, 85, deck + 41, 74, 91, deck + 46, blk);
+  /* bucket seats either side, a bench across the back */
+  for (const y of [55, -55]) {
+    B.loft([[-14, 24], [36, 22]].map(([x, w]) => rRect(x, w, deck, deck + 26, 0.3).map(([px, py, pz]) => [px, py + y, pz])), () => cream, cream, cream);
+    B.loft([[-22, 24, deck + 76], [-12, 24, deck + 80]].map(([x, w, z]) => rRect(x, w, deck + 20, z, 0.4).map(([px, py, pz]) => [px - (pz - deck) * 0.12, py + y, pz])), () => cream, cream, cream);
+  }
+  B.loft([[-L / 2 + 40, hw * 0.78], [-L / 2 + 120, hw * 0.8]].map(([x, w]) => rRect(x, w, deck, deck + 28, 0.25)), () => cream, cream, cream);
+  B.loft([[-L / 2 + 30, hw * 0.8, deck + 70], [-L / 2 + 44, hw * 0.8, deck + 72]].map(([x, w, z]) => rRect(x, w, deck + 20, z, 0.3)), () => cream, cream, cream);
+  /* sun pad on the foredeck */
+  B.loft([[130, 70], [220, 60], [280, 34]].map(([x, w]) => rRect(x, w, deck + 14, deck + 26, 0.5)), () => cream, cream, cream);
+  /* bow rail and cleats */
+  for (const s of [-1, 1]) {
+    const P = []; for (let k = 0; k <= 6; k++) { const x = 140 + k * 30, w = HULL_W(L, hw, x) * 0.92; P.push([x, s * w, deck + 14 + 36]); }
+    P.push([L / 2 - 20, 0, deck + 50]);
+    for (let k = 0; k < P.length - 1; k++) B.cyl(P[k], P[k + 1], 1.6, chrome, 5);
+    for (const q of P.slice(0, -1).filter((_, i) => i % 2 === 0)) B.cyl([q[0], q[1], deck + 12], q, 1.4, chrome, 4);
+    B.box(-L / 2 + 30, s * (hw - 16) - 3, deck + 1, -L / 2 + 46, s * (hw - 16) + 3, deck + 6, chrome);
+  }
+  /* twin outboards on the transom */
+  for (const y of [-42, 42]) {
+    const x0 = -L / 2 - 8;
+    B.box(x0 - 6, y - 12, 40, x0 + 4, y + 12, deck + 10, blk);
+    B.loft([[x0 - 76, 9, 104, 118], [x0 - 70, 16, 94, 130], [x0 - 56, 20, 88, 139], [x0 - 34, 21, 86, 141], [x0 - 16, 19, 88, 136], [x0 - 6, 14, 92, 126]].map(([x, w, z0, z1]) => rRect(x, w, z0, z1, 0.5).map(([px, py, pz]) => [px, py + y, pz])), () => blk, blk, blk);
+    B.loft([[x0 - 70, 16.5], [x0 - 10, 17]].map(([x, w]) => rRect(x, w, 82, 96, 0.2).map(([px, py, pz]) => [px, py + y, pz])), () => vm('#5a5e64'), vm('#5a5e64'), vm('#5a5e64'));
+    B.loft([[x0 - 56, 9], [x0 - 22, 8]].map(([x, w]) => [[x, -w + y, -18], [x, w + y, -18], [x, w + y, 84], [x, -w + y, 84]]), () => vm('#2a2c2f'), null, null);
+    B.cyl([x0 - 74, y, -24], [x0 - 10, y, -24], 8, vm('#2a2c2f'), 10, vm('#2a2c2f'), vm('#2a2c2f'), 6);
+    B.box(x0 - 40, y - 1.5, -46, x0 - 14, y + 1.5, -30, vm('#2a2c2f'));
+    for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.4; B.obox(x0 - 80, y + Math.cos(a) * 12, -24 + Math.sin(a) * 12, 1.5, 3.5, 10, 0, 0, vm('#a8acb0')); }
+    B.cyl([x0 - 76, y, -24], [x0 - 86, y, -24], 4, vm('#a8acb0'), 8);
+  }
+  /* navigation lights */
+  B.cyl([-L / 2 + 20, 0, deck], [-L / 2 + 20, 0, deck + 110], 1.4, chrome, 4); B.sph([-L / 2 + 20, 0, deck + 114], 4, 4, 4, vm('#ffffff', { em: 200, grp: 6 }), 6);
+  for (const s of [-1, 1]) B.box(L / 2 - 70, s * 14 - 3, deck + 14, L / 2 - 60, s * 14 + 3, deck + 20, vm(s > 0 ? '#20c040' : '#d02020', { em: 200, grp: 6 }));
+  return { B, meta: { eye: T.seat.slice() } };
+}
+{
+  const BUILD = { warship: buildType45, jetski: buildJetski, speedboat: buildSpeedboat }, _getB = Models.get;
+  Models.get = function (type) {
+    if (this.B[type] !== undefined || !BUILD[type]) return _getB.call(this, type);
+    const T = CAR_TYPES[type]; if (!T || !GLX.gl) return null;
+    let r;
+    try { r = BUILD[type](T); } catch (e) { console.error('model ' + type, e); return _getB.call(this, type); }
+    const o = this.make(r.B, 24, false); o.meta = r.meta; this.B[type] = o; return o;
+  };
+}
 
 /* ---- 25_main.js ---- */
 /* ================= boot + main loop ================= */
