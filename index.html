@@ -178,6 +178,7 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
         <tr><td>Supercars</td><td>Twelve supercars and hypercars turn up in traffic, on driveways and on Dave&rsquo;s lot instead of the odd sports car. Hypercars are rarer and quicker. Big power means big wheelspin: feed the throttle in.</td></tr>
         <tr><td>Tanks</td><td>Five main battle tanks sit on the RAF parade ground. <kbd>W</kbd>/<kbd>S</kbd> drive, <kbd>A</kbd>/<kbd>D</kbd> turn on the spot. The turret swings to wherever the crosshair is pointing. Click or <kbd>Space</kbd> fires the main gun (it reloads for a few seconds), hold <kbd>Right click</kbd> for the machine gun. Bullets barely scratch it. Stealing one brings the army.</td></tr>
         <tr><td>Speed</td><td>Past 30 mph the view widens, the road blurs and the wind gets loud. Turn off screen shake in Settings if the wobble is too much.</td></tr>
+        <tr><td>Wounds</td><td>Hits land on a real body. A round or a blade through the brain, the heart, the arteries in the neck or the spinal cord kills outright (bosses just take a lot more). Lungs, liver, spleen, kidneys, stomach and guts do extra damage and bleed; a cut femoral or brachial artery bleeds out in seconds; a shattered femur hobbles and a shattered arm drops the weapon. A fatal shot plays an X-ray kill cam (any key skips it, and Settings can turn it off), and when you die the death screen shows your own X-ray and the wounds that did it.</td></tr>
         <tr><td>Crashes</td><td>Cars are soft-bodied, the way BeamNG does it: a frame of nodes and beams inside each car bends and stays bent. Hit something and the panels crumple where you hit it, the paint scrapes off, and bumpers, the bonnet, the boot, doors, mirrors, glass and wheels can come off. A bent front end pulls the steering; a lost wheel drags. Dave&rsquo;s repair straightens it all out.</td></tr>
         <tr><td>Sound</td><td>Every engine is built from its cylinders firing, in its own firing order, through its exhaust: a V8 burbles, a V12 screams, a diesel clatters, the Abrams whistles. Sounds come from where they happen: far ones arrive late (you see the flash before the bang), duller and with more echo; walls muffle them; passing cars drop in pitch; a bullet that just misses you cracks before you hear the gun. Streets echo, the beach has waves, and a closed car shuts the world out.</td></tr>
         <tr><td>Petrol</td><td>Cars burn petrol. Fill up at a petrol station (purple on the map) or Dave&rsquo;s, or carry a jerry can from the DIY shop. Crashes knock the engine, pop tyres and smash headlights: Dave fixes the lot, and tyre weld patches a flat at the roadside (<kbd>E</kbd> in the car).</td></tr>
@@ -235,6 +236,7 @@ select{min-height:44px;font:700 16px var(--ui);background:var(--sign);color:#111
       <label>Field of view <output id="oFov"></output><input type="range" id="sFov" min="60" max="100" step="1"></label>
       <label>Sword turning <select id="sLook"><option value="edge">Push to the screen edge (proper)</option><option value="easy">View follows the sword (cowardly)</option></select></label>
       <label>Blood <select id="sGore"><option value="0">Off (it&rsquo;s just mud)</option><option value="1">Normal</option><option value="2">Extra</option><option value="3">Ridiculous</option></select></label>
+      <label>X-ray kill cam <select id="sXray"><option value="fatal">Fatal shots</option><option value="all">Every kill with a wound</option><option value="off">Off</option></select></label>
       <label>Blood colour <select id="sBloodCol"><option value="red">Red</option><option value="ketchup">Ketchup</option><option value="tea">Builder&rsquo;s tea</option><option value="custard">Custard</option></select></label>
       <label>Touch controls <select id="sTouch"><option value="auto">Automatic</option><option value="on">Always on</option><option value="off">Always off</option></select></label>
       <label>Quality <select id="sQual"><option value="auto">Automatic</option><option value="high">High</option><option value="low">Low (potato)</option></select></label>
@@ -1221,7 +1223,7 @@ const IDB = (() => {
 })();
 
 const DEFAULT_SETTINGS = {
-  gore: 1, bloodColor: 'red', shake: true, dmgNums: true, touch: 'auto', quality: 'auto', tips: true, quickStart: false,
+  gore: 1, xray: 'fatal', bloodColor: 'red', shake: true, dmgNums: true, touch: 'auto', quality: 'auto', tips: true, quickStart: false,
   sens: 1, invertY: false, fov: 72, cursor: true, combatLook: 'edge',
   vol: { master: 0.9, music: 0.5, sfx: 0.9, ui: 0.7, voice: 0.85, rain: 0.45 },
 };
@@ -14324,6 +14326,7 @@ const UI = {
   bindSettings() {
     const on = (id, ev, fn) => $('#' + id).addEventListener(ev, (e) => { fn(e.target); saveSettings(); });
     on('sGore', 'change', (t) => { Settings.gore = +t.value; });
+    on('sXray', 'change', (t) => { Settings.xray = t.value; });
     on('sBloodCol', 'change', (t) => { Settings.bloodColor = t.value; });
     on('sTouch', 'change', (t) => { Settings.touch = t.value; Input.touch = !Input.touch; Input.setTouchMode(t.value === 'on' || (t.value === 'auto' && matchMedia('(pointer: coarse)').matches)); });
     on('sQual', 'change', (t) => { Settings.quality = t.value; Perf.drop = false; this.toast('Quality changes fully after a reload.'); R3.setQuality(t.value === 'auto' ? R3.quality : t.value); });
@@ -14341,7 +14344,7 @@ const UI = {
     $('#sResetYes').addEventListener('click', () => { Store.del('world'); Store.set('best', { wave: 0 }); $('#resetConfirm').hidden = true; this.toast('Saved game deleted. Fresh start.'); if (Game.mode === 'menu') this.refreshMenu(); else { Game.paused = false; this.closeAll(); this.toMenu(); } });
   },
   syncSettings() {
-    $('#sGore').value = String(Settings.gore); $('#sBloodCol').value = Settings.bloodColor; $('#sTouch').value = Settings.touch; $('#sQual').value = Settings.quality; $('#sLook').value = Settings.combatLook;
+    $('#sGore').value = String(Settings.gore); $('#sXray').value = Settings.xray || 'fatal'; $('#sBloodCol').value = Settings.bloodColor; $('#sTouch').value = Settings.touch; $('#sQual').value = Settings.quality; $('#sLook').value = Settings.combatLook;
     $('#sShake').checked = Settings.shake; $('#sNums').checked = Settings.dmgNums; $('#sTips').checked = Settings.tips; $('#sQuick').checked = !!Settings.quickStart; $('#sInv').checked = !!Settings.invertY; $('#sCursor').checked = Settings.cursor !== false;
     $('#sSens').value = Settings.sens; $('#oSens').textContent = (+Settings.sens).toFixed(2) + '×'; $('#sFov').value = Settings.fov; $('#oFov').textContent = Settings.fov + '°';
     $('#resetConfirm').hidden = true;
@@ -18594,6 +18597,336 @@ function buildSpeedboat(T) {
     try { r = BUILD[type](T); } catch (e) { console.error('model ' + type, e); return _getB.call(this, type); }
     const o = this.make(r.B, 24, false); o.meta = r.meta; this.B[type] = o; return o;
   };
+}
+
+/* ---- 24r_anatomy.js ---- */
+/* ================= Anatomy: where a wound lands, what it goes through, and whether it kills =================
+   Every hit on a person is placed on a standard body: a bullet (or blade) is followed through it and every organ or bone it
+   passes is found. Brain, heart, the neck's arteries and the spinal cord are fatal; lungs, liver, spleen, kidneys, stomach
+   and guts do extra damage and bleed; a femoral or brachial artery bleeds out fast; broken bones hobble or disarm.
+   A fatal shot by the player plays an X-ray kill cam (skippable, can be turned off); dying shows your own X-ray with the
+   wounds that did it. Units are centimetres on a body standing at the origin: x forward, y to its left, z up. */
+const ANAT_SK = {
+  head: [0, 0, 164], neck: [0, 0, 147], pelv: [0, 0, 92], shR: [0, -16, 142], shL: [0, 16, 142], elR: [1, -20, 114], elL: [1, 20, 114], haR: [5, -21, 87], haL: [5, 21, 87],
+  hiR: [0, -9, 90], hiL: [0, 9, 90], knR: [2, -10, 46], knL: [2, 10, 46], ftR: [4, -11, 4], ftL: [4, 11, 4],
+};
+const ANAT_LIMB = { armR: [['shR', 'elR'], ['elR', 'haR']], armL: [['shL', 'elL'], ['elL', 'haL']], legR: [['hiR', 'knR'], ['knR', 'ftR']], legL: [['hiL', 'knL'], ['knL', 'ftL']] };
+const ORGANS = {
+  brain: { name: 'Brain', verb: 'destroyed', c: [0.5, 0, 166], r: [8.5, 7.2, 7], col: [255, 150, 172], fatal: 'all', minStab: 22 },
+  neck: { name: 'Carotid artery', verb: 'severed', c: [1.5, 0, 151], r: [4.6, 5.2, 5], col: [255, 80, 90], fatal: 'all', minStab: 10, minCut: 14 },
+  heart: { name: 'Heart', verb: 'ruptured', c: [3.5, 2.6, 129], r: [4.3, 3.7, 5.2], col: [255, 70, 84], fatal: 'all', minStab: 10 },
+  spine: { name: 'Spinal cord', verb: 'severed', c: [-5.5, 0, 130], r: [2, 2, 17], col: [255, 232, 170], fatal: 'bullet', bone: true },
+  lumbar: { name: 'Lower spine', verb: 'shattered', c: [-5.5, 0, 103], r: [2.4, 2.4, 10], col: [255, 232, 170], mul: 1.4, bone: true, para: true },
+  lungL: { name: 'Left lung', verb: 'punctured', c: [0, 6.8, 131], r: [5.4, 5, 9.5], col: [255, 160, 178], mul: 1.6, bleed: 2.2 },
+  lungR: { name: 'Right lung', verb: 'punctured', c: [0, -6.8, 131], r: [5.4, 5, 9.5], col: [255, 160, 178], mul: 1.6, bleed: 2.2 },
+  liver: { name: 'Liver', verb: 'ruptured', c: [2, -4.5, 117], r: [5, 7.5, 4.2], col: [210, 72, 64], mul: 1.8, bleed: 2.6 },
+  stomach: { name: 'Stomach', verb: 'perforated', c: [3.5, 4.6, 116.5], r: [3.8, 4.6, 4], col: [246, 152, 112], mul: 1.35, bleed: 1.2 },
+  spleen: { name: 'Spleen', verb: 'ruptured', c: [-2.5, 8.2, 118], r: [2.4, 2, 3.4], col: [196, 62, 96], mul: 1.6, bleed: 2.2 },
+  kidneyL: { name: 'Left kidney', verb: 'punctured', c: [-5, 5.2, 111], r: [2.4, 2.2, 4], col: [196, 72, 72], mul: 1.6, bleed: 1.8 },
+  kidneyR: { name: 'Right kidney', verb: 'punctured', c: [-5, -5.2, 110], r: [2.4, 2.2, 4], col: [196, 72, 72], mul: 1.6, bleed: 1.8 },
+  guts: { name: 'Intestines', verb: 'torn open', c: [3, 0, 102], r: [5.5, 8.6, 7], col: [244, 162, 142], mul: 1.25, bleed: 1.4 },
+};
+const ORG_KEYS = Object.keys(ORGANS);
+const av = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len: (a) => Math.hypot(a[0], a[1], a[2]), norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], lerp: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t] };
+/* where a segment p0..p1 first enters an ellipsoid, as a fraction along it (or -1) */
+function ellHit(p0, p1, c, r) {
+  const a = [(p0[0] - c[0]) / r[0], (p0[1] - c[1]) / r[1], (p0[2] - c[2]) / r[2]], b = [(p1[0] - c[0]) / r[0], (p1[1] - c[1]) / r[1], (p1[2] - c[2]) / r[2]], d = av.sub(b, a);
+  const A = av.dot(d, d), B = 2 * av.dot(a, d), C = av.dot(a, a) - 1, D = B * B - 4 * A * C;
+  if (C < 0) return 0;
+  if (D < 0 || A < 1e-9) return -1;
+  const s = (-B - Math.sqrt(D)) / (2 * A);
+  return s >= 0 && s <= 1 ? s : -1;
+}
+const Anatomy = {
+  hand: 0,
+  /* the body's own axes from its joints: forward, its left, up */
+  frame(f) {
+    const J = f.J, g = (j) => [J[j * 3], J[j * 3 + 1], J[j * 3 + 2]], P = g(J_PELV), N = g(J_NECK), up = av.norm(av.sub(N, P));
+    let lf = av.sub(g(J_SHL), g(J_SHR)); lf = av.norm(av.sub(lf, [up[0] * av.dot(lf, up), up[1] * av.dot(lf, up), up[2] * av.dot(lf, up)]));
+    let fw = av.cross(lf, up);
+    if (f.upright) { const s = Math.sign(fw[0] * Math.cos(f.face) + fw[1] * Math.sin(f.face)); if (s) this.hand = s; }
+    if (this.hand < 0) fw = fw.map((v) => -v);
+    return { P, H: g(J_HEAD), fw, lf, up, g };
+  },
+  loc(F, v) { return [av.dot(v, F.fw), av.dot(v, F.lf), av.dot(v, F.up)]; },
+  /* follow one hit through the body; returns the wound */
+  wound(f, o) {
+    const F = this.frame(f), sc = f.sc || 1, type = o.type, H = [o.x, o.y, o.z ?? f.bz + 100];
+    const d = av.norm(this.loc(F, [o.dx || 0, o.dy || 0, o.dz || 0])), W = { type, part: o.part, organs: [], hits: [], mul: 1, bleed: 0, fatal: false, label: '', weapon: o.weapon ? o.weapon.name : '', by: o.from ? o.from.name : '', dir: d };
+    let q;
+    if (o.part === 'head') { q = av.add(ANAT_SK.head, this.loc(F, av.sub(H, F.H)), 1 / sc); }
+    else if (o.part === 'torso') { q = av.add(ANAT_SK.pelv, this.loc(F, av.sub(H, F.P)), 1 / sc); q[0] = clamp(q[0], -12, 12); q[1] = clamp(q[1], -14, 14); q[2] = clamp(q[2], 92, 150); }
+    else if (ANAT_LIMB[o.part]) { const [a, b] = ANAT_LIMB[o.part][o.seg || 0]; q = av.lerp(ANAT_SK[a], ANAT_SK[b], clamp(o.t ?? 0.5, 0.05, 0.95)); }
+    else return null;
+    if (type === 'blunt') { W.label = o.part === 'head' ? (o.dmg > 20 ? 'Skull fractured' : 'Concussion') : o.part === 'torso' ? (o.dmg > 18 ? 'Ribs broken' : 'Bruised ribs') : o.dmg > 18 ? 'Bone broken' : 'Bruised'; W.p0 = av.add(q, d, -6); W.p1 = q.slice(); W.q = q; W.blunt = true; return W; }
+    /* a bullet goes in and out; a blade goes so deep; a slash only opens the skin */
+    const pen = type === 'bullet' ? [26, 26] : type === 'stab' ? [5, 15] : [3, 3];
+    const p0 = av.add(q, d, -pen[0]), p1 = av.add(q, d, pen[1]); W.p0 = p0; W.p1 = p1; W.q = q;
+    if (o.part === 'head' || o.part === 'torso') {
+      for (const k of ORG_KEYS) { const O = ORGANS[k]; if (o.part === 'head' ? k !== 'brain' : k === 'brain') continue; const s = ellHit(p0, p1, O.c, O.r); if (s >= 0) W.hits.push([k, s]); }
+      W.hits.sort((a, b) => a[1] - b[1]); W.organs = W.hits.map((h) => h[0]);
+      const boss = f.brain && f.brain.boss;
+      for (const k of W.organs) {
+        const O = ORGANS[k];
+        if (O.fatal && (O.fatal === 'all' || type === 'bullet') && (type === 'bullet' || (type === 'stab' && o.dmg >= (O.minStab || 10)) || (type === 'cut' && O.minCut && o.dmg >= O.minCut))) { if (!boss) W.fatal = k; else W.mul = Math.max(W.mul, 2.2); }
+        else if (O.fatal && !W.nick) { W.nick = k; W.mul = Math.max(W.mul, 1.5); W.bleed += 2.5; }
+        W.mul = Math.max(W.mul, O.mul || 1); W.bleed += O.bleed || 0; if (O.para) W.para = true;
+      }
+      const key = W.fatal || W.organs.find((k) => ORGANS[k].mul) || W.nick || W.organs[0];
+      if (key) W.label = `${ORGANS[key].name} ${key === W.nick && !W.fatal ? 'nicked' : ORGANS[key].verb}`;
+      else if (o.part === 'head') { const low = q[2] < 160 && q[0] > 2; W.label = low ? 'Jaw shattered' : 'Skull grazed'; W.bone = low ? 'jaw' : 'skull'; W.mul = low ? 1.2 : 0.8; }
+      else if (q[2] < 98) { W.label = 'Pelvis shattered'; W.bone = 'pelvis'; W.mul = 1.3; W.down = true; }
+      else if (q[2] > 120) { W.label = 'Ribs shattered'; W.bone = 'ribs'; W.mul = 1.1; }
+      else { W.label = 'Flesh wound'; W.bleed += 0.6; }
+      W.key = key || W.bone || null;
+    } else {
+      /* limbs: the big arteries run down the inside; otherwise the bone, or just meat */
+      const leg = o.part.startsWith('leg'), upper = (o.seg || 0) === 0, r = Math.random();
+      if (type !== 'blunt' && upper && r < (leg ? 0.32 : 0.2)) { W.artery = true; W.label = leg ? 'Femoral artery severed' : 'Brachial artery severed'; W.bleed = 6; W.mul = 1.2; W.key = 'artery'; }
+      else if (r < 0.65 && type !== 'cut') { W.label = `${leg ? (upper ? 'Femur' : 'Tibia') : upper ? 'Humerus' : 'Radius and ulna'} shattered`; W.mul = 1.15; W.key = 'bone'; W.bone = 'limb'; W.crip = leg; W.drop = !leg && o.part === 'armR'; }
+      else { W.label = type === 'cut' ? 'Deep cut' : 'Flesh wound'; W.bleed = 0.8; W.key = 'flesh'; }
+    }
+    W.bleed = Math.min(6, W.bleed);
+    return W;
+  },
+};
+
+/* ---- applying it: fatal wounds kill (bosses just take a lot more), the rest multiply damage and bleed ---- */
+{
+  const _hit = Fighter.prototype.takeHit;
+  Fighter.prototype.takeHit = function (o) {
+    let W = null;
+    if (o && this.state !== 'dead' && !this.invuln && o.x !== undefined && o.cause !== 'fall' && o.cause !== 'boom' && o.cause !== 'car' && o.part) {
+      try { W = Anatomy.wound(this, o); } catch (e) { W = null; }
+      if (W) {
+        o.wound = W;
+        if (W.fatal && !this.dummy) o.dmg = Math.max(o.dmg, (this.hp + 60) / Math.max(0.05, this.mods.taken) * (o.part === 'head' && this.mods.skull ? 2 : 1));
+        else o.dmg *= W.mul;
+      }
+    }
+    _hit.call(this, o);
+    if (!W) return;
+    W.at = Game.realTime; W.hp = Math.max(0, this.hp);
+    (this.wounds || (this.wounds = [])).push(W); if (this.wounds.length > 12) this.wounds.shift();
+    if (this.state !== 'dead' && !this.dummy) {
+      if (W.bleed && !this.mods.noBleed) this.bleed = Math.min(6, this.bleed + W.bleed);
+      if (W.artery && !this.mods.noBleed) this.t.artery = 9;
+      if (W.crip && !this.crip[o.part]) { this.crip[o.part] = true; if (this.upright && !this.isPlayer) this.knockDown((o.dx || 0) * 300, (o.dy || 0) * 300); }
+      if (W.drop && !this.isPlayer && this.weapon && chance(0.5)) this.dropWeapon(true);
+      if (W.para && !this.essential) { this.crip.legR = this.crip.legL = true; W.down = true; if (this.isPlayer) FX.text(this.x, this.y, this.bz + 150, 'PARALYSED', '#ff6b5e', 18); }
+      if (W.down && this.upright) this.knockDown((o.dx || 0) * 300, (o.dy || 0) * 300);
+    }
+    if (o.from && o.from.isPlayer && W.label && !W.blunt && nearCam(o.x, o.y, 6000)) FX.text(o.x, o.y, (o.z || this.bz + 100) + 40, W.fatal ? W.label.toUpperCase() : W.label, W.fatal ? '#ff4a3a' : '#ffb08a', W.fatal ? 17 : 12);
+  };
+  const _timers = Fighter.prototype.timers;
+  Fighter.prototype.timers = function (h) { _timers.call(this, h); if (this.t.artery > 0 && this.state !== 'dead') this.bleed = Math.max(this.bleed, 5); };
+  /* a fresh life starts with no wounds */
+  const _resp = Game.respawnAt;
+  Game.respawnAt = function (...a) { const r = _resp.apply(this, a); if (this.player) this.player.wounds = []; XRay.stop(); return r; };
+}
+
+/* ================= the X-ray =================
+   Drawn in 2D from the standard body: glowing bones, see-through organs, the round's path with the bullet on it, and
+   each organ it passes ruptures in turn (cracks, fragments, blood) with its name. Kill cam: full screen, in slow motion,
+   for about three seconds. Death: a panel on the death screen, turning slowly, listing what did it. */
+const XRay = {
+  cv: null, ctx: null, dcv: null, mode: null, t0: 0, S: null, raf: 0, cd: 0, skipAt: 0,
+  canvas(id, css) { let c = document.getElementById(id); if (!c) { c = document.createElement('canvas'); c.id = id; c.style.cssText = css; (id === 'dXray' ? document.getElementById('death') : document.body).appendChild(c); } return c; },
+  scene(f, list, primary) {
+    const W = list.filter(Boolean).slice(-6), P = primary || W[W.length - 1];
+    if (!P) return null;
+    const ord = W.filter((w) => w !== P).concat([P]);
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (const w of ord) {
+      w.fx = [];
+      const keys = w.hits && w.hits.length ? w.hits : [[w.key || 'flesh', 0.5]];
+      for (const [k, s] of keys) {
+        const at = av.lerp(w.p0, w.p1, w.hits && w.hits.length ? s : 0.5), O = ORGANS[k], bone = !O || O.bone, parts = [];
+        for (let i = 0; i < 26; i++) { const v = av.norm([rnd() - 0.5, rnd() - 0.5, rnd() - 0.5]), sp = 6 + rnd() * 16; parts.push({ v: av.add(av.add([0, 0, 0], v, sp), w.dir, sp * 0.8), r: 0.5 + rnd() * 1.2, blood: i % 3 !== 0 }); }
+        const cracks = []; for (let i = 0; i < 7; i++) { const a = rnd() * TAU, pts = [[0, 0]]; let x = 0, y = 0; for (let k2 = 0; k2 < 4; k2++) { x += Math.cos(a + (rnd() - 0.5) * 0.9) * (1.2 + rnd() * 2.2); y += Math.sin(a + (rnd() - 0.5) * 0.9) * (1.2 + rnd() * 2.2); pts.push([x, y]); } cracks.push(pts); }
+        w.fx.push({ k, s, at, O, bone, parts, cracks });
+      }
+    }
+    const d = P.dir || [1, 0, 0], foc = P.fx && P.fx[P.fx.length - 1] ? (P.fx.find((e) => e.k === P.fatal) || P.fx[0]).at : P.q;
+    return { f, W: ord, P, a0: Math.atan2(d[1], d[0]) + Math.PI / 2 + 0.35, foc, name: f.name || '', blood: typeof FX !== 'undefined' && FX.col ? FX.col(true) : '160,10,16' };
+  },
+  /* ---- the kill cam ---- */
+  kill(f, o) {
+    if (Settings.xray === 'off' || !o || !o.wound || performance.now() < this.cd || this.mode === 'death') return;
+    if (Settings.xray !== 'all' && !o.wound.fatal) return;
+    const S = this.scene(f, [o.wound], o.wound); if (!S) return;
+    const dist = Game.player ? Math.round(len2(f.x - Game.player.x, f.y - Game.player.y) / 100) : 0;
+    S.title = 'X-RAY'; S.sub = `${o.weapon ? o.weapon.name : 'Bare hands'} · ${dist} m · ${f.name || 'Somebody'}`;
+    this.cd = performance.now() + 5500;
+    this.cv = this.canvas('xrayCv', 'position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none;display:none');
+    this.S = S; this.mode = 'kill'; this.t0 = performance.now(); this.cv.style.display = 'block';
+    Game.slowmo(0.05, 3.1);
+    if (nearCam(f.x, f.y, 9000)) { sfx('hitBlood', { vol: 1, rate: 0.55 }); }
+    this.listen(true); this.loop();
+  },
+  /* ---- your own X-ray on the death screen ---- */
+  death(p, o) {
+    this.stop();
+    const now = Game.realTime, list = (p.wounds || []).filter((w) => now - w.at < 45), prim = (o && o.wound) || list[list.length - 1];
+    if (!prim) return;
+    const S = this.scene(p, list.includes(prim) ? list : list.concat([prim]), prim); if (!S) return;
+    S.title = 'X-RAY'; S.sub = o && o.from && o.from !== p ? `${o.from.name}${o.from.weapon ? ', ' + o.from.weapon.name : ''}` : '';
+    if (!document.getElementById('dXrayCss')) { const st = document.createElement('style'); st.id = 'dXrayCss'; st.textContent = '#dXray{position:fixed;right:2.5vw;top:33vh;width:clamp(150px,22vw,300px);aspect-ratio:3/4;z-index:1;pointer-events:none;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 2px #1d3a52;opacity:0;transition:opacity .6s ease}@media (max-aspect-ratio:3/4){#dXray{top:31vh;right:8px;width:120px}}@media (max-height:540px){#dXray{top:18vh;right:6px;width:110px}}'; document.head.appendChild(st); }
+    this.dcv = this.canvas('dXray', '');
+    this.S = S; this.mode = 'death'; this.t0 = performance.now() + 1e9;
+    this.loop();
+  },
+  stop() {
+    cancelAnimationFrame(this.raf); this.raf = 0;
+    if (this.mode === 'kill') { this.listen(false); if (Game.slow) { Game.slow.t = 0; Game.slow.scale = 1; } }
+    if (this.cv) this.cv.style.display = 'none';
+    if (this.dcv) { this.dcv.style.opacity = '0'; }
+    this.mode = null; this.S = null;
+  },
+  onSkip: null,
+  listen(on) {
+    if (!this.onSkip) this.onSkip = () => { if (this.mode === 'kill' && performance.now() - this.t0 > 350) this.stop(); };
+    for (const ev of ['keydown', 'mousedown', 'touchstart']) (on ? addEventListener : removeEventListener)(ev, this.onSkip, true);
+  },
+  loop() {
+    cancelAnimationFrame(this.raf);
+    const step = () => {
+      if (!this.mode) return;
+      const t = (performance.now() - this.t0) / 1000;
+      if (this.mode === 'kill') {
+        if (t > 3.0 || Game.paused || Game.mode !== 'play') { this.stop(); return; }
+        const c = this.cv, dpr = Math.min(1.5, devicePixelRatio || 1), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+        if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+        const ctx = c.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const fade = Math.min(1, t / 0.18, (3.0 - t) / 0.3);
+        ctx.clearRect(0, 0, w, h); ctx.globalAlpha = Math.max(0, fade);
+        this.draw(ctx, 0, 0, w, h, t, 'kill');
+        ctx.globalAlpha = 1;
+      } else {
+        const c = this.dcv, dth = document.getElementById('death'); if (!c || !dth.classList.contains('on')) { this.stop(); return; }
+        if (!dth.classList.contains('stats-on')) { this.raf = requestAnimationFrame(step); return; }
+        if (c.style.opacity !== '1') { c.style.opacity = '1'; this.t0 = performance.now() + 250; }
+        const r = c.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), w = Math.max(10, Math.round(r.width * dpr)), h = Math.max(10, Math.round(r.height * dpr));
+        if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+        const ctx = c.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
+        this.draw(ctx, 0, 0, w, h, Math.max(0, t), 'death');
+      }
+      this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  },
+  /* ---- drawing ---- */
+  draw(ctx, X0, Y0, w, h, t, mode) {
+    const S = this.S, kill = mode === 'kill', ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+    /* backdrop: deep blue with a vignette and scan lines */
+    const bg = ctx.createRadialGradient(w / 2, h * 0.5, 0, w / 2, h * 0.5, Math.max(w, h) * 0.7);
+    bg.addColorStop(0, kill ? 'rgba(10,34,56,0.93)' : 'rgba(10,34,56,1)'); bg.addColorStop(1, kill ? 'rgba(1,5,12,0.97)' : 'rgba(1,5,12,1)');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    /* camera: orbiting the body, closing in on the wound for the kill cam */
+    const n = S.W.length, per = kill ? 1 : 0.9, tw = kill ? t : t - 0.2, a = S.a0 + (kill ? t * 0.3 : t * 0.35), el = 0.12;
+    const zoomK = kill ? ease((t - 1.4) / 1.4) : 1, focus = kill ? av.lerp(S.foc, [0, 0, S.foc[2] > 150 ? 150 : 122], zoomK * 0.7) : [0, 0, 92];
+    const D = kill ? 105 + 75 * zoomK : 300, E = [focus[0] + Math.cos(a) * Math.cos(el) * D, focus[1] + Math.sin(a) * Math.cos(el) * D, focus[2] + Math.sin(el) * D];
+    const fw = av.norm(av.sub(focus, E)), rt = av.norm(av.cross(fw, [0, 0, 1])), up = av.cross(rt, fw), fl = kill ? h * 0.95 : h * 1.55, cx = w / 2, cy = kill ? h * 0.52 : h * 0.47;
+    const P = (p) => { const v = av.sub(p, E), z = Math.max(1, av.dot(v, fw)); return [cx + av.dot(v, rt) * fl / z, cy - av.dot(v, up) * fl / z, fl / z]; };
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    /* flesh: a soft glow round the limbs, trunk and head */
+    ctx.globalCompositeOperation = 'lighter';
+    const caps = [['neck', 'pelv', 13], ['shR', 'elR', 5.2], ['elR', 'haR', 4.4], ['shL', 'elL', 5.2], ['elL', 'haL', 4.4], ['hiR', 'knR', 7], ['knR', 'ftR', 5.4], ['hiL', 'knL', 7], ['knL', 'ftL', 5.4], ['shR', 'shL', 6.5]];
+    ctx.strokeStyle = 'rgba(70,150,210,0.10)';
+    for (const [a1, b1, r] of caps) { const A = P(ANAT_SK[a1]), B = P(ANAT_SK[b1]); ctx.lineWidth = r * 2 * (A[2] + B[2]) / 2; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); }
+    { const Hh = P([0, 0, 165]); ctx.fillStyle = 'rgba(70,150,210,0.10)'; ctx.beginPath(); ctx.arc(Hh[0], Hh[1], 12.5 * Hh[2], 0, TAU); ctx.fill(); }
+    /* organs: see-through shapes; a struck one goes red and stays so */
+    const hitAt = {}; for (let i = 0; i < n; i++) { const w0 = S.W[i]; const t0 = (kill ? 0.35 : 0.25 + i * per); const dur = kill ? 0.7 : 0.45; for (const e of w0.fx) { const te = t0 + dur * (w0.hits && w0.hits.length ? e.s : 0.5); if (!hitAt[e.k] || te < hitAt[e.k]) hitAt[e.k] = te; e.t = te; } w0.t0 = t0; w0.dur = dur; }
+    const sil = (O) => { const pts = []; for (let k = 0; k < 28; k++) { const th = k / 28 * TAU, dd = av.add(av.add([0, 0, 0], rt, Math.cos(th)), up, Math.sin(th)), D2 = [dd[0] * O.r[0] * O.r[0], dd[1] * O.r[1] * O.r[1], dd[2] * O.r[2] * O.r[2]], l = Math.sqrt(av.dot(dd, D2)) || 1; pts.push(P(av.add(O.c, D2, 1 / l))); } return pts; };
+    for (const k of ORG_KEYS) {
+      const O = ORGANS[k]; if (k === 'neck') continue;
+      const ht = hitAt[k], hit = ht !== undefined && tw >= ht, fl2 = hit ? Math.max(0, 1 - (tw - ht) / 0.5) : 0, col = hit ? [255, 60, 50] : O.col;
+      const pts = sil(O);
+      ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${hit ? 0.34 + fl2 * 0.5 : k === 'spine' ? 0.0 : 0.16})`; ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${hit ? 0.9 : 0.42})`; ctx.lineWidth = Math.max(1, w / 900);
+      ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fill(); if (k !== 'spine') ctx.stroke();
+      if (k === 'guts') { ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},0.35)`; ctx.beginPath(); for (let i = 0; i <= 60; i++) { const u = i / 60, p = P([O.c[0] + 3 * Math.sin(u * 31), O.c[1] + 7.5 * Math.cos(u * 13), O.c[2] + 5.5 - u * 11]); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke(); }
+      if (k === 'brain') { ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},0.3)`; for (let j = 0; j < 5; j++) { ctx.beginPath(); for (let i = 0; i <= 16; i++) { const u = i / 16 * Math.PI, p = P([O.c[0] + Math.cos(u) * O.r[0] * 0.8, O.c[1] + (j - 2) * 2.6 + Math.sin(u * 4) * 0.8, O.c[2] + Math.sin(u) * O.r[2] * 0.75]); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke(); } }
+    }
+    /* bones */
+    const boneCol = 'rgba(205,236,255,0.7)', boneW = (z) => Math.max(1, 1.4 * z);
+    const bone = (A3, B3, r = 1.9) => { const A = P(A3), B = P(B3); ctx.lineWidth = Math.max(1, r * (A[2] + B[2])); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); for (const Q of [A, B]) { ctx.beginPath(); ctx.arc(Q[0], Q[1], r * 1.35 * Q[2], 0, TAU); ctx.fill(); } };
+    ctx.strokeStyle = boneCol; ctx.fillStyle = 'rgba(205,236,255,0.38)';
+    for (const [a1, b1] of [['shR', 'elR'], ['elR', 'haR'], ['shL', 'elL'], ['elL', 'haL'], ['hiR', 'knR'], ['knR', 'ftR'], ['hiL', 'knL'], ['knL', 'ftL']]) bone(ANAT_SK[a1], ANAT_SK[b1], a1.startsWith('hi') || a1.startsWith('kn') ? 1.5 : 1.1);
+    for (const s of [-1, 1]) { bone([1, s * 1, 92], ANAT_SK[s > 0 ? 'hiL' : 'hiR'], 1.4); bone([8, s * 2.5, 145], [0, s * 15, 143], 1.1); bone(ANAT_SK[s > 0 ? 'ftL' : 'ftR'], av.add(ANAT_SK[s > 0 ? 'ftL' : 'ftR'], [12, 0, -2]), 1.3); for (let i = 0; i < 4; i++) bone(ANAT_SK[s > 0 ? 'haL' : 'haR'], av.add(ANAT_SK[s > 0 ? 'haL' : 'haR'], [2 + i * 1.3, s * 0.5, -8]), 0.45); }
+    /* spine: vertebrae from the tail to the skull */
+    for (let i = 0; i < 24; i++) { const z = 93 + i * 2.6, x = z > 146 ? -2 : -5.5 + Math.sin((z - 93) / 54 * Math.PI) * 1.2, Q = P([x, 0, z]); ctx.beginPath(); ctx.ellipse(Q[0], Q[1], 2.1 * Q[2], 1.1 * Q[2], 0, 0, TAU); ctx.fill(); }
+    /* ribs, sternum, pelvis */
+    ctx.lineWidth = boneW(P([0, 0, 125])[2] * 0.6);
+    for (let k = 0; k < 8; k++) for (const s of [-1, 1]) {
+      const zb = 143 - k * 3.4, ry = 8.5 + 4 * Math.sqrt(Math.min(1, k / 4)), end = k > 5 ? 1.2 : 0.3; ctx.beginPath();
+      for (let i = 0; i <= 14; i++) { const ph = Math.PI - (Math.PI - end) * i / 14, p = P([1 + 8.5 * Math.cos(ph), s * ry * Math.sin(ph), zb - (Math.PI - ph) / Math.PI * 6]); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
+      ctx.stroke();
+    }
+    bone([9.4, 0, 144], [9.4, 0, 125], 1.3);
+    for (const s of [-1, 1]) { ctx.beginPath(); [[-4, 2, 100], [-2, 10, 103], [2, 11.5, 98], [4, 8, 92], [5, 2.5, 87], [-1, 2, 93]].forEach(([x, y, z], i) => { const p = P([x, s * y, z]); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.stroke(); }
+    /* skull, eye sockets, jaw */
+    { const Hc = P([0, 0, 165]); ctx.lineWidth = boneW(Hc[2] * 0.8); ctx.beginPath(); ctx.arc(Hc[0], Hc[1], 10.6 * Hc[2], 0, TAU); ctx.stroke();
+      ctx.beginPath(); [[7, -5, 158], [8.5, -3, 155], [9, 0, 154.5], [8.5, 3, 155], [7, 5, 158]].forEach(([x, y, z], i) => { const p = P([x, y, z]); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke();
+      if (av.dot(fw, [1, 0, 0]) < 0.1) { ctx.globalCompositeOperation = 'source-over'; for (const s of [-1, 1]) { const e = P([9, s * 3.6, 166]); ctx.fillStyle = 'rgba(2,8,18,0.85)'; ctx.beginPath(); ctx.arc(e[0], e[1], 2.2 * e[2], 0, TAU); ctx.fill(); } ctx.globalCompositeOperation = 'lighter'; } }
+    /* the wounds: the channel, the round (or blade) on its way, then each organ bursting as it's reached */
+    ctx.globalCompositeOperation = 'source-over';
+    for (const w0 of S.W) {
+      const u = clamp((tw - w0.t0) / w0.dur, 0, 1); if (tw < w0.t0) continue;
+      const blade = w0.type === 'stab' || w0.type === 'cut', A = P(w0.p0), tip = av.lerp(w0.p0, w0.p1, blade ? Math.min(1, u * 1.2) : u), B = P(tip);
+      ctx.strokeStyle = w0.blunt ? 'rgba(255,200,120,0.35)' : 'rgba(170,10,16,0.85)'; ctx.lineWidth = Math.max(1.5, 1.6 * B[2]); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+      if (u < 1 && !w0.blunt) {
+        if (blade) { const back = P(av.add(tip, w0.dir, -22)); ctx.strokeStyle = 'rgba(220,235,245,0.95)'; ctx.lineWidth = Math.max(2, 1.4 * B[2]); ctx.beginPath(); ctx.moveTo(back[0], back[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); }
+        else { const tail = P(av.add(tip, w0.dir, -9)), g = ctx.createLinearGradient(tail[0], tail[1], B[0], B[1]); g.addColorStop(0, 'rgba(255,220,120,0)'); g.addColorStop(1, 'rgba(255,250,220,1)'); ctx.strokeStyle = g; ctx.lineWidth = Math.max(2.5, 1.5 * B[2]); ctx.beginPath(); ctx.moveTo(tail[0], tail[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); ctx.fillStyle = '#fff6d8'; ctx.beginPath(); ctx.arc(B[0], B[1], Math.max(2, 0.9 * B[2]), 0, TAU); ctx.fill(); }
+      }
+      for (const e of w0.fx) {
+        const dt2 = tw - e.t; if (dt2 < 0) continue;
+        const C = P(e.at), k2 = Math.min(1, dt2 / 0.35), boneHit = e.bone || e.k === 'skull' || e.k === 'ribs' || e.k === 'bone' || e.k === 'jaw' || e.k === 'pelvis';
+        /* cracks spread from the hole */
+        ctx.strokeStyle = boneHit ? 'rgba(255,255,255,0.9)' : 'rgba(255,90,70,0.85)'; ctx.lineWidth = Math.max(1, 0.5 * C[2]);
+        for (const cr of e.cracks) { ctx.beginPath(); cr.forEach(([x, y], i) => { const q = [C[0] + x * C[2] * k2 * (boneHit ? 1.3 : 1), C[1] + y * C[2] * k2 * (boneHit ? 1.3 : 1)]; i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.stroke(); }
+        /* fragments and blood flying out, slowing */
+        const tt = Math.min(dt2, 1.6) * (kill ? 0.7 : 0.9), fade = mode === 'death' ? 1 : Math.max(0, 1 - dt2 / 1.8);
+        for (const q of e.parts) { const p3 = av.add(av.add(e.at, q.v, tt * (1 - tt * 0.25)), [0, 0, -1], 6 * tt * tt), Q = P(p3); ctx.fillStyle = q.blood ? `rgba(${S.blood},${0.85 * fade})` : boneHit ? `rgba(235,245,255,${0.9 * fade})` : `rgba(${e.O ? e.O.col.join(',') : '255,120,110'},${0.8 * fade})`; ctx.beginPath(); ctx.arc(Q[0], Q[1], Math.max(0.8, q.r * Q[2] * 0.8), 0, TAU); ctx.fill(); }
+        if (dt2 < 0.25) { ctx.fillStyle = `rgba(255,240,200,${0.8 * (1 - dt2 / 0.25)})`; ctx.beginPath(); ctx.arc(C[0], C[1], (4 + 10 * dt2 / 0.25) * C[2], 0, TAU); ctx.fill(); }
+      }
+    }
+    ctx.restore();
+    /* words */
+    const disp = 'Anton, Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif', ui = '"Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif';
+    ctx.textBaseline = 'top'; ctx.fillStyle = '#9fd6ff';
+    const m = Math.max(10, Math.round(w * (kill ? 0.02 : 0.045)));
+    ctx.font = `${Math.round(m * (kill ? 1.6 : 1.3))}px ${disp}`; ctx.fillText(S.title || 'X-RAY', m, m * 0.8);
+    if (S.sub) { ctx.font = `600 ${Math.round(m * 0.75)}px ${ui}`; ctx.fillStyle = 'rgba(190,220,240,0.85)'; ctx.fillText(S.sub, m, m * (kill ? 3.1 : 2.6), w - m * 2); }
+    const P0 = S.P, pt = P0.fx && P0.fx.length ? Math.min(...P0.fx.map((e) => e.t)) : 0;
+    if (kill) {
+      if (tw > pt + 0.1 && P0.label) {
+        const k3 = ease((tw - pt - 0.1) / 0.3), e = P0.fx.find((q) => q.k === P0.fatal) || P0.fx[0], C = P(e.at), lx = C[0] + (C[0] < w / 2 ? -1 : 1) * w * 0.16, ly = C[1] - h * 0.14;
+        ctx.globalAlpha = k3; ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = Math.max(1, w / 900); ctx.beginPath(); ctx.moveTo(C[0], C[1]); ctx.lineTo(lx, ly); ctx.stroke();
+        const words = P0.label.split(' '), verb = words.pop();
+        ctx.textAlign = C[0] < w / 2 ? 'right' : 'left'; ctx.font = `${Math.round(m * 2.4)}px ${disp}`; ctx.fillStyle = '#fff'; ctx.fillText(words.join(' ').toUpperCase(), lx, ly - m * 2.6);
+        ctx.font = `${Math.round(m * 1.4)}px ${disp}`; ctx.fillStyle = P0.fatal ? '#ff5a48' : '#ffb08a'; ctx.fillText(verb.toUpperCase() + (P0.fatal ? ' · FATAL' : ''), lx, ly + m * 0.1);
+        ctx.textAlign = 'left'; ctx.globalAlpha = 1;
+      }
+      ctx.font = `600 ${Math.round(m * 0.7)}px ${ui}`; ctx.fillStyle = 'rgba(190,220,240,0.6)'; ctx.textAlign = 'right'; ctx.fillText(Input && Input.touch ? 'Tap to skip' : 'Any key to skip', w - m, h - m * 1.8); ctx.textAlign = 'left';
+    } else {
+      /* the list of what was done to you, the killer last and marked */
+      const rows = S.W.slice().reverse().slice(0, 4), lh = m * 1.25; let y = h - m * 0.9 - rows.length * lh;
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, y - m * 0.5, w, h - y + m * 0.5);
+      rows.forEach((r, i) => { const fatal = r === S.P; ctx.font = `${fatal ? 700 : 600} ${Math.round(m * 0.85)}px ${ui}`; ctx.fillStyle = fatal ? '#ff7a66' : 'rgba(210,230,245,0.85)'; ctx.fillText(`${fatal ? '✕ ' : '· '}${r.label || 'Wound'}${fatal ? (r.fatal ? ' (fatal)' : ' (finished you)') : ''}`, m * 0.7, y + i * lh, w - m * 1.4); });
+    }
+  },
+};
+/* fatal kills by the player play the kill cam; dying shows your X-ray */
+{
+  const _onDeath = Game.onDeath;
+  Game.onDeath = function (f, o) {
+    _onDeath.call(this, f, o);
+    try { if (!f.isPlayer && o && o.wound && o.from && o.from.isPlayer && this.mode === 'play' && !f.dummy) XRay.kill(f, o); } catch (e) { console.error('xray', e); }
+  };
+  const _start = Game.startDeath;
+  Game.startDeath = function (o) { _start.call(this, o); try { if (this.player && Settings.xray !== 'off') XRay.death(this.player, o); } catch (e) { console.error('xray', e); } };
+  const _clear = UI.clearDeath;
+  UI.clearDeath = function () { _clear.call(this); if (XRay.mode === 'death') XRay.stop(); };
 }
 
 /* ---- 25_main.js ---- */
