@@ -191,6 +191,9 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
         <tr><td>Takedown</td><td>Walk up behind someone who isn&rsquo;t looking and press E. With a blade (gladius, claymore, sickle, Excalibur) you cut their throat; with anything else it&rsquo;s a chokehold that leaves them out cold for a minute.</td></tr>
         <tr><td>Emergency services</td><td>Hurt someone badly and a bystander rings 999. An ambulance comes and the paramedics treat or cover whoever&rsquo;s down; a burning wreck brings a fire engine. Traffic pulls over for blue lights.</td></tr>
         <tr><td>Police tactics</td><td>From two stars, a traffic car may line up on your rear quarter and spin you (TPAC). Slow right down with two of them about and they box you in and get out.</td></tr>
+        <tr><td>Fire</td><td>Fire spreads across grass, gardens, hedges and trees: fastest downwind and in a heatwave, and embers jump ahead in a wind. Houses catch, burn out through the windows and spread along a terrace. Rain and hoses put it out. Catch fire yourself and get to water or out of it.</td></tr>
+        <tr><td>Gas</td><td>Smell gas (you&rsquo;ll be told)? Don&rsquo;t fire a gun near it. Press E at the meter to turn it off, or ring 0800 111 999 and an engineer comes. Leave it and a spark sets the house off. A gas main hit in the road burns as a jet of flame if it&rsquo;s lit.</td></tr>
+        <tr><td>Disasters</td><td>Now and then (Settings: Disasters): storms that bring trees down and cut the power, heatwave grass fires, flash floods that carry cars away, earthquakes, gas explosions, house fires. The sandbox toybox can start any of them.</td></tr>
         <tr><td>Graphics</td><td>Sun shadows are on automatically except on phones; turn them off in Settings if things run slowly.</td></tr>
         <tr><td>Your name</td><td>Type it into the box on the main menu. People shout it at you, it goes in the kill feed and on your health bar, and it replaces Gary in the dialogue.</td></tr>
         <tr><td>Crashes</td><td>Cars are soft-bodied, the way BeamNG does it: a frame of nodes and beams inside each car bends and stays bent. Hit something and the panels crumple where you hit it, the paint scrapes off, and bumpers, the bonnet, the boot, doors, mirrors, glass and wheels can come off. A bent front end pulls the steering; a lost wheel drags. Dave&rsquo;s repair straightens it all out.</td></tr>
@@ -253,6 +256,7 @@ select{min-height:44px;font:700 16px var(--ui);background:var(--sign);color:#111
       <label>X-ray kill cam <select id="sXray"><option value="fatal">Fatal shots</option><option value="all">Every kill with a wound</option><option value="off">Off</option></select></label>
       <label>Blood colour <select id="sBloodCol"><option value="red">Red</option><option value="ketchup">Ketchup</option><option value="tea">Builder&rsquo;s tea</option><option value="custard">Custard</option></select></label>
       <label>Touch controls <select id="sTouch"><option value="auto">Automatic</option><option value="on">Always on</option><option value="off">Always off</option></select></label>
+      <label>Disasters <select id="sDis"><option value="rare">Now and then</option><option value="often">Often</option><option value="off">Never</option></select></label>
       <label>Sun shadows <select id="sShadow"><option value="auto">Automatic (off on phones)</option><option value="on">On</option><option value="off">Off (faster)</option></select></label>
       <label>Quality <select id="sQual"><option value="auto">Automatic</option><option value="high">High</option><option value="low">Low (potato)</option></select></label>
       <label class="chk"><input type="checkbox" id="sInv"> Invert look up and down</label>
@@ -1238,7 +1242,7 @@ const IDB = (() => {
 })();
 
 const DEFAULT_SETTINGS = {
-  gore: 1, xray: 'fatal', pname: '', shadows: 'auto', bloodColor: 'red', shake: true, dmgNums: true, touch: 'auto', quality: 'auto', tips: true, quickStart: false,
+  gore: 1, xray: 'fatal', pname: '', shadows: 'auto', disasters: 'rare', bloodColor: 'red', shake: true, dmgNums: true, touch: 'auto', quality: 'auto', tips: true, quickStart: false,
   sens: 1, invertY: false, fov: 72, cursor: true, combatLook: 'edge',
   vol: { master: 0.9, music: 0.5, sfx: 0.9, ui: 0.7, voice: 0.85, rain: 0.45 },
 };
@@ -14350,6 +14354,7 @@ const UI = {
     on('sGore', 'change', (t) => { Settings.gore = +t.value; });
     on('sXray', 'change', (t) => { Settings.xray = t.value; });
     on('sShadow', 'change', (t) => { Settings.shadows = t.value; });
+    on('sDis', 'change', (t) => { Settings.disasters = t.value; });
     on('sBloodCol', 'change', (t) => { Settings.bloodColor = t.value; });
     on('sTouch', 'change', (t) => { Settings.touch = t.value; Input.touch = !Input.touch; Input.setTouchMode(t.value === 'on' || (t.value === 'auto' && matchMedia('(pointer: coarse)').matches)); });
     on('sQual', 'change', (t) => { Settings.quality = t.value; Perf.drop = false; this.toast('Quality changes fully after a reload.'); R3.setQuality(t.value === 'auto' ? R3.quality : t.value); });
@@ -14367,7 +14372,7 @@ const UI = {
     $('#sResetYes').addEventListener('click', () => { Store.del('world'); Store.set('best', { wave: 0 }); $('#resetConfirm').hidden = true; this.toast('Saved game deleted. Fresh start.'); if (Game.mode === 'menu') this.refreshMenu(); else { Game.paused = false; this.closeAll(); this.toMenu(); } });
   },
   syncSettings() {
-    $('#sGore').value = String(Settings.gore); $('#sXray').value = Settings.xray || 'fatal'; $('#sShadow').value = Settings.shadows || 'auto'; $('#sBloodCol').value = Settings.bloodColor; $('#sTouch').value = Settings.touch; $('#sQual').value = Settings.quality; $('#sLook').value = Settings.combatLook;
+    $('#sGore').value = String(Settings.gore); $('#sXray').value = Settings.xray || 'fatal'; $('#sShadow').value = Settings.shadows || 'auto'; $('#sDis').value = Settings.disasters || 'rare'; $('#sBloodCol').value = Settings.bloodColor; $('#sTouch').value = Settings.touch; $('#sQual').value = Settings.quality; $('#sLook').value = Settings.combatLook;
     $('#sShake').checked = Settings.shake; $('#sNums').checked = Settings.dmgNums; $('#sTips').checked = Settings.tips; $('#sQuick').checked = !!Settings.quickStart; $('#sInv').checked = !!Settings.invertY; $('#sCursor').checked = Settings.cursor !== false;
     $('#sSens').value = Settings.sens; $('#oSens').textContent = (+Settings.sens).toFixed(2) + '×'; $('#sFov').value = Settings.fov; $('#oFov').textContent = Settings.fov + '°';
     $('#resetConfirm').hidden = true;
@@ -18017,7 +18022,9 @@ function toWorld(c, p) { const [F, R, U] = carFrame(c); return [c.x + F[0] * p[0
 /* ---------- bits that came off ---------- */
 const Debris = {
   list: [], MAX: 28,
-  add(o) { this.list.push(o); while (this.list.length > this.MAX) { const d = this.list.shift(); if (d.batch && d.own) d.batch.free(); } },
+  /* a loose panel's batch is a plain ModelBatch: take it out of the draw list and give its buffers back */
+  drop(d) { if (!d.batch || !d.own) return; if (d.batch.free) { d.batch.free(); return; } const i = Models.batches.indexOf(d.batch); if (i >= 0) Models.batches.splice(i, 1); const gl = GLX.gl; try { if (d.batch.ibuf) gl.deleteBuffer(d.batch.ibuf); if (d.batch.vao) gl.deleteVertexArray(d.batch.vao); } catch (e) { /* already gone */ } },
+  add(o) { this.list.push(o); while (this.list.length > this.MAX) this.drop(this.list.shift()); },
   /* a body panel: its own little mesh, flung off with the car's speed and a kick */
   part(c, S, v, tris, force) {
     if (!GLX.gl) return;
@@ -18060,7 +18067,7 @@ const Debris = {
       if (d.wheel) W.put(d.F, d.R, d.U, d.x, d.y, d.z, d.col, 0, d.r); else d.batch.put(d.F, d.R, d.U, d.x, d.y, d.z, d.col, 0);
     }
   },
-  clear() { for (const d of this.list) if (d.own && d.batch) d.batch.free(); this.list.length = 0; },
+  clear() { for (const d of this.list) this.drop(d); this.list.length = 0; },
 };
 
 /* ---------- the manager ---------- */
@@ -19834,6 +19841,7 @@ const Look = {
       if (c.gpu.main) { gl.bindVertexArray(c.gpu.main.vao); gl.drawElements(gl.TRIANGLES, c.gpu.main.n, gl.UNSIGNED_INT, 0); tris += c.gpu.main.n / 3; }
     }
     if (this.sea) { gl.bindVertexArray(this.sea.vao); gl.drawElements(gl.TRIANGLES, this.sea.n, gl.UNSIGNED_INT, 0); }
+    if (this.flood) { gl.bindVertexArray(this.flood.vao); gl.drawElements(gl.TRIANGLES, this.flood.n, gl.UNSIGNED_INT, 0); } /* flash flood water (24ze_disaster.js) */
     /* dynamic instanced stuff */
     const PI = GLX.progs.inst; gl.useProgram(PI.p); this.common(PI);
     INST.draw(); Models.draw(); Body.mesh.draw();
@@ -20156,7 +20164,7 @@ Object.assign(NPC_TYPES, {
   paramedic: { title: 'Paramedic', hp: 80, weapon: null, voice: [150, 210], style: { torso: '#2c6a46', legs: '#2c6a46', sleeve: '#2c6a46', longSleeve: true, stripe: '#d9e636', belt: '#1a1a1a' }, ai: { windup: 0.6, strike: 0.22, cd: [1.1, 1.8] }, civ: { temper: 0.05, speed: 0.95 }, taunts: ['Stay with me.', 'Mind out, please.'] },
   firefighter: { title: 'Firefighter', hp: 120, weapon: null, voice: [130, 170], style: { torso: '#1f232c', legs: '#1f232c', sleeve: '#1f232c', longSleeve: true, stripe: '#d8d33a', hat: 'hardhat', hatCol: '#f0eee4' }, ai: { windup: 0.6, strike: 0.22, cd: [1.1, 1.8] }, civ: { temper: 0.1, speed: 0.9 }, taunts: ['Stand back!', 'Keep clear, please.'] },
 });
-CAR_TYPES.fireengine = { name: 'Fire Engine', L: 820, W: 250, H: 330, R: 50, cl: 28, bodyH: 140, cab: [300, 220, 120], box: true, mass: 4.5, maxSp: 2600, acc: 420, brake: 1300, grip: 8.5, steer: 0.42, wb: 430, col: '#c1121b', fire: true };
+CAR_TYPES.fireengine = { name: 'Fire Engine', L: 760, W: 245, H: 330, R: 48, cl: 28, bodyH: 140, cab: [270, 220, 120], box: true, mass: 4.2, maxSp: 2600, acc: 460, brake: 1350, grip: 8.5, steer: 0.52, wb: 390, col: '#c1121b', fire: true };
 /* a fire engine: roof ladder, light bar, a reflective band, locker shutters and the pump bay */
 function fireExtras(B, T) {
   const L = T.L, hw = T.W / 2, cl = T.cl + 2, belt = T.cl + T.bodyH, H = T.H, a0 = T.cab[0] - T.cab[1] / 2;
@@ -20194,7 +20202,7 @@ const EMS_LINES = {
 
 const EMS = {
   incs: [], scanT: 1, units: [],
-  near(x, y, r = 2500) { return this.incs.find((i) => Math.hypot(i.x - x, i.y - y) < r && !i.over); },
+  near(x, y, r = 2500, kind = 'med') { return this.incs.find((i) => i.kind === kind && Math.hypot(i.x - x, i.y - y) < r && !i.over); },
   /* who's hurt or dead near enough to matter */
   scan() {
     const p = Game.player; if (!p || Game.mode !== 'play') return;
@@ -20236,7 +20244,7 @@ const EMS = {
   release(f) { const B = f.brain; if (!B) return; B.job = null; if (B.mode === 'ems') { B.mode = 'wander'; B.home = { x: f.x, y: f.y, face: f.face }; } f.cower = false; f.prop = null; },
   /* a vehicle on blue lights from out of sight, on a road */
   spawnUnit(inc) {
-    const type = inc.kind === 'fire' ? 'fireengine' : 'ambulance';
+    const type = { fire: 'fireengine', gas: 'gasvan', med: 'ambulance' }[inc.kind] || 'ambulance';
     const near = MAP.edges.filter((e) => { if (e.road.kind === 'track') return false; const A = MAP.nodes[e.a], d = len2(A.x + e.dx * e.len / 2 - inc.x, A.y + e.dy * e.len / 2 - inc.y); return d > 7000 && d < 24000; });
     for (let k = 0; k < 14 && near.length; k++) {
       const e = pick(near), s = rand(e.len * 0.2, e.len * 0.8), A0 = MAP.nodes[e.a], mx = A0.x + e.dx * s - inc.x, my = A0.y + e.dy * s - inc.y;
@@ -20245,7 +20253,7 @@ const EMS = {
       if (d < 6000) continue;
       const dx = x - Cam.x, dy = y - Cam.y, dc = Math.hypot(dx, dy) || 1; if ((dx * Cam.F[0] + dy * Cam.F[1]) / dc > 0.5 && dc < 9000 && World.los(Cam.x, Cam.y, x, y)) continue;
       const c = Cars.add(type, x, y, Math.atan2(e.dy * dir, e.dx * dir), { mode: 'parked' });
-      c.mode = 'ems'; c.drivenBy = 'ems'; c.persist = true; c.siren = true; c.ems = { inc, st: 'drive', path: null, pathT: 0, t: 0, crew: [] };
+      c.mode = 'ems'; c.drivenBy = 'ems'; c.persist = true; c.siren = inc.kind !== 'gas'; /* gas vans run on amber beacons, no siren */ c.ems = { inc, st: 'drive', path: null, pathT: 0, t: 0, crew: [] };
       inc.unit = c; this.units.push(c);
       return c;
     }
@@ -20276,11 +20284,14 @@ const EMS = {
       if (!E.path || !E.path.length || E.pathT <= 0) {
         E.pathT = 12;
         /* start from the junction ahead of us on the road we're on, not one behind (no U-turns in narrow streets) */
-        const here = this.roadPoint(c.x, c.y), fwd = here && Math.hypot(here.x - c.x, here.y - c.y) < 1500 ? (here.e.dx * Math.cos(c.yaw) + here.e.dy * Math.sin(c.yaw) > 0 ? MAP.nodes[here.e.b] : MAP.nodes[here.e.a]) : null;
-        const st = fwd || Nav.nearestNode(c.x, c.y), plen = (P) => { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y); return L; };
-        const pa = Nav.path(st, MAP.nodes[rp.e.a]), pb = Nav.path(st, MAP.nodes[rp.e.b]);
-        E.path = (pa.length ? plen(pa) + rp.s : 1e18) <= (pb.length ? plen(pb) + rp.e.len - rp.s : 1e18) ? pa : pb;
-        if (fwd && (!E.path.length || E.path[0] !== fwd)) E.path.unshift(fwd);
+        /* from either end of the road we're on (turning round costs a good 60 m), to either end of the scene's road */
+        const here = this.roadPoint(c.x, c.y), plen = (P) => { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y); return L; };
+        const starts = [];
+        if (here && Math.hypot(here.x - c.x, here.y - c.y) < 1500) { const ahead = here.e.dx * Math.cos(c.yaw) + here.e.dy * Math.sin(c.yaw) > 0; for (const [nd, back] of [[MAP.nodes[here.e.b], !ahead], [MAP.nodes[here.e.a], ahead]]) starts.push([nd, Math.hypot(nd.x - c.x, nd.y - c.y) + (back ? 6000 : 0)]); }
+        else starts.push([Nav.nearestNode(c.x, c.y), 0]);
+        let best = null, bc = 1e18;
+        for (const [st, c0] of starts) for (const [en, c1] of [[MAP.nodes[rp.e.a], rp.s], [MAP.nodes[rp.e.b], rp.e.len - rp.s]]) { const P = Nav.path(st, en); if (!P.length && st !== en) continue; const cost = c0 + plen(P) + c1; if (cost < bc) { bc = cost; best = P.length ? P : [st]; } }
+        E.path = best || [];
       }
       /* drop nodes already reached, and a node behind us when the next one is nearer than it */
       while (E.path && E.path.length && (len2(E.path[0].x - c.x, E.path[0].y - c.y) < 1000 || (E.path.length > 1 && len2(E.path[1].x - c.x, E.path[1].y - c.y) < len2(E.path[1].x - E.path[0].x, E.path[1].y - E.path[0].y)))) E.path.shift();
@@ -20307,7 +20318,7 @@ const EMS = {
     if (thr > 0.2 && Math.abs(sp) < 60 && d > stopAt + 300) { E.stuckT = (E.stuckT || 0) + h; if (E.stuckT > 2.5) { E.stuckT = 0; E.unstick = c.T.L > 600 ? 2.4 : 1.6; E.stuckN = (E.stuckN || 0) + 1; } } else E.stuckT = 0;
     if (Math.abs(sp) > 500) E.stuckN = 0;
     /* a long vehicle wedged at a tight corner after a couple of shunts: let it swing round (it's what a good driver would manage) */
-    if ((E.stuckN || 0) >= 2 && Math.abs(da) > 0.25) { c.yaw += Math.sign(da) * Math.min(Math.abs(da), 0.9 * h); c.physics(h, 0.3, Math.sign(da), false); return d; }
+    if ((E.stuckN || 0) >= (c.T.L > 600 ? 1 : 2) && Math.abs(da) > 0.25) { c.yaw += Math.sign(da) * Math.min(Math.abs(da), 0.9 * h); c.physics(h, 0.3, Math.sign(da), false); return d; }
     /* facing the wrong way: back up on opposite lock, then go */
     if (Math.abs(da) > 2.3 && d > stopAt && Math.abs(sp) < 500) { E.rev = (E.rev || 0) + h; if (E.rev < 1.8) { thr = sp > 150 ? -1 : -0.7; steer = -Math.sign(da); } else if (E.rev > 3.5) E.rev = 0; } else E.rev = 0;
     if (Math.abs(da) > 1.1 && Math.abs(sp) > 700) thr = -0.5; /* brake for the corner */
@@ -20335,7 +20346,7 @@ const EMS = {
       }
       if (inc.called && !inc.unit && inc.t > inc.dispatchAt) { if (!this.spawnUnit(inc)) inc.dispatchAt = inc.t + 3; }
       if (inc.unit && (inc.unit.gone || !Cars.list.includes(inc.unit))) this.close(inc);
-      if (inc.t > 240) this.close(inc);
+      if (inc.t > (inc.kind === 'fire' ? 600 : 240)) this.close(inc);
     }
     this.incs = this.incs.filter((i) => !(i.over && i.t > 400));
     for (const c of this.units) this.unit(c, h);
@@ -20353,23 +20364,23 @@ const EMS = {
     if (!c.alive) { c.mode = 'wreck'; c.drivenBy = null; c.siren = false; this.close(inc); for (const f of E.crew) this.release(f); return; }
     if (E.st === 'drive') {
       const tx = inc.kind === 'fire' && inc.car ? inc.car.x : inc.x, ty = inc.kind === 'fire' && inc.car ? inc.car.y : inc.y;
-      const d = this.drive(c, tx, ty, h, inc.kind === 'fire' ? 1300 : 1000);
+      const d = this.drive(c, tx, ty, h, inc.kind === 'fire' ? 1300 : inc.kind === 'gas' ? 900 : 1000);
       if ((d < 1500 && Math.abs(c.speed) < 60) || E.t > 120) {
         E.st = 'scene'; E.t = 0;
-        const n = inc.kind === 'fire' ? 3 : 2, fx = Math.cos(c.yaw), fy = Math.sin(c.yaw), rx = -fy, ry = fx;
+        const n = inc.kind === 'fire' ? 3 : inc.kind === 'gas' ? 1 : 2, fx = Math.cos(c.yaw), fy = Math.sin(c.yaw), rx = -fy, ry = fx;
         for (let k = 0; k < n; k++) {
           /* out on the side nearest the scene, so nobody has to walk round the vehicle */
           const tx2 = inc.kind === 'fire' && inc.car ? inc.car.x : inc.x, ty2 = inc.kind === 'fire' && inc.car ? inc.car.y : inc.y, side = Math.sign((tx2 - c.x) * rx + (ty2 - c.y) * ry) || 1;
           const back = c.T.L / 2 - 70 - k * 75, x = c.x - fx * back + rx * side * (c.T.W / 2 + 75), y = c.y - fy * back + ry * side * (c.T.W / 2 + 75);
-          const f = makeNPC(inc.kind === 'fire' ? 'firefighter' : 'paramedic', x, y, { mode: 'idle', face: c.yaw });
+          const f = makeNPC({ fire: 'firefighter', gas: 'gasman' }[inc.kind] || 'paramedic', x, y, { mode: 'idle', face: c.yaw });
           f.keep = true; f.noHat = true; Game.fighters.push(f); E.crew.push(f);
-          f.brain.job = { role: inc.kind === 'fire' ? 'ff' : 'medic', inc, unit: c, k, t: 0, st: 'go' }; f.brain.mode = 'ems';
+          f.brain.job = { role: { fire: 'ff', gas: 'gas' }[inc.kind] || 'medic', inc, unit: c, k, t: 0, st: 'go' }; f.brain.mode = 'ems';
         }
       }
     } else if (E.st === 'scene') {
       c.physics(h, 0, 0, true);
       const left = E.crew.filter((f) => !f.gone && f.state !== 'dead');
-      if (!left.length || E.t > 150) { E.st = 'leave'; E.t = 0; c.siren = false; E.path = null; const a = c.yaw + rand(-0.6, 0.6); E.away = { x: c.x + Math.cos(a) * 30000, y: c.y + Math.sin(a) * 30000 }; /* on the way it was facing: no turning in the street */ this.close(inc); }
+      if (!left.length || E.t > (inc.kind === 'fire' ? 420 : 150)) { E.st = 'leave'; E.t = 0; c.siren = false; E.path = null; const a = c.yaw + rand(-0.6, 0.6); E.away = { x: c.x + Math.cos(a) * 30000, y: c.y + Math.sin(a) * 30000 }; /* on the way it was facing: no turning in the street */ this.close(inc); }
     } else if (E.st === 'leave') {
       c.siren = inc.kind === 'med' && inc.cas.some((f) => f._loaded && f.state !== 'dead' && E.t < 40);
       this.drive(c, E.away.x, E.away.y, h, 0);
@@ -20401,7 +20412,7 @@ const EMS = {
       const d = Math.hypot(inc.x - f.x, inc.y - f.y);
       if (d > 700) at(inc.x, inc.y); else look(inc.x, inc.y);
       f.prop = 'phoneEar'; c.guard = 1; c.reach = 0.12;
-      if (J.t < 8) say(EMS_LINES.call, 2.5); else { f.prop = null; c.guard = 0.2; if (inc.unit && inc.unit.ems.st !== 'drive' || J.t > 60) this.release(f); }
+      if (J.t < 8) say(inc.lines || EMS_LINES.call, 2.5); else { f.prop = null; c.guard = 0.2; if (inc.unit && inc.unit.ems.st !== 'drive' || J.t > 60) this.release(f); }
     } else if (J.role === 'gawk') {
       const r = 600 + (f.id % 4) * 90, x = inc.x + Math.cos(J.ang) * r, y = inc.y + Math.sin(J.ang) * r;
       if (Math.hypot(x - f.x, y - f.y) > 120) at(x, y); else look(inc.x, inc.y);
@@ -20416,6 +20427,7 @@ const EMS = {
       if (inc.unit && inc.unit.ems.st === 'scene' && J.t > 5 && inc.unit.ems.crew.some((m) => m.brain && m.brain.job && m.brain.job.st === 'treat')) this.release(f);
     } else if (J.role === 'medic') this.medic(f, B, c, h, J, inc, cas, at, look, say);
     else if (J.role === 'ff') this.firefighter(f, B, c, h, J, inc, at, look, say);
+    else if (J.role === 'gas' && typeof Gas !== 'undefined') Gas.engineer(f, B, c, h, J, inc, at, look, say);
   },
   medic(f, B, c, h, J, inc, q, at, look, say) {
     const u = J.unit, rear = () => [u.x - Math.cos(u.yaw) * (u.T.L / 2 + 70), u.y - Math.sin(u.yaw) * (u.T.L / 2 + 70)];
@@ -20448,22 +20460,36 @@ const EMS = {
       if (d < 160 || J.t - J.bestT > 5 || J.t > 40) { J.carry = false; f.gone = true; }
     }
   },
+  /* what a fire crew is putting out: a burning car, a house, or the nearest burning ground (24zc_fire.js) */
+  fireTarget(inc, f, u) {
+    if (inc.car) { const car = inc.car; return Cars.list.includes(car) && car.blaze > 0 ? { x: car.x, y: car.y, z: car.z + car.T.H * 0.5, car } : (car.steam > 0 ? { x: car.x, y: car.y, z: car.z, steam: true } : null); }
+    if (typeof Fire === 'undefined') return null;
+    if (inc.bld) { const b = inc.bld; if (b.heat > 0.03 && !b.out) return { x: b.fx, y: b.fy, z: b.fz, bld: b }; }
+    const near = Fire.nearest(f.x, f.y, 4500) || Fire.nearest(u.x, u.y, 6000);
+    if (near) return { x: near.x, y: near.y, z: World.height(near.x, near.y) + 40, cell: near };
+    if (inc.bld && !inc.bld.out) return null;
+    return null;
+  },
   firefighter(f, B, c, h, J, inc, at, look, say) {
-    const car = inc.car, u = J.unit;
-    if (!car || !Cars.list.includes(car) || (car.blaze <= 0 && J.st !== 'back')) { if (J.st !== 'back' && car && car.steam > 0 && J.t < 30) { look(car.x, car.y); return; } J.st = 'back'; }
+    const u = J.unit, T = J.st === 'back' ? null : this.fireTarget(inc, f, u);
+    if (!T || (T.steam && J.t > 30)) { if (T && T.steam) { look(T.x, T.y); return; } J.st = 'back'; }
     if (J.st === 'go') {
-      const a = Math.atan2(u.y - car.y, u.x - car.x) + (J.k - 1) * 0.3, x = car.x + Math.cos(a) * 650, y = car.y + Math.sin(a) * 650;
-      const d = at(x, y, true), dc = Math.hypot(car.x - f.x, car.y - f.y);
+      const stand = T.bld ? 700 : T.cell ? 520 : 650, a = Math.atan2(u.y - T.y, u.x - T.x) + (J.k - 1) * 0.3, x = T.x + Math.cos(a) * stand, y = T.y + Math.sin(a) * stand;
+      const d = at(x, y, true), dc = Math.hypot(T.x - f.x, T.y - f.y);
       if (J.best === undefined || d < J.best - 20) { J.best = d; J.bestT = J.t; }
       /* in position; or blocked but within reach of the hose */
       if (d < 90 || (J.t - J.bestT > 3 && dc < 1800)) { J.st = 'spray'; J.t = 0; J.best = undefined; }
     } else if (J.st === 'spray') {
-      look(car.x, car.y); c.guard = 0.75; c.reach = 0.85; J.spray = true;
-      car.hosed = (car.hosed || 0) + 1;
+      look(T.x, T.y); c.guard = 0.75; c.reach = 0.85; J.spray = true;
+      const reach = Math.hypot(T.x - f.x, T.y - f.y);
+      /* a grass fire moves: follow its edge */
+      if (T.cell && reach > 900) { J.st = 'go'; J.t = 0; J.spray = false; return; }
+      if (T.car) T.car.hosed = (T.car.hosed || 0) + 1;
+      if (T.bld) T.bld.hosed = (T.bld.hosed || 0) + h;
+      if (typeof Fire !== 'undefined') Fire.hose(f.x, f.y, T.x - f.x, T.y - f.y, Math.min(reach + 300, 1500), h);
       if (J.k === 0) say(EMS_LINES.fire, 4);
       const H = f.hand, fx = Math.cos(f.face), fy = Math.sin(f.face);
-      const reach = Math.hypot(car.x - f.x, car.y - f.y);
-      if (H && nearCam(f.x, f.y, 6000)) for (let i = 0; i < 3; i++) { const sp = clamp(reach * 1.35, 850, 2100) * rand(0.92, 1.08), up = rand(0.16, 0.26); FX.add(3, H.x + fx * 20, H.y + fy * 20, H.z, fx * sp + rand(-40, 40), fy * sp + rand(-40, 40), sp * up, rand(1.6, 2.6), 1.2); }
+      if (H && nearCam(f.x, f.y, 6000)) for (let i = 0; i < 3; i++) { const sp = clamp(reach * 1.35, 850, 2100) * rand(0.92, 1.08), up = rand(0.16, 0.26) + (T.bld ? 0.18 : 0); FX.add(3, H.x + fx * 20, H.y + fy * 20, H.z, fx * sp + rand(-40, 40), fy * sp + rand(-40, 40), sp * up, rand(1.6, 2.6), 1.2); }
     } else {
       J.spray = false; const [rx, ry] = [u.x - Math.cos(u.yaw) * (u.T.L / 2), u.y - Math.sin(u.yaw) * (u.T.L / 2)];
       if (at(rx, ry) < 160 || J.t > 50) f.gone = true;
@@ -20774,6 +20800,896 @@ const Pursuit = {
   Police.dispatch = function (dt) { _disp.call(this, dt); if (Game.wanted > 0) Pursuit.shout(); };
   const _reset = Game.resetWorld;
   Game.resetWorld = function (...a) { Pursuit.reset(); return _reset.apply(this, a); };
+}
+
+/* ---- 24zc_fire.js ---- */
+/* ================= fire that spreads =================
+   The ground is a grid of 2 m cells, each with fuel by what's there: long grass and crops burn hot and fast, lawns
+   and gardens less, trees and hedges long, roads and pavements not at all. Fire spreads cell to cell, much faster
+   downwind and in dry heat, throws embers ahead of itself in a wind (that's how the July 2022 grass fires reached
+   houses), dies in heavy rain and under a hose. Houses catch from burning gardens, burn from the ground floor up
+   (flashover, flames out of the windows, soot climbing the brick), spread along a terrace through the roof space and
+   end gutted. Cars in it catch and go up; people in it catch fire too: they run, then drop and roll. */
+const Fire = {
+  CS: 200, gw: 0, gh: 0, burnt: null, extra: null, cells: new Map(), blds: new Map(), scorch: [], trees: [], stepT: 0, alarmT: 0, ready: false, seed: 0,
+  init() {
+    this.gw = Math.ceil(MAP.W / 2); this.gh = Math.ceil(MAP.H / 2);
+    this.burnt = new Uint8Array(this.gw * this.gh); this.extra = new Uint8Array(this.gw * this.gh);
+    /* trees, hedges and fences add fuel */
+    const mark = (x0, y0, x1, y1, v) => { for (let cy = Math.max(0, Math.floor(y0 / 200)); cy <= Math.min(this.gh - 1, Math.floor(y1 / 200)); cy++) for (let cx = Math.max(0, Math.floor(x0 / 200)); cx <= Math.min(this.gw - 1, Math.floor(x1 / 200)); cx++) this.extra[cx + cy * this.gw] = Math.max(this.extra[cx + cy * this.gw], v); };
+    for (const c of MAP.circles) if (c.mat === 'wood' && c.z1 > 250) mark(c.x - 200, c.y - 200, c.x + 200, c.y + 200, 3);
+    for (const b of MAP.boxes) if ((b.mat === 'hedge' || b.mat === 'wood') && b.z1 < 260) mark(b.x0, b.y0, b.x1, b.y1, 2);
+    this.ready = true;
+  },
+  reset() { this.cells.clear(); this.blds.clear(); this.scorch.length = 0; this.plumes.length = 0; for (const t of this.trees) t.charred = false; this.trees.length = 0; if (this.burnt) this.burnt.fill(0); },
+  ensure() { if (!this.ready && MAP.surf && MAP.W) this.init(); return this.ready; },
+  /* how much there is to burn in a cell: 0 none, -1 a building */
+  fuel(cx, cy) {
+    if (cx < 0 || cy < 0 || cx >= this.gw || cy >= this.gh) return 0;
+    const i = (cy * 2 + 1) * MAP.W + cx * 2 + 1;
+    if (MAP.occ[i] & OCC.BUILDING) return -1;
+    const t = MAP.surf[i];
+    let f = t === G.FIELD ? 1.3 : t === G.GRASS ? 1 : t === G.GARDEN ? 0.9 : t === G.PITCH ? 0.5 : t === G.DIRT ? 0.15 : t === G.TRACK ? 0.1 : 0;
+    const e = this.extra[cx + cy * this.gw]; if (e === 3) f = Math.max(f, 0.6) + 1.6; else if (e === 2) f = Math.max(f, 0.4) + 0.9;
+    return f;
+  },
+  dry() { return (typeof Disaster !== 'undefined' ? Disaster.dry : 1) * Math.max(0.05, 1 - (Sky.rain || 0) * 0.9); },
+  wind() { return typeof Disaster !== 'undefined' ? Disaster.wind : { a: 0, s: 3 }; },
+  /* light a fire at a world point */
+  ignite(x, y, heat = 0.5, force = false) {
+    if (!this.ensure()) return false;
+    const cx = Math.floor(x / 200), cy = Math.floor(y / 200);
+    if (cx < 0 || cy < 0 || cx >= this.gw || cy >= this.gh) return false;
+    const k = cx + cy * this.gw;
+    if (this.cells.has(k)) { const c = this.cells.get(k); c.heat = Math.max(c.heat, heat); return true; }
+    if (this.burnt[k] && !force) return false;
+    let f = this.fuel(cx, cy);
+    if (f === -1) { const b = this.boxAt(cx * 200 + 100, cy * 200 + 100); if (b) this.igniteBld(b); return !!b; }
+    if (World.water(x, y) > World.height(x, y)) return false;
+    if (f <= 0) { if (!force) return false; f = 0.35; }
+    if (this.cells.size > 1400) return false;
+    const tree = this.extra[k] === 3;
+    this.cells.set(k, { k, cx, cy, x: cx * 200 + 100 + rand(-50, 50), y: cy * 200 + 100 + rand(-50, 50), heat, fuel: f, f0: f, t: 0, tree, cool: 0, sd: Math.random() * 100 });
+    return true;
+  },
+  /* the building box containing a point */
+  boxAt(x, y) {
+    const gx = Math.floor(x / MAP.CG), gy = Math.floor(y / MAP.CG); if (gx < 0 || gy < 0 || gx >= MAP.cgw || gy >= MAP.cgh) return null;
+    for (const b of MAP.cgrid[gy * MAP.cgw + gx]) if (!b.circle && b.z1 > 300 && x >= b.x0 - 5 && x <= b.x1 + 5 && y >= b.y0 - 5 && y <= b.y1 + 5 && (b.x1 - b.x0) * (b.y1 - b.y0) > 120000) return b;
+    return null;
+  },
+  /* a house on fire: which side faces the street, where its windows are */
+  igniteBld(b, heat = 0.06, why) {
+    if (this.blds.has(b.id)) { const e = this.blds.get(b.id); if (!e.out) e.heat = Math.max(e.heat, heat); return e; }
+    const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, sides = [['n', 0, -1, cx, b.y0], ['s', 0, 1, cx, b.y1], ['w', -1, 0, b.x0, cy], ['e', 1, 0, b.x1, cy]];
+    let front = sides[1], best = -1;
+    for (const s of sides) { const t = World.surf(s[3] + s[1] * 350, s[4] + s[2] * 350), score = t === G.ROAD ? 3 : t === G.PAVE || t === G.PLAZA ? 2 : t === G.GARDEN ? 1 : 0; if (score > best) { best = score; front = s; } }
+    const [, nx, ny, px, py] = front, len = nx ? b.y1 - b.y0 : b.x1 - b.x0, floors = clamp(Math.floor(Math.min(b.z1, 1000) / 270), 1, 3);
+    const wins = [];
+    for (let f = 0; f < floors; f++) for (let u = 120; u < len - 80 && wins.length < 18; u += 260) {
+      const a0 = (nx ? b.y0 : b.x0) + u;
+      for (const s of [1, -1]) { const X = nx ? (s > 0 ? px : (nx > 0 ? b.x0 : b.x1)) : a0, Y = nx ? a0 : (s > 0 ? py : (ny > 0 ? b.y0 : b.y1)); wins.push([X + nx * s * 3, Y + ny * s * 3, f * 270 + 150, nx * s, ny * s]); }
+    }
+    const e = { b, id: b.id, heat, t: 0, out: false, gutted: false, hosed: 0, nx, ny, fx: px + nx * 700, fy: py + ny * 700, fz: 220, px, py, wins, top: b.z1, spreadT: rand(25, 40), fled: false, help: chance(0.35), steam: 0, why };
+    this.blds.set(b.id, e);
+    return e;
+  },
+  /* firefighting: water along a cone cools the cells in it */
+  hose(x, y, dx, dy, range, h) {
+    const l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+    const c0x = Math.floor((x - range) / 200), c1x = Math.floor((x + range) / 200), c0y = Math.floor((y - range) / 200), c1y = Math.floor((y + range) / 200);
+    for (let cy = c0y; cy <= c1y; cy++) for (let cx = c0x; cx <= c1x; cx++) {
+      const c = this.cells.get(cx + cy * this.gw); if (!c) continue;
+      const rx = c.x - x, ry = c.y - y, al = rx * ux + ry * uy, pe = Math.abs(-rx * uy + ry * ux);
+      if (al > -50 && al < range && pe < 160 + al * 0.3) { c.heat -= h * 1.4; c.cool = 4; }
+    }
+  },
+  burningBlds() { let n = 0; for (const e of this.blds.values()) if (!e.out) n++; return n; },
+  nearest(x, y, R) {
+    let best = null, bd = R * R;
+    for (const c of this.cells.values()) { const d = (c.x - x) ** 2 + (c.y - y) ** 2; if (d < bd) { bd = d; best = c; } }
+    return best;
+  },
+  step(h) {
+    if (!this.ensure()) return;
+    this.stepT += h; if (this.stepT < 0.25) return;
+    const dt = this.stepT; this.stepT = 0;
+    const dry = this.dry(), W = this.wind(), wx = Math.cos(W.a), wy = Math.sin(W.a), wk = W.s / 6, rain = Sky.rain || 0, crowd = Math.min(1, 1000 / Math.max(1, this.cells.size));
+    const dead = [];
+    for (const c of this.cells.values()) {
+      c.t += dt; if (c.cool > 0) c.cool -= dt;
+      const grow = c.cool > 0 ? 0 : (Math.min(1, c.fuel) - c.heat) * dt * (0.6 + 0.4 * dry);
+      c.heat = clamp(c.heat + grow - dt * rain * 0.35, 0, 1);
+      c.fuel -= dt * (c.tree ? 0.05 : 0.075) * c.heat;
+      if (c.fuel <= 0 || (c.heat < 0.04 && c.t > 1)) { dead.push(c); continue; }
+      if (c.heat < 0.3) continue;
+      /* spread to the neighbours, mostly downwind */
+      for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+        if (!ox && !oy) continue;
+        const nx = c.cx + ox, ny = c.cy + oy, k = nx + ny * this.gw; if (nx < 0 || ny < 0 || nx >= this.gw || ny >= this.gh || this.cells.has(k) || this.burnt[k]) continue;
+        const f = this.fuel(nx, ny), dl = ox && oy ? 0.7 : 1, al = (ox * wx + oy * wy) / Math.hypot(ox, oy), wb = Math.max(0.12, 1 + wk * al);
+        if (f === -1) { if (c.heat > 0.6 && this.burningBlds() < 8 && chance(dt * 0.012 * c.heat * dry * wb)) this.ignite(nx * 200 + 100, ny * 200 + 100); continue; }
+        if (f <= 0) continue;
+        if (chance(dt * 0.085 * f * dry * c.heat * wb * dl * crowd)) this.ignite(nx * 200 + 100, ny * 200 + 100, 0.15);
+      }
+      /* embers carried downwind start spot fires ahead of the front */
+      if ((dry > 1.4 || W.s > 9) && chance(dt * 0.005 * c.heat * (dry + wk) * crowd)) {
+        const d = rand(600, 1400 + W.s * 160), a = W.a + rand(-0.35, 0.35);
+        this.ignite(c.x + Math.cos(a) * d, c.y + Math.sin(a) * d, 0.2);
+      }
+    }
+    for (const c of dead) {
+      this.cells.delete(c.k);
+      if (c.fuel <= 0.2 * c.f0 || c.t > 6) {
+        this.burnt[c.k] = 1;
+        if (this.scorch.length < 2600 && (c.cx + c.cy) % 2 === 0) this.scorch.push([c.x, c.y, World.height(c.x, c.y) + 0.4, rand(0, TAU), rand(230, 330)]);
+        if (c.tree && this.trees.length < 400) for (const t of MAP.circles) if (t.mat === 'wood' && Math.abs(t.x - c.x) < 220 && Math.abs(t.y - c.y) < 220 && !t.charred) { t.charred = true; this.trees.push(t); }
+      }
+    }
+    /* houses */
+    for (const e of this.blds.values()) this.stepBld(e, dt, dry);
+    /* burning wrecks set the ground round them going */
+    for (const c of Cars.list) if ((c.blaze > 0 || c.fireT > 0) && chance(dt * 0.6)) this.ignite(c.x + rand(-250, 250), c.y + rand(-250, 250), 0.3);
+    /* cars parked in it catch */
+    for (const c of Cars.list) {
+      if (!c.alive || c.T.kind) continue;
+      const cell = this.cells.get(Math.floor(c.x / 200) + Math.floor(c.y / 200) * this.gw);
+      if (cell && cell.heat > 0.45) c.damage(dt * 9 * cell.heat);
+    }
+    /* call the brigade */
+    this.alarmT -= dt;
+    if (this.alarmT <= 0 && typeof EMS !== 'undefined') {
+      this.alarmT = 4;
+      const fires = EMS.incs.filter((i) => i.kind === 'fire' && !i.over);
+      for (const c of this.cells.values()) {
+        if (c.t < 8 || fires.some((i) => Math.hypot(i.x - c.x, i.y - c.y) < 7000) || fires.length >= 3) continue;
+        const inc = EMS.open('fire', c.x, c.y); inc.grass = true; inc.lines = EMS_LINES.grassCall; fires.push(inc); break;
+      }
+      for (const e of this.blds.values()) {
+        if (e.out || e.inc && !e.inc.over || e.t < 5 || fires.length >= 4) continue;
+        e.inc = EMS.open('fire', e.fx, e.fy); e.inc.bld = e; e.inc.lines = EMS_LINES.houseCall; fires.push(e.inc);
+      }
+    }
+  },
+  stepBld(e, dt, dry) {
+    if (e.out) { e.steam = Math.max(0, e.steam - dt); return; }
+    e.t += dt;
+    const hose = e.hosed; e.hosed = 0;
+    if (hose > 0) e.heat -= 0.022 * hose; /* hose is crew-seconds of water since the last step */
+    else if (!e.gutted) e.heat = Math.min(1, e.heat + dt * (0.018 + 0.012 * dry));
+    else e.heat -= dt * 0.006;
+    if (e.heat >= 1 && !e.fullT) e.fullT = e.t;
+    if (e.fullT && e.t - e.fullT > 150) e.gutted = true;
+    if (e.heat <= 0.02 && e.t > 3) { e.out = true; e.steam = 20; e.heat = 0; if (hose > 0) e.saved = !e.gutted; return; }
+    /* the people inside get out; sometimes someone's stuck upstairs */
+    if (!e.fled && e.heat > 0.12) {
+      e.fled = true;
+      const n = chance(0.6) ? 2 : 1;
+      for (let i = 0; i < n; i++) { const f = makeNPC(pick(['mum', 'pensioner', 'office', 'lad']), e.px + e.nx * 120 + rand(-60, 60), e.py + e.ny * 120 + rand(-60, 60), { mode: 'wander' }); Game.fighters.push(f); f.brain.flee({ x: e.px, y: e.py }); if (i === 0 && nearCam(f.x, f.y, 4000)) FX.bubble(f, pick(['FIRE! Everybody out!', 'Ring 999! The house is on fire!', 'My kitchen! It just went up!']), 2.4); }
+    }
+    if (e.help && e.heat > 0.3 && !e.helped && chance(dt * 0.35) && nearCam(e.px, e.py, 5000)) { const w = e.wins.find((v) => v[2] > 300) || e.wins[0]; if (w) FX.text(w[0] + w[3] * 40, w[1] + w[4] * 40, w[2] + 60, pick(['HELP!', 'Help us!', 'We’re stuck up here!']), '#ffffff', 15); }
+    if (e.help && !e.helped && e.inc && e.inc.unit && e.inc.unit.ems.st === 'scene' && e.inc.unit.ems.t > 12) { e.helped = true; UI.toast('The firefighters have got everyone out of the house.', 3); }
+    /* through the roof space into the next house along, and out into the garden */
+    if (e.heat > 0.7 && e.t > e.spreadT) {
+      e.spreadT = e.t + rand(12, 22);
+      const b = e.b;
+      for (const o of MAP.boxes) {
+        if (o === b || o.z1 < 300 || this.blds.has(o.id)) continue;
+        if (o.x0 > b.x1 + 60 || o.x1 < b.x0 - 60 || o.y0 > b.y1 + 60 || o.y1 < b.y0 - 60) continue;
+        if ((o.x1 - o.x0) * (o.y1 - o.y0) < 120000) continue;
+        if (chance(0.45 * dry)) this.igniteBld(o);
+      }
+    }
+    if (e.heat > 0.55 && chance(dt * 0.5)) { const a = rand(0, TAU), d = rand(200, 500); this.ignite(e.px + e.nx * d + Math.cos(a) * 200, e.py + e.ny * d + Math.sin(a) * 200, 0.2); this.ignite((e.b.x0 + e.b.x1) / 2 - e.nx * ((e.b.x1 - e.b.x0) / 2 + d), (e.b.y0 + e.b.y1) / 2 - e.ny * ((e.b.y1 - e.b.y0) / 2 + d), 0.2); }
+    /* windows go at flashover */
+    if (e.heat > 0.45 && !e.flash) { e.flash = true; if (nearCam(e.px, e.py, 4500)) { rawSfxAt('glass', e.px, e.py, 300, 1, 0.9, { ref: 20 }); } }
+  },
+  /* people who catch fire */
+  people(h) {
+    for (const f of Game.fighters) {
+      if (f.state === 'dead' || f.inCar || f.gone) { if (f.burn) f.burn = 0; continue; }
+      if (!f.burn) {
+        const c = this.cells.get(Math.floor(f.x / 200) + Math.floor(f.y / 200) * this.gw);
+        let hot = c && c.heat > 0.4 && f.bz < World.height(f.x, f.y) + 60;
+        if (!hot) for (const e of this.blds.values()) if (!e.out && e.heat > 0.75 && f.x > e.b.x0 - 60 && f.x < e.b.x1 + 60 && f.y > e.b.y0 - 60 && f.y < e.b.y1 + 60) { hot = true; break; }
+        if (!hot || (f.isPlayer && f.invuln)) continue;
+        f.burn = rand(3.5, 5.5); f.burnT = 0;
+        if (f.isPlayer) UI.toast('You’re on fire! Get out of the flames. Water puts it out, or stop, drop and roll (go down).', 3.2);
+        else if (f.brain && f.state === 'alive') { f.brain.endLife && f.brain.endLife(); f.brain.flee && f.brain.flee(f); if (nearCam(f.x, f.y, 3000)) { FX.bubble(f, pick(['AAARGH!', 'I’M ON FIRE!', 'HELP ME!']), 1.6); sfx('voHurt', { pitch: f.voice, vol: 0.8, rate: 1.3 }); } }
+      }
+      if (!(f.burn > 0)) continue;
+      f.burn -= h * (f.upright ? 1 : 2.4); f.burnT = (f.burnT || 0) + h;
+      if (f.swim || World.water(f.x, f.y) > f.bz + 30 || (Sky.rain || 0) > 0.85) f.burn = 0;
+      /* stop, drop and roll */
+      if (!f.isPlayer && f.upright && f.burnT > 2.2 && !f.rolled && chance(0.6)) { f.rolled = true; f.knockDown(rand(-200, 200), rand(-200, 200)); f.downDur = rand(2.5, 4); }
+      const dmg = (f.isPlayer ? 5.5 : 8) * h;
+      if (!f.dummy) { f.hp -= dmg; if (f.hp <= 0) { f.burn = 0; f.die({ cause: 'fire' }); continue; } }
+      if (f.burn <= 0) { f.burn = 0; f.rolled = false; }
+    }
+  },
+  /* drawing: flame tongues, glow, smoke, the black ground left behind, charred trees, burning houses */
+  plumes: [],
+  /* a smoke plume: big, slow, long-lived puffs that rise and lean with the wind */
+  puff(x, y, z, s, dark) { if (this.plumes.length < 320) this.plumes.push({ x, y, z, s, s0: s, life: rand(9, 15), t: 0, dark, sd: Math.random() * 6 }); },
+  gather(dt) {
+    if (!this.ready) return;
+    const cx = Cam.x, cy = Cam.y, R = 14000, night = Sky.night || 0, T = R3.time, glowL = TEX.L.glow, W = this.wind(), wx = Math.cos(W.a) * W.s * 35, wy = Math.sin(W.a) * W.s * 35;
+    let n = 0;
+    for (const c of this.cells.values()) {
+      const dx = c.x - cx, dy = c.y - cy; if (dx * dx + dy * dy > R * R || n > 520) continue; n++;
+      const gz = World.height(c.x, c.y) + (c.tree ? 240 : 0), k = c.heat, fl = Math.sin(T * 11 + c.sd) * 0.5 + 0.5, fl2 = Math.sin(T * 7.3 + c.sd * 1.7) * 0.5 + 0.5;
+      const ht = (c.tree ? 380 : 90 + 150 * Math.min(1.3, c.f0)) * k * (0.65 + 0.5 * fl), w = (c.tree ? 170 : 120) * (0.6 + 0.4 * k), lean = 0.25;
+      PQ.part(c.x, c.y, gz + ht, w, -wx * lean * 0.01 * ht, -wy * lean * 0.01 * ht, ht, 0, rgba(255, 95 + fl * 50, 20, 210 * k), glowL, 1);
+      PQ.part(c.x + 40, c.y - 30, gz + ht * 0.75 * (0.8 + 0.3 * fl2), w * 0.8, 0, 0, ht * 0.7, 0, rgba(255, 150, 40, 200 * k), glowL, 1);
+      PQ.part(c.x - 20, c.y + 30, gz + ht * 0.45, w * 0.5, 0, 0, ht * 0.4, 0, rgba(255, 235, 150, 230 * k), glowL, 1);
+      if (night > 0.2 || k > 0.6) PQ.decal(c.x, c.y, gz + 2, 0, 420, 420, glowL, 1, rgba(255, 110, 30, (40 + 150 * night) * k));
+      if (chance(dt * 2.2 * k)) FX.smoke(c.x, c.y, gz + ht, 1, 0.7, c.tree ? 110 : 80);
+      if (chance(dt * 0.35 * k)) this.puff(c.x, c.y, gz + ht + 100, rand(160, 260), false);
+    }
+    /* the plume */
+    for (const p of this.plumes) {
+      p.t += dt; p.life -= dt; p.z += (160 + 40 * Math.sin(p.sd + p.t)) * dt; p.x += wx * dt * (0.5 + p.t * 0.08); p.y += wy * dt * (0.5 + p.t * 0.08); p.s = p.s0 * (1 + p.t * 0.35);
+      const dx = p.x - cx, dy = p.y - cy; if (dx * dx + dy * dy > 40000 * 40000) continue;
+      const a = Math.min(1, p.t / 1.2) * Math.min(1, p.life / 3);
+      PQ.part(p.x, p.y, p.z, p.s, 0, 0, 0, p.sd + p.t * 0.1, p.dark ? rgba(30, 28, 27, 190 * a) : rgba(92, 84, 76, 150 * a), TEX.L.smoke, 0);
+    }
+    this.plumes = this.plumes.filter((p) => p.life > 0);
+    for (const s of this.scorch) { const dx = s[0] - cx, dy = s[1] - cy; if (dx * dx + dy * dy > 16000 * 16000) continue; PQ.decal(s[0], s[1], s[2], s[3], s[4], s[4], TEX.L.scorch, 0, rgba(24, 20, 16, 215)); }
+    for (const t of this.trees) { const dx = t.x - cx, dy = t.y - cy; if (dx * dx + dy * dy > 20000 * 20000) continue; const r = t.z1 * 0.42; INST.ellip(t.x, t.y, t.z1 * 0.76, 1, 0, r * 1.06, r * 1.06, r * 0.95, hexc('#2c2622')); }
+    for (const e of this.blds.values()) {
+      const dx = e.px - cx, dy = e.py - cy; if (dx * dx + dy * dy > 18000 * 18000) continue;
+      if (!e.out && e.heat > 0.2) for (const w of e.wins) {
+        const k = clamp((e.heat - 0.2) * 1.6 - (w[2] > 300 ? 0.25 : 0), 0, 1); if (k <= 0) continue;
+        const fl = Math.sin(T * 9 + w[0] * 0.01) * 0.5 + 0.5, ht = 160 + 260 * k * (0.7 + 0.4 * fl);
+        PQ.part(w[0] + w[3] * 60, w[1] + w[4] * 60, w[2] + ht * 0.7, 150 * k, w[3] * 45, w[4] * 45, ht, 0, rgba(255, 105 + fl * 60, 25, 225 * k), glowL, 1);
+        PQ.part(w[0] + w[3] * 40, w[1] + w[4] * 40, w[2] + ht * 0.4, 100 * k, 0, 0, ht * 0.4, 0, rgba(255, 220, 120, 220 * k), glowL, 1);
+        PQ.part(w[0] + w[3] * 25, w[1] + w[4] * 25, w[2] + 40, 110, 0, 0, 0, 0, rgba(255, 150, 60, 170 * k), glowL, 1);
+        if (chance(dt * 1.6 * k)) FX.smoke(w[0] + w[3] * 70, w[1] + w[4] * 70, w[2] + 160, 1, 1.4, 90);
+      }
+      const bx = (e.b.x0 + e.b.x1) / 2, by = (e.b.y0 + e.b.y1) / 2;
+      /* through the roof once it's well alight */
+      if (!e.out && e.heat > 0.85) for (let i = 0; i < 4; i++) { const u = (i + 0.5) / 4, X = e.nx ? bx : e.b.x0 + (e.b.x1 - e.b.x0) * u, Y = e.nx ? e.b.y0 + (e.b.y1 - e.b.y0) * u : by, fl = Math.sin(T * 8 + i * 2) * 0.5 + 0.5, ht = 250 + 200 * fl; PQ.part(X, Y, e.top + ht, 220, 0, 0, ht, 0, rgba(255, 110 + 50 * fl, 25, 220), glowL, 1); }
+      if (!e.out && e.heat > 0.12 && chance(dt * (1 + 3 * e.heat))) this.puff(bx + rand(-200, 200), by + rand(-200, 200), e.top + 150, rand(220, 340), true);
+      if (e.out && e.steam > 0 && chance(dt * 4)) FX.trail(bx + rand(-200, 200), by, e.top, [215, 215, 212], 90, 2.5);
+    }
+  },
+  /* soot up the walls, windows glowing from inside, gutted windows black */
+  facades() {
+    const cx = Cam.x, cy = Cam.y;
+    for (const e of this.blds.values()) {
+      const dx = e.px - cx, dy = e.py - cy; if (dx * dx + dy * dy > 14000 * 14000) continue;
+      const soot = Math.min(1, e.t / 60) * (e.gutted ? 1 : 0.8), glow = e.out ? 0 : clamp((e.heat - 0.15) * 1.5, 0, 1);
+      for (const w of e.wins) {
+        const n = [w[3], w[4], 0], p = [w[0] + w[3] * 2, w[1] + w[4] * 2, w[2] + 10];
+        if (soot > 0.05) odecalA([p[0], p[1], p[2] + 110], n, [0, 0, 1], 85, 70 + 40 * soot, TEX.L.scorch, rgba(16, 13, 11, 230 * soot), 0);
+        if (e.gutted || e.out && e.t > 30) odecalA(p, n, [0, 0, 1], 52, 62, TEX.L.white, rgba(10, 9, 8, 235), 0);
+        if (glow > 0) odecalA(p, n, [0, 0, 1], 70, 80, TEX.L.glow, rgba(255, 130, 40, 230 * glow), 1);
+      }
+    }
+  },
+};
+EMS_LINES.grassCall = ['Fire brigade, please. The grass is on fire and it’s heading for the houses!', 'It’s spreading! The wind’s pushing it this way!', 'There’s smoke everywhere, I can’t see the road.'];
+EMS_LINES.houseCall = ['Fire! There’s a house on fire, flames coming out the windows!', 'Fire brigade! I think there’s someone still inside!', 'It’s the house on the corner, it’s going up!'];
+/* an oriented decal with the additive bit (24s_wounds.js has the plain one) */
+function odecalA(p, n, U, su, sv, layer, col, add) {
+  const B = PQ.od; if (!B || B.n >= B.cap) return;
+  odecal(p, n, U, su, sv, layer, col);
+  if (add) B.f[(B.n - 1) * 13 + 3] = layer * 2 + 1;
+}
+{
+  const _gather = Scene.gather;
+  Scene.gather = function (dt) { _gather.call(this, dt); if (Game.mode !== 'menu') Fire.gather(dt); };
+  const _od = PQ.odraw;
+  PQ.odraw = function (R) {
+    _od && _od.call(this, R);
+    const B = PQ.od, P = GLX.progs.odecal; if (!B || !P || !Fire.blds.size) return;
+    B.n = 0; Fire.facades();
+    if (B.n) { const gl = GLX.gl; gl.useProgram(P.p); R.common(P); B.draw(); B.n = 0; }
+  };
+  const _step = Game.step;
+  Game.step = function (h) { _step.call(this, h); if (this.mode === 'play' || this.mode === 'death') { Fire.step(h); Fire.people(h); } };
+  const _reset = Game.resetWorld;
+  Game.resetWorld = function (...a) { Fire.reset(); return _reset.apply(this, a); };
+  /* explosions start fires */
+  const _blast = Guns.blast;
+  Guns.blast = function (x, y, z, R, dmg, by, src, small) {
+    const r = _blast.call(this, x, y, z, R, dmg, by, src, small);
+    if (!small && z < World.height(x, y) + 400) for (let i = 0; i < 5; i++) Fire.ignite(x + rand(-R, R) * 0.3, y + rand(-R, R) * 0.3, 0.5);
+    return r;
+  };
+  const _boom = Car.prototype.explode;
+  Car.prototype.explode = function () { _boom.call(this); for (let i = 0; i < 4; i++) Fire.ignite(this.x + rand(-300, 300), this.y + rand(-300, 300), 0.6); };
+}
+
+/* ---- 24zd_gas.js ---- */
+/* ================= gas leaks =================
+   Natural gas has no smell of its own; the rotten-egg smell is added so you notice it. Indoors it builds up until the
+   mix is between about 5% and 15% gas in air, and then one spark does it: a light switch, a fridge thermostat, a
+   gunshot, a fire. A house goes the way terraced houses do in the news every year: the front blown out into the street,
+   bricks everywhere, the houses either side damaged, then a fire. What you're told to do is real: don't touch
+   switches, turn it off at the meter (the lever by it), open up, get out, and ring the gas emergency line,
+   0800 111 999. An engineer comes in a van with amber beacons, makes it safe at the emergency control valve and vents
+   it. Out in the street a struck gas main roars and hisses; light it and you get a jet of flame until it's shut off. */
+Object.assign(NPC_TYPES, {
+  gasman: { title: 'Gas Emergency Engineer', hp: 80, weapon: null, voice: [140, 190], style: { torso: '#e3e036', stripe: '#b9bcc0', legs: '#1f2a44', sleeve: '#e3e036', longSleeve: true, hat: 'hardhat', hatCol: '#f2f2ee' }, ai: { windup: 0.6, strike: 0.22, cd: [1.1, 1.8] }, civ: { temper: 0.1, speed: 0.85 }, taunts: ['Stand back, please.'] },
+});
+CAR_TYPES.gasvan = Object.assign({}, CAR_TYPES.van, { name: 'Gas Emergency Van', col: '#f1f1ec', amb: true, gas: true });
+function gasExtras(B, T) {
+  const L = T.L, hw = T.W / 2, belt = T.cl + T.bodyH, yel = vm('#f2d21b'), blu = vm('#1d3f8f'), amb1 = vm('#ffae1a', { em: 255, grp: 3 }), amb2 = vm('#ffae1a', { em: 255, grp: 4 });
+  for (const s of [-1, 1]) {
+    for (let k = 0; k < 8; k++) { const x0 = -L / 2 + 20 + k * ((L - 40) / 8); B.box(x0, s * hw - 1.2, belt - 34, x0 + (L - 40) / 16, s * hw + 1.2, belt - 12, k % 2 ? blu : yel); B.box(x0 + (L - 40) / 16, s * hw - 1.2, belt - 34, x0 + (L - 40) / 8, s * hw + 1.2, belt - 12, k % 2 ? yel : blu); }
+  }
+  const cz = belt + T.cab[2];
+  B.box(T.cab[0] - 18, -hw * 0.75, cz, T.cab[0] + 18, -4, cz + 11, amb1); B.box(T.cab[0] - 18, 4, cz, T.cab[0] + 18, hw * 0.75, cz + 11, amb2);
+  B.box(-L / 2 + 30, -12, T.H, -L / 2 + 54, 12, T.H + 14, amb1);
+}
+{
+  const _get = Models.get;
+  Models.get = function (type) {
+    if (type !== 'gasvan' || this.B[type] !== undefined) return _get.call(this, type);
+    const T = CAR_TYPES[type]; if (!T || !GLX.gl) return null;
+    let r; try { r = buildBoxy(type, Object.assign({}, T, { amb: false })); gasExtras(r.B, T); } catch (e) { console.error('model gasvan', e); this.B[type] = null; return null; }
+    const o = this.make(r.B, 8, true); o.meta = r.meta; this.B[type] = o; return o;
+  };
+}
+EMS_LINES.gasCall = ['Gas emergency? I can smell gas, it’s really strong round here.', 'There’s a hissing from the road, and the smell! Rotten eggs!', 'Number forty-something. You can smell it from the pavement.'];
+const GAS_LINES = {
+  smell: ['Can anyone else smell gas?', 'Ugh, is that gas?', 'Rotten eggs. That’s gas, that is.', 'Don’t anyone light a fag.'],
+  engineer: ['Gas engineer. Stand back, please.', 'Nobody touch a switch.', 'Right, making it safe.', 'I’ll have that off at the meter.'],
+};
+const Gas = {
+  leaks: [], rubble: [], LEL: 5, UEL: 15, smellT: 0, loops: null,
+  /* a house near a point that has a street door (a meter box by it) */
+  houseNear(x, y, R = 9000) {
+    let best = null, bd = R;
+    for (const b of MAP.boxes) {
+      if (b.circle || b.z1 < 400 || b.z1 > 1300 || (b.x1 - b.x0) * (b.y1 - b.y0) < 150000 || (b.x1 - b.x0) * (b.y1 - b.y0) > 1600000) continue;
+      const d = Math.hypot((b.x0 + b.x1) / 2 - x, (b.y0 + b.y1) / 2 - y); if (d > bd || d < 1500) continue;
+      if (Fire.blds.has(b.id) || this.leaks.some((L) => L.box === b)) continue;
+      bd = d; best = b;
+    }
+    return best;
+  },
+  start(kind, x, y) {
+    if (kind === 'house') {
+      const b = this.houseNear(x, y); if (!b) return null;
+      const e = Fire.igniteBld.call({ blds: new Map(), boxAt: Fire.boxAt }, b, 0); /* borrow the front/windows work without lighting it */
+      const L = { kind, box: b, nx: e.nx, ny: e.ny, px: e.px, py: e.py, x: e.px + e.nx * 40, y: e.py + e.ny * 40, conc: 0.6, rate: rand(0.05, 0.085), t: 0, shut: false, vent: false, smellR: 1100, inside: true, culprit: null };
+      this.leaks.push(L); return L;
+    }
+    /* a gas main hit in the road: roadworks round it */
+    const rp = EMS.roadPoint(x, y); if (!rp) return null;
+    const L = { kind: 'main', x: rp.x, y: rp.y, conc: 0, rate: 0, t: 0, shut: false, smellR: 2200, jet: 0, ang: Math.atan2(rp.e.dy, rp.e.dx) };
+    this.leaks.push(L);
+    const w = makeNPC('binman', L.x + rand(-300, 300), L.y + rand(-300, 300), { mode: 'wander' }); Game.fighters.push(w); w.keep = true; L.worker = w;
+    return L;
+  },
+  step(h) {
+    const p = Game.player;
+    for (const L of this.leaks) {
+      L.t += h;
+      if (L.done) continue;
+      if (L.kind === 'house') {
+        if (!L.shut) L.conc = Math.min(13.5, L.conc + L.rate * h);
+        else if (L.vent || L.t - L.shutAt > 4) L.conc = Math.max(0, L.conc - h * (L.vent ? 0.22 : 0.06));
+        if (L.shut && L.conc <= 0.2) { L.done = true; continue; }
+        /* sooner or later somebody inside flicks a switch */
+        if (L.conc >= this.LEL && L.inside && chance(h * 0.0045 * (L.conc - this.LEL + 1))) { this.explode(L, null); continue; }
+        /* a fire that reaches it */
+        if (L.conc >= this.LEL && (Fire.blds.has(L.box.id) || Fire.nearest(L.x, L.y, 700))) { this.explode(L, null); continue; }
+      } else {
+        L.conc = L.shut ? 0 : 1;
+        if (L.jet > 0) {
+          if (L.shut) L.jet = Math.max(0, Math.min(L.jet, 2) - h);
+          if (chance(h * 2)) Fire.ignite(L.x + rand(-300, 300), L.y + rand(-300, 300), 0.6);
+          for (const f of Game.fighters) if (!f.inCar && f.state !== 'dead' && Math.hypot(f.x - L.x, f.y - L.y) < 260) f.burn = Math.max(f.burn || 0, 3);
+          for (const c of Cars.list) if (c.alive && Math.hypot(c.x - L.x, c.y - L.y) < 400) c.damage(h * 14);
+        }
+        if (L.shut && L.jet <= 0 && L.t - L.shutAt > 20) L.done = true;
+      }
+      /* noses: the player, and people walking past */
+      const sR = L.smellR * (L.kind === 'house' ? clamp(L.conc / 4, 0.4, 1.3) : 1);
+      if (p && !L.shut && Math.hypot(p.x - L.x, p.y - L.y) < sR && Game.realTime > (L.toldT || 0)) { L.toldT = Game.realTime + 25; UI.toast(L.kind === 'house' ? 'You can smell gas. Rotten eggs, strong. Don’t touch anything electrical: turn it off at the meter (E) and get back.' : 'A gas main’s been hit: hissing, and that rotten-egg smell. Keep naked flames well away. Ring 0800 111 999 (E).', 4); }
+      if (!L.shut && !L.inc && chance(h * 0.5)) {
+        for (const f of Game.fighters) {
+          if (f.isPlayer || f.team !== 4 || f.state !== 'alive' || !f.brain || f.brain.mode !== 'wander' || f._smelt === L) continue;
+          if (Math.hypot(f.x - L.x, f.y - L.y) > sR) continue;
+          f._smelt = L; if (nearCam(f.x, f.y, 3000)) FX.bubble(f, pick(GAS_LINES.smell), 2.2);
+          if (!L.inc && chance(0.6)) { L.inc = EMS.open('gas', L.x, L.y); L.inc.leak = L; L.inc.lines = EMS_LINES.gasCall; L.inc.callAt = rand(3, 6); EMS.give(f, { role: 'caller', inc: L.inc }); }
+          break;
+        }
+      }
+    }
+    this.leaks = this.leaks.filter((L) => !(L.done && L.t > 120));
+    /* flying and fallen bricks */
+    for (const r of this.rubble) {
+      if (r.rest) continue;
+      r.vz -= 980 * h; r.x += r.vx * h; r.y += r.vy * h; r.z += r.vz * h; r.a += r.w * h;
+      const g = World.height(r.x, r.y);
+      if (r.z <= g + r.s * 0.4) { r.z = g + r.s * 0.4; if (Math.abs(r.vz) > 200) { r.vz *= -0.25; r.vx *= 0.5; r.vy *= 0.5; r.w *= 0.5; } else { r.rest = true; } }
+    }
+    if (this.rubble.length > 700) this.rubble.splice(0, this.rubble.length - 700);
+  },
+  /* lights it: a shot fired by it, an explosion, a fire */
+  sparkAt(x, y, R, by) {
+    for (const L of this.leaks) {
+      if (L.done || L.shut) continue;
+      const d = Math.hypot(L.x - x, L.y - y); if (d > R) continue;
+      if (L.kind === 'house' && L.conc >= this.LEL) this.explode(L, by);
+      else if (L.kind === 'main' && L.jet <= 0) { L.jet = 999; if (nearCam(L.x, L.y, 6000)) { rawSfxAt('boom', L.x, L.y, 80, 0.8, 1.4, { ref: 25 }); UI.toast('The gas main’s gone up: a jet of flame out of the road.', 3); } if (by && by.isPlayer) Game.crime(by, 2, L.x, L.y); }
+    }
+  },
+  explode(L, by) {
+    if (L.done) return; L.done = true; L.shut = true;
+    const b = L.box, x = L.px + L.nx * 60, y = L.py + L.ny * 60, z = World.height(x, y) + 180;
+    Guns.blast(x, y, z, 2800, 150, by, null, false);
+    FX.explosion(x - L.nx * 300, y - L.ny * 300, z + 350);
+    for (let i = 0; i < 30; i++) FX.trail(x + rand(-500, 500), y + rand(-500, 500), z + rand(0, 600), [200, 194, 182], rand(120, 220), rand(4, 9));
+    rawSfxAt('boom', x, y, z, 1.8, 0.55, { ref: 60, verb: 2.8, life: 9 });
+    setTimeout(() => { if (nearCam(x, y, 9000)) rawSfxAt('glass', x, y, z, 1.2, 0.8, { ref: 40 }); }, 250);
+    Cam.shake(clamp(1.6 - Cam.dist(x, y, z) / 9000, 0.2, 1.2));
+    /* the front comes out into the street */
+    const along = L.nx ? [0, 1] : [1, 0], len = L.nx ? b.y1 - b.y0 : b.x1 - b.x0, ac = L.nx ? (b.y0 + b.y1) / 2 : (b.x0 + b.x1) / 2;
+    const cols = [hexc('#8b4a33'), hexc('#9a5a3e'), hexc('#7a3f2c'), hexc('#a0907a'), hexc('#5d5a55')];
+    for (let i = 0; i < 160; i++) {
+      const u = rand(-len / 2, len / 2), zz = rand(30, Math.min(700, b.z1)), sp = rand(400, 1700), up = rand(150, 700);
+      const sx = (L.nx ? L.px : ac + u * along[0]) , sy = (L.nx ? ac + u * along[1] : L.py);
+      this.rubble.push({ x: sx, y: sy, z: World.height(sx, sy) + zz, vx: L.nx * sp + rand(-250, 250), vy: L.ny * sp + rand(-250, 250), vz: up, a: rand(0, TAU), w: rand(-8, 8), s: rand(14, 30), col: pick(cols), t: 0 });
+    }
+    b.blown = { nx: L.nx, ny: L.ny, px: L.px, py: L.py, len, ac, along };
+    const e = Fire.igniteBld(b, 0.75, 'gas'); e.fled = true; e.help = false; e.blown = true;
+    /* next door takes it too */
+    for (const o of MAP.boxes) if (o !== b && o.z1 > 300 && !(o.x0 > b.x1 + 60 || o.x1 < b.x0 - 60 || o.y0 > b.y1 + 60 || o.y1 < b.y0 - 60) && chance(0.5)) Fire.igniteBld(o, 0.1);
+    for (const c of Cars.list) if (Math.hypot(c.x - x, c.y - y) < 7000 && c.mode === 'parked') c.alarmT = rand(6, 12);
+    for (const f of Game.fighters) if (f.brain && f.team === 4 && f.state === 'alive' && Math.hypot(f.x - x, f.y - y) < 6000) f.brain.hearShot && f.brain.hearShot({ x, y });
+    if (by && by.isPlayer) Game.crime(by, 4, x, y);
+    const dist = World.districtAt(x, y);
+    UI.banner('Major incident', `Gas explosion${dist ? ' in ' + dist.name : ''}. Homes evacuated.`, 3.5);
+    if (L.inc) L.inc.over = true;
+  },
+  /* the engineer: to the meter (or the hole), make it safe, vent, back to the van */
+  engineer(f, B, c, h, J, inc, at, look, say) {
+    const L = inc.leak, u = J.unit;
+    if (!L || L.done && J.st !== 'back') J.st = 'back';
+    if (J.st === 'go') {
+      const d = at(L.x + (L.nx || 0) * 90, L.y + (L.ny || 0) * 90, true); if (J.t < 2 || chance(h * 0.2)) say(GAS_LINES.engineer, 5);
+      if (J.best === undefined || d < J.best - 20) { J.best = d; J.bestT = J.t; }
+      if (d < 110 || J.t - J.bestT > 5) { J.st = 'work'; J.t = 0; }
+    } else if (J.st === 'work') {
+      f.cower = true; look(L.x, L.y); c.guard = 0.5; c.reach = 0.7 + Math.sin(J.t * 5) * 0.08;
+      if (J.t > (L.kind === 'main' ? 8 : 4) && !L.shut) { L.shut = true; L.shutAt = L.t; L.vent = true; L.inside = false; if (nearCam(f.x, f.y, 6000)) FX.bubble(f, L.kind === 'main' ? 'That’s it squeezed off. Main’s safe.' : 'That’s off at the emergency control valve. Windows open, let it clear.', 3); }
+      if (L.shut && J.t > (L.kind === 'main' ? 12 : 9)) { f.cower = false; J.st = 'back'; J.t = 0; }
+    } else {
+      f.cower = false;
+      const [rx, ry] = [u.x - Math.cos(u.yaw) * (u.T.L / 2 + 60), u.y - Math.sin(u.yaw) * (u.T.L / 2 + 60)];
+      if (at(rx, ry) < 160 || J.t > 40) f.gone = true;
+    }
+  },
+  gather(dt) {
+    const cx = Cam.x, cy = Cam.y, T = R3.time;
+    for (const L of this.leaks) {
+      const dx = L.x - cx, dy = L.y - cy; if (dx * dx + dy * dy > 15000 * 15000) continue;
+      const gz = World.height(L.x, L.y);
+      if (L.kind === 'main') {
+        /* the hole, barriers and the gas: a shimmer of vapour, or a jet of flame */
+        PQ.decal(L.x, L.y, gz + 1.5, L.ang, 240, 160, TEX.L.scorch, 0, rgba(30, 26, 22, 235));
+        for (let k = 0; k < 6; k++) { const a = L.ang + k * Math.PI / 3, bx = L.x + Math.cos(a) * 260, by2 = L.y + Math.sin(a) * 260; INST.ybox(bx, by2, gz + 50, a + Math.PI / 2, 8, 160, 30, k % 2 ? hexc('#e02a22') : hexc('#f2f2ee')); INST.cylAB(bx, by2, gz, bx, by2, gz + 90, 3, hexc('#2a2a2a')); }
+        if (!L.shut && L.jet <= 0 && chance(dt * 14)) FX.trail(L.x + rand(-40, 40), L.y + rand(-40, 40), gz + 20, [228, 232, 236], rand(30, 60), rand(0.8, 1.6));
+        if (L.jet > 0) {
+          const fl = Math.sin(T * 17) * 0.5 + 0.5, ht = 420 + 160 * fl;
+          PQ.part(L.x, L.y, gz + ht, 120, 0, 0, ht, 0, rgba(255, 140, 40, 230), TEX.L.glow, 1);
+          PQ.part(L.x, L.y, gz + ht * 0.7, 70, 0, 0, ht * 0.7, 0, rgba(255, 235, 150, 240), TEX.L.glow, 1);
+          PQ.decal(L.x, L.y, gz + 2, 0, 600, 600, TEX.L.glow, 1, rgba(255, 120, 30, 120 + 120 * (Sky.night || 0)));
+          if (chance(dt * 3)) FX.smoke(L.x, L.y, gz + ht, 1, 0.8, 80);
+        }
+      } else if (!L.shut && L.conc > 2) {
+        /* the meter box by the front door */
+        INST.ybox(L.x, L.y, gz + 55, Math.atan2(L.ny, L.nx), 14, 42, 52, hexc('#e9e6dc'));
+      }
+    }
+    for (const r of this.rubble) { const dx = r.x - cx, dy = r.y - cy; if (dx * dx + dy * dy > 9000 * 9000) continue; INST.ybox(r.x, r.y, r.z, r.a, r.s, r.s * 0.48, r.s * 0.32, r.col); }
+    /* a blown-out house: dark gaps and a heap of brick across the pavement */
+    for (const b of MAP.boxes) {
+      if (!b.blown) continue; const B2 = b.blown, dx = B2.px - cx, dy = B2.py - cy; if (dx * dx + dy * dy > 12000 * 12000) continue;
+      const gz = World.height(B2.px, B2.py);
+      for (let k = -2; k <= 2; k++) { const u = k * B2.len * 0.16, hx = B2.nx ? B2.px + B2.nx * (80 + Math.abs(k) * 20) : B2.ac + u, hy = B2.nx ? B2.ac + u : B2.py + B2.ny * (80 + Math.abs(k) * 20); INST.ybox(hx, hy, gz + 30 - Math.abs(k) * 6, B2.nx ? 0 : Math.PI / 2, 140, B2.len * 0.2, 70 - Math.abs(k) * 12, hexc(k % 2 ? '#7d4a36' : '#6a5d52')); }
+    }
+  },
+  facades() {
+    const cx = Cam.x, cy = Cam.y;
+    for (const b of MAP.boxes) {
+      if (!b.blown) continue; const B2 = b.blown, dx = B2.px - cx, dy = B2.py - cy; if (dx * dx + dy * dy > 12000 * 12000) continue;
+      const n = [B2.nx, B2.ny, 0], cxp = B2.nx ? B2.px + B2.nx * 3 : B2.ac, cyp = B2.nx ? B2.ac : B2.py + B2.ny * 3, gz = World.height(cxp, cyp);
+      odecalA([cxp, cyp, gz + 250], n, [0, 0, 1], B2.len * 0.42, 230, TEX.L.scorch, rgba(12, 10, 9, 250), 0);
+      odecalA([cxp, cyp, gz + 160], n, [0, 0, 1], B2.len * 0.3, 140, TEX.L.white, rgba(8, 7, 6, 245), 0);
+    }
+  },
+  /* the meter, and the phone */
+  interact(p, out) {
+    for (const L of this.leaks) {
+      if (L.done || L.shut) continue;
+      const d = Math.hypot(p.x - L.x, p.y - L.y);
+      if (L.kind === 'house' && d < 230) out.push({ x: L.x, y: L.y, d: 8, label: 'Turn the gas off at the meter (the lever)', fn: () => { L.shut = true; L.shutAt = L.t; L.inside = false; UI.toast('Gas off at the meter. Now get the doors and windows open and get well back.', 3.2); sfx('hitProp', { vol: 0.6 }); } });
+      else if (d < L.smellR && !L.inc) out.push({ x: L.x, y: L.y, d: 40, label: 'Ring the gas emergency line (0800 111 999)', fn: () => { L.inc = EMS.open('gas', L.x, L.y); L.inc.leak = L; L.inc.callAt = 0; UI.toast('“National Gas Emergency Service.” An engineer’s on the way. Keep everyone back.', 3.2); } });
+    }
+  },
+  reset() { this.leaks.length = 0; this.rubble.length = 0; for (const b of MAP.boxes) if (b.blown) b.blown = null; },
+};
+{
+  const _step = Game.step;
+  Game.step = function (h) { _step.call(this, h); if (this.mode === 'play' || this.mode === 'death') Gas.step(h); };
+  const _gather = Scene.gather;
+  Scene.gather = function (dt) { _gather.call(this, dt); if (Game.mode !== 'menu') Gas.gather(dt); };
+  const _od = PQ.odraw;
+  PQ.odraw = function (R) {
+    _od && _od.call(this, R);
+    const B = PQ.od, P = GLX.progs.odecal; if (!B || !P || !MAP.boxes.some((b) => b.blown)) return;
+    B.n = 0; Gas.facades();
+    if (B.n) { const gl = GLX.gl; gl.useProgram(P.p); R.common(P); B.draw(); B.n = 0; }
+  };
+  const _scan = Game.interactScan;
+  Game.interactScan = function () {
+    _scan.call(this);
+    const p = this.player; if (!p || p.inCar || !p.upright) return;
+    const out = []; Gas.interact(p, out);
+    if (out.length && (!this.inter || this.inter.d > out[0].d)) this.inter = out.sort((a, b) => a.d - b.d)[0];
+  };
+  /* sparks: gunshots, explosions, burning wrecks */
+  const _fire = Guns.fire;
+  Guns.fire = function (shooter, x, y, z, ...a) { const r = _fire.call(this, shooter, x, y, z, ...a); if (Gas.leaks.length) Gas.sparkAt(x, y, 450, shooter); return r; };
+  const _blast = Guns.blast;
+  Guns.blast = function (x, y, z, R, dmg, by, ...a) { const r = _blast.call(this, x, y, z, R, dmg, by, ...a); if (Gas.leaks.length) Gas.sparkAt(x, y, R + 600, by); return r; };
+  const _boom = Car.prototype.explode;
+  Car.prototype.explode = function () { _boom.call(this); if (Gas.leaks.length) Gas.sparkAt(this.x, this.y, 1600, null); };
+  const _reset = Game.resetWorld;
+  Game.resetWorld = function (...a) { Gas.reset(); return _reset.apply(this, a); };
+}
+
+/* ---- 24ze_disaster.js ---- */
+/* ================= disasters, the British way =================
+   Modelled on things that have actually happened here:
+   - a storm like October 1987: gusts near 100 mph, trees and big limbs down across the roads, crushed cars, the power
+     out (street lights and windows dark), lightning;
+   - a heatwave like July 2022: dry as tinder, a grass fire that the wind drives into back gardens and houses;
+   - a flash flood like Boscastle 2004: torrential rain, brown water pouring through the streets towards the sea,
+     cars stalled and carried off, people stranded;
+   - an earthquake like Market Rasen 2008: ten seconds of shaking, chimneys and bricks down, car alarms, nobody quite
+     believing it;
+   - and the everyday ones: gas leaks and explosions, chip-pan house fires, a gas main hit in the road (24zd_gas.js).
+   They turn up now and then on their own (Settings: Disasters), and the sandbox toybox can start any of them. */
+const DISASTER_NEWS = {
+  storm: ['Storm warning', 'Gusts of up to 90 mph. Stay indoors, stay away from trees.'],
+  heat: ['Heatwave', '38°C and the grass is as dry as tinder. A grass fire has broken out and the wind is pushing it towards the houses.'],
+  flood: ['Flash flood', 'A month’s rain in two hours. The water is pouring through the streets towards the sea. Get to higher ground.'],
+  quake: ['Earthquake', 'Felt right across the county. Chimneys down; seismologists say magnitude '],
+};
+const Disaster = {
+  wind: { a: -0.7, s: 3.5 }, dry: 1, power: 1, cur: null, nextT: 900, flood: null, floodOff: false, quake: 0, trees: [], leaves: [], bolt: null, flashA: 0, loops: null, warmth: 0,
+  windK() { return clamp((this.wind.s - 6) / 30, 0, 1); },
+  /* ---------- starting things ---------- */
+  start(kind) {
+    const p = Game.player || Game.ghost; if (!p) return false;
+    const fx = Math.cos(p.face || 0), fy = Math.sin(p.face || 0);
+    if (kind === 'gasHouse') { const L = Gas.start('house', p.x, p.y); if (L) UI.toast('Somewhere on this street, a gas pipe’s been leaking all morning…', 3); return !!L; }
+    if (kind === 'gasMain') { const L = Gas.start('main', p.x + fx * 3500, p.y + fy * 3500); if (L) UI.toast('Roadworks: a digger’s gone through a gas main.', 3); return !!L; }
+    if (kind === 'houseFire') { const b = Gas.houseNear(p.x, p.y); if (!b) return false; Fire.igniteBld(b, 0.08, 'chip pan'); UI.toast(pick(['A chip pan’s gone up in a kitchen nearby.', 'Smoke pouring out of a house down the road.', 'Somebody left the hob on.']), 3); return true; }
+    if (kind === 'fireHere') { const x = p.x + fx * 600, y = p.y + fy * 600; let ok = false; for (let i = 0; i < 6; i++) ok = Fire.ignite(x + rand(-150, 150), y + rand(-150, 150), 0.7, true) || ok; return ok; }
+    if (this.cur) this.end();
+    this.cur = { kind, t: 0, dur: { storm: 170, heat: 330, flood: 260, quake: 11 }[kind] || 120, x: p.x, y: p.y };
+    const N = DISASTER_NEWS[kind];
+    if (kind === 'quake') { this.cur.mag = +(rand(4.2, 5.2)).toFixed(1); return true; }
+    if (N) UI.banner(N[0], N[1], 4);
+    if (kind === 'storm') { this.wind.a = rand(-1.2, 0.2); Sky.weatherT = 999; }
+    if (kind === 'heat') { Sky.rainT = 0; Sky.rain = 0; Sky.cloudT = 0.15; Sky.weatherT = 999; this.cur.fireAt = rand(12, 20); }
+    if (kind === 'flood') { Sky.rainT = 1; Sky.cloudT = 1; Sky.weatherT = 999; this.makeFlood(); }
+    return true;
+  },
+  end() {
+    const C = this.cur; if (!C) return;
+    if (C.kind === 'flood' && this.flood) this.flood.L = 0;
+    if (C.kind === 'storm') this.powerAt = Game.realTime + rand(40, 80);
+    Sky.weatherT = rand(40, 90);
+    this.cur = null;
+  },
+  stopAll() {
+    this.end(); this.flood = null; this.power = 1; this.dry = 1; this.wind.s = 3.5; this.quake = 0;
+    Fire.cells.clear(); for (const e of Fire.blds.values()) { e.out = true; e.heat = 0; }
+    for (const L of Gas.leaks) { L.shut = true; L.done = true; L.jet = 0; }
+    for (const T of this.trees) this.clearTree(T); this.trees.length = 0;
+  },
+  /* ---------- the running scenario ---------- */
+  update(dt) {
+    const C = this.cur, W = this.wind;
+    let tw = 3.5, td = 1;
+    if (C) {
+      C.t += dt;
+      const k = C.t < 25 ? C.t / 25 : C.t > C.dur - 25 ? Math.max(0, (C.dur - C.t) / 25) : 1;
+      if (C.kind === 'storm') {
+        tw = 8 + 24 * k + Math.sin(C.t * 0.7) * 5 * k + Math.sin(C.t * 2.3) * 3 * k; Sky.rainT = 0.5 + 0.5 * k; Sky.cloudT = 1; Sky.rain += (Sky.rainT - Sky.rain) * Math.min(1, dt * 0.15);
+        if (k > 0.6) this.stormBits(C, dt, k);
+        if (!C.cut && C.t > 50) { C.cut = true; this.powerAt = 0; this.flicker = 3; }
+      } else if (C.kind === 'heat') {
+        tw = 6 + 2.5 * Math.sin(C.t * 0.3); td = 1.9; Sky.rain = Math.max(0, Sky.rain - dt * 0.2); this.warmth = k;
+        if (C.fireAt && C.t > C.fireAt) { C.fireAt = 0; this.grassFire(C); }
+      } else if (C.kind === 'flood') {
+        Sky.rainT = 1; Sky.rain = Math.min(1, Sky.rain + dt * 0.12);
+        const F = this.flood; if (F) { F.L = C.t < 100 ? 230 * smooth(C.t / 100) : C.t < C.dur - 100 ? 230 : 230 * smooth(Math.max(0, (C.dur - C.t) / 100)); }
+        if (chance(dt * 0.08)) this.lightning();
+      } else if (C.kind === 'quake') this.quakeBits(C, dt);
+      if (C.t >= C.dur) { if (C.kind === 'quake') { const N = DISASTER_NEWS.quake; UI.banner(N[0], N[1] + C.mag + '. Nobody seriously hurt.', 4.5); } this.end(); }
+    }
+    if (!C || C.kind !== 'heat') this.warmth = Math.max(0, this.warmth - dt * 0.05);
+    W.s += (tw - W.s) * Math.min(1, dt * 0.5);
+    this.dry += (td - this.dry) * Math.min(1, dt * 0.2);
+    /* the lights: flickering, out, back */
+    if (this.flicker > 0) { this.flicker -= dt; this.power = chance(0.3) ? 1 : 0.1; if (this.flicker <= 0) { this.power = 0; UI.toast('Power cut. The whole street’s gone dark.', 2.6); } }
+    else if (this.power < 1 && this.powerAt && Game.realTime > this.powerAt) { this.power = 1; this.powerAt = 0; UI.toast('The power’s back on.', 2); }
+    if (this.flood && !this.cur && this.flood.L <= 1) { this.flood.L = Math.max(0, this.flood.L - dt * 10); if (this.flood.L <= 0) this.flood = null; }
+    if (this.flood) this.floodStep(dt);
+    this.treeStep(dt);
+    this.leafStep(dt);
+    if (this.flashA > 0) { this.flashA = Math.max(0, this.flashA - dt * 4); if (this.flashEl) this.flashEl.style.opacity = this.flashA.toFixed(2); }
+    this.audio(dt);
+  },
+  /* ---------- storm ---------- */
+  stormBits(C, dt, k) {
+    const p = Game.player || Game.ghost;
+    C.treeT = (C.treeT ?? rand(4, 8)) - dt;
+    if (C.treeT <= 0 && this.trees.length < 10) { C.treeT = rand(7, 14); this.dropTree(p); }
+    C.boltT = (C.boltT ?? rand(3, 8)) - dt;
+    if (C.boltT <= 0) { C.boltT = rand(5, 13); this.lightning(); }
+    /* slates off the roofs */
+    if (chance(dt * 0.7 * k)) {
+      const b = Gas.houseNear(Cam.x + rand(-3000, 3000), Cam.y + rand(-3000, 3000), 6000);
+      if (b) for (let i = 0; i < 3; i++) { const x = rand(b.x0, b.x1), y = rand(b.y0, b.y1); Gas.rubble.push({ x, y, z: b.z1 + 30, vx: Math.cos(this.wind.a) * rand(300, 700), vy: Math.sin(this.wind.a) * rand(300, 700), vz: rand(50, 250), a: rand(0, TAU), w: rand(-10, 10), s: 26, col: hexc('#3d4248'), t: 0, hurt: 18 }); }
+    }
+    /* leaves and litter on the wind */
+    const n = Math.round(dt * 60 * k);
+    for (let i = 0; i < n && this.leaves.length < 260; i++) this.leaves.push({ x: Cam.x + rand(-2500, 2500) - Math.cos(this.wind.a) * 1500, y: Cam.y + rand(-2500, 2500) - Math.sin(this.wind.a) * 1500, z: World.height(Cam.x, Cam.y) + rand(20, 600), life: rand(2, 4), s: rand(4, 9), c: pick([hexc('#5a6b2c'), hexc('#7a5a2c'), hexc('#c9c3b2'), hexc('#3e5a26')]), ph: rand(0, TAU) });
+  },
+  leafStep(dt) {
+    const W = this.wind, wx = Math.cos(W.a) * W.s * 60, wy = Math.sin(W.a) * W.s * 60;
+    for (const l of this.leaves) { l.life -= dt; l.ph += dt * 9; l.x += (wx + Math.sin(l.ph) * 120) * dt; l.y += (wy + Math.cos(l.ph * 0.7) * 120) * dt; l.z += Math.sin(l.ph * 1.3) * 90 * dt - 40 * dt; }
+    this.leaves = this.leaves.filter((l) => l.life > 0);
+  },
+  /* a tree or a big limb comes down across the nearest road */
+  dropTree(p) {
+    if (!p) return;
+    const a = rand(0, TAU), rp = EMS.roadPoint(p.x + Math.cos(a) * rand(2500, 9000), p.y + Math.sin(a) * rand(2500, 9000)); if (!rp) return;
+    const across = Math.atan2(rp.e.dx, -rp.e.dy), len = rand(800, 1300), side = chance(0.5) ? 1 : -1;
+    const bx = rp.x - Math.cos(across) * side * len * 0.45, by = rp.y - Math.sin(across) * side * len * 0.45;
+    const T = { x: bx, y: by, a: across + (side < 0 ? Math.PI : 0), len, r: rand(22, 34), fall: 0, t: 0, done: false, limb: chance(0.4), col: null };
+    if (T.limb) T.len *= 0.7;
+    this.trees.push(T);
+    if (nearCam(bx, by, 6000)) rawSfxAt('crunch', bx, by, 300, 1, 0.5, { ref: 40 });
+  },
+  treeStep(dt) {
+    for (const T of this.trees) {
+      T.t += dt;
+      if (T.fall < 1) {
+        T.fall = Math.min(1, T.fall + dt * (0.25 + T.fall * 1.8));
+        if (T.fall >= 1) {
+          /* it lands: crushes what's under it, and blocks the road */
+          const ex = T.x + Math.cos(T.a) * T.len, ey = T.y + Math.sin(T.a) * T.len;
+          if (nearCam(T.x, T.y, 7000)) { rawSfxAt('thud', ex, ey, 50, 1.2, 0.6, { ref: 40 }); Cam.shake(clamp(0.6 - Cam.dist(ex, ey, 0) / 6000, 0, 0.5)); }
+          for (const c of Cars.list) { const d = this.segD(c.x, c.y, T); if (d < c.T.W * 0.6 + T.r) { c.damage(T.limb ? 25 : 55); c.vx *= 0.2; c.vy *= 0.2; if (c.soft && c.soft.hit) try { c.soft.hit(c.x, c.y, c.z + c.T.H, 0, 0, -1, 900); } catch (e) { /* no dent */ } } }
+          for (const f of Game.fighters) if (!f.inCar && f.state !== 'dead' && this.segD(f.x, f.y, T) < T.r + 40) { f.takeHit({ dmg: T.limb ? 30 : 70, type: 'blunt', part: 'head', from: null, weapon: null, x: f.x, y: f.y, z: f.bz + 150, dx: 0, dy: 0, dz: -1, imp: 600, cause: 'tree' }); if (f.upright) f.knockDown(0, 0); }
+          const x0 = Math.min(T.x, ex) - T.r, x1 = Math.max(T.x, ex) + T.r, y0 = Math.min(T.y, ey) - T.r, y1 = Math.max(T.y, ey) + T.r;
+          if (Math.abs(Math.cos(T.a)) > 0.92 || Math.abs(Math.sin(T.a)) > 0.92) T.col = MAP.addBox(x0, y0, x1, y1, T.r * 2 + 20, 'wood');
+        }
+      }
+    }
+    /* the council clears them a while after the storm */
+    for (const T of this.trees) if (!this.cur && T.t > 240 && !T.done) { T.done = true; this.clearTree(T); }
+    this.trees = this.trees.filter((T) => !T.done);
+  },
+  clearTree(T) {
+    const b = T.col; if (!b) return; T.col = null; b.z1 = -1;
+    for (const cell of MAP.cgrid) { const i = cell.indexOf(b); if (i >= 0) cell.splice(i, 1); }
+  },
+  segD(x, y, T) { const ex = Math.cos(T.a), ey = Math.sin(T.a), u = clamp((x - T.x) * ex + (y - T.y) * ey, 0, T.len), px = T.x + ex * u, py = T.y + ey * u; return Math.hypot(x - px, y - py); },
+  /* a flash, a bolt if it's close, thunder after the light at 343 m/s */
+  lightning() {
+    const a = rand(0, TAU), d = rand(1500, 30000), x = Cam.x + Math.cos(a) * d, y = Cam.y + Math.sin(a) * d;
+    this.flashA = clamp(0.9 - d / 45000, 0.25, 0.9);
+    if (d < 9000) {
+      const pts = [[x, y, World.height(x, y)]]; let px = x, py = y, pz = World.height(x, y);
+      while (pz < World.height(x, y) + 20000) { px += rand(-400, 400); py += rand(-400, 400); pz += rand(600, 1400); pts.push([px, py, pz]); }
+      this.bolt = { pts, t: 0.25 };
+      if ((Sky.rain || 0) < 0.6) Fire.ignite(x, y, 0.8);
+      for (const f of Game.fighters) if (!f.inCar && f.state !== 'dead' && Math.hypot(f.x - x, f.y - y) < 250) { f.burn = 3; f.takeHit({ dmg: 90, type: 'blunt', part: 'torso', from: null, weapon: null, x: f.x, y: f.y, z: f.bz + 100, dx: 0, dy: 0, dz: 1, imp: 900, cause: 'lightning' }); }
+    }
+    const delay = d / 34300;
+    setTimeout(() => { if (Game.mode === 'menu') return; rawSfx('boom', clamp(1.1 - d / 40000, 0.25, 1), clamp(0.55 - d / 120000, 0.3, 0.55)); if (d < 5000) Cam.shake(0.25); }, delay * 1000);
+  },
+  /* ---------- heatwave grass fire ---------- */
+  grassFire(C) {
+    const p = Game.player || Game.ghost; if (!p) return;
+    for (let k = 0; k < 400; k++) {
+      const a = rand(0, TAU), d = rand(6000, 20000), x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
+      const cx = Math.floor(x / 200), cy = Math.floor(y / 200), f = Fire.fuel(cx, cy);
+      if (f < 0.9) continue;
+      /* the wind blows from the fire towards town */
+      this.wind.a = Math.atan2(p.y - y, p.x - x) + rand(-0.4, 0.4);
+      for (let i = 0; i < 5; i++) Fire.ignite(x + rand(-200, 200), y + rand(-200, 200), 0.7);
+      UI.toast(pick(['A disposable barbecue’s set the grass alight.', 'Sparks off a mower, and the grass has gone up.', 'Somebody’s compost heap has caught in the heat.']) + ' Look for the smoke.', 3.5);
+      return;
+    }
+  },
+  /* ---------- flash flood ---------- */
+  makeFlood() {
+    if (!GLX.gl) return;
+    const nx = 70, ny = 18, x0 = 0, x1 = 139500, y0 = 60000, y1 = SEA.wallY + 200, b = new MB(), M = { l: TEX.L.water, c: (hexc('#6e5c40') & 0x00ffffff) >>> 0, m: 1, s: 0 }; /* alpha 0 marks muddy water: less sky in it */
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const xa = x0 + (x1 - x0) * i / nx, xb = x0 + (x1 - x0) * (i + 1) / nx, ya = y0 + (y1 - y0) * j / ny, yb = y0 + (y1 - y0) * (j + 1) / ny;
+      MESH.quad(b, [xa, ya, -300, xb, ya, -300, xb, yb, -300, xa, yb, -300], [xa / 900, ya / 900, xb / 900, ya / 900, xb / 900, yb / 900, xa / 900, yb / 900], [0, 0, 1], M);
+    }
+    const g = GLX.staticVAO(new Uint8Array(b.buf, 0, b.nv * 32), b.ib.subarray(0, b.ni));
+    this.flood = { L: 0, b, g, n: b.ni, upT: 0, last: -1, debris: [], muddy: 0 };
+    R3.flood = { vao: g.vao, n: b.ni };
+  },
+  floodZ(x, y) { const F = this.flood; if (!F || x > 139500 || y < 60000) return -99999; return F.L - (SEA.wallY - y) * 0.009; },
+  floodStep(dt) {
+    const F = this.flood, gl = GLX.gl;
+    F.upT -= dt;
+    if (gl && F.upT <= 0 && Math.abs(F.L - F.last) > 0.5) {
+      F.upT = 0.1; F.last = F.L;
+      const f = F.b.f; for (let v = 0; v < F.b.nv; v++) { const y = f[v * 8 + 1]; f[v * 8 + 2] = this.floodZ(f[v * 8], y) + 4; }
+      gl.bindBuffer(gl.ARRAY_BUFFER, F.g.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Uint8Array(F.b.buf, 0, F.b.nv * 32));
+    }
+    if (F.L <= 0) { R3.flood = null; return; }
+    R3.flood = { vao: F.g.vao, n: F.n };
+    /* people: wading, then swimming; most head inland */
+    for (const f of Game.fighters) {
+      if (f.isPlayer || f.state !== 'alive' || f.inCar || !f.brain || f.team !== 4) continue;
+      const dep = this.floodZ(f.x, f.y) - World.height(f.x, f.y);
+      if (dep > 40 && !f._fled && f.brain.mode !== 'ems') { f._fled = true; f.brain.endLife && f.brain.endLife(); f.brain.flee({ x: f.x, y: f.y + 4000 }); if (chance(0.4) && nearCam(f.x, f.y, 3000)) FX.bubble(f, pick(['It’s coming in the front door!', 'Get to higher ground!', 'My car! Look at my car!', 'Help! I can’t stand up in this!']), 2.2); }
+    }
+    /* stuff on the water, going with it */
+    if (F.debris.length < 40 && chance(dt * 4)) { const x = Cam.x + rand(-4000, 4000), y = Cam.y + rand(-4000, 4000); if (this.floodZ(x, y) - World.height(x, y) > 40) F.debris.push({ x, y, a: rand(0, TAU), s: rand(40, 110), c: pick([hexc('#5a4630'), hexc('#2a6a3a'), hexc('#3a3a3a'), hexc('#7a6a4a')]), t: 0 }); }
+    for (const d of F.debris) { d.t += dt; const dep = this.floodZ(d.x, d.y) - World.height(d.x, d.y); d.y += Math.min(260, dep * 1.4) * dt; d.x += Math.sin(d.t * 0.5 + d.a) * 30 * dt; d.a += dt * 0.3; }
+    F.debris = F.debris.filter((d) => d.t < 60 && this.floodZ(d.x, d.y) - World.height(d.x, d.y) > 10 && Math.hypot(d.x - Cam.x, d.y - Cam.y) < 12000);
+  },
+  /* cars in deep water: the engine drowns, then they float off with it */
+  floodCar(c, h) {
+    if (!this.flood || c.T.kind) return;
+    const dep = this.floodZ(c.x, c.y) - World.height(c.x, c.y); if (dep < 35) { c.flooded = 0; return; }
+    if (!c.flooded) { c.flooded = 1; if (c.player) UI.toast('Water’s in the engine. Never drive into floodwater: it only takes a foot of it to float a car.', 4); }
+    c.flooded += h;
+    if (dep > 55) {
+      const sp = Math.min(300, (dep - 50) * 2.2);
+      c.x += Math.sin(c.flooded * 0.4 + c.id) * 25 * h; c.y += sp * h; c.yaw += Math.sin(c.flooded * 0.3 + c.id) * 0.25 * h;
+      if (c.alive && chance(h * 0.05)) c.alarmT = 4;
+    }
+  },
+  /* ---------- earthquake ---------- */
+  quakeBits(C, dt) {
+    const t = C.t, env = t < 1.5 ? t / 1.5 : t > C.dur - 3 ? Math.max(0, (C.dur - t) / 3) : 1;
+    this.quake = env * (0.25 + C.mag / 10);
+    Cam.shakeA = Math.max(Cam.shakeA, 0.35 * this.quake); Cam.shakeT = 0.35; if (!Settings.shake) { Cam.shakeA = 0; }
+    if (!C.started) {
+      C.started = true;
+      for (const c of Cars.list) if (c.mode === 'parked' && Math.hypot(c.x - Cam.x, c.y - Cam.y) < 15000 && chance(0.6)) c.alarmT = rand(6, 14);
+      for (const f of Game.fighters) if (f.brain && f.team === 4 && f.state === 'alive' && !f.isPlayer && f.brain.mode !== 'ems') { if (chance(0.5)) f.brain.startCower && f.brain.startCower({ x: f.x + 1, y: f.y }); else f.brain.flee({ x: f.x + rand(-1, 1), y: f.y + rand(-1, 1) }); }
+    }
+    /* chimney pots and bricks off the tops of the houses */
+    if (chance(dt * 6 * this.quake)) {
+      const b = Gas.houseNear(Cam.x + rand(-4000, 4000), Cam.y + rand(-4000, 4000), 7000);
+      if (b) { const x = rand(b.x0 + 80, b.x1 - 80), y = rand(b.y0 + 80, b.y1 - 80); for (let i = 0; i < 6; i++) Gas.rubble.push({ x: x + rand(-40, 40), y: y + rand(-40, 40), z: b.z1 + rand(40, 120), vx: rand(-200, 200), vy: rand(-200, 200), vz: rand(0, 150), a: rand(0, TAU), w: rand(-6, 6), s: rand(18, 28), col: i ? hexc('#8b4a33') : hexc('#a8553a'), t: 0, hurt: 25 }); }
+    }
+    if (t > 6 && !C.talk) { C.talk = true; for (const f of Game.fighters) if (f.brain && f.team === 4 && f.state === 'alive' && chance(0.3) && nearCam(f.x, f.y, 3000)) FX.bubble(f, pick(['Was that an earthquake?!', 'In Muddleton?!', 'I thought a lorry’d hit the house.', 'The whole shelf came down!']), 2.4); }
+  },
+  /* ---------- drawing ---------- */
+  gather() {
+    const cx = Cam.x, cy = Cam.y;
+    for (const T of this.trees) {
+      const dx = T.x - cx, dy = T.y - cy; if (dx * dx + dy * dy > 15000 * 15000) continue;
+      const tilt = T.fall * Math.PI / 2, ex = Math.cos(T.a), ey = Math.sin(T.a), gz = World.height(T.x, T.y);
+      const tx = T.x + ex * T.len * Math.sin(tilt), ty = T.y + ey * T.len * Math.sin(tilt), tz = gz + T.r + T.len * Math.cos(tilt);
+      INST.cylAB(T.x, T.y, gz + T.r, tx, ty, tz, T.r, hexc('#4f3d2c'));
+      if (!T.limb) INST.ellip(T.x - ex * 30, T.y - ey * 30, gz + 60, ex, ey, 40, 130, 120, hexc('#5a4832'));
+      for (let k = 0; k < (T.limb ? 2 : 4); k++) { const u = 0.55 + k * 0.13, bx = T.x + (tx - T.x) * u + -ey * (k % 2 ? 90 : -80), by = T.y + (ty - T.y) * u + ex * (k % 2 ? 90 : -80), bz = gz + T.r + (tz - gz - T.r) * u + 60; INST.ellip(bx, by, bz, ex, ey, 170 * (T.limb ? 0.7 : 1), 150, 120, hexc(k % 2 ? '#3f6b2c' : '#4a7a33')); }
+    }
+    for (const l of this.leaves) PQ.part(l.x, l.y, l.z, l.s, 0, 0, 0, l.ph, l.c, 255, 0);
+    if (this.bolt) {
+      const B = this.bolt; B.t -= 1 / 60;
+      for (let i = 0; i < B.pts.length - 1; i++) { const a = B.pts[i], b = B.pts[i + 1]; PQ.part(b[0], b[1], b[2], 60, b[0] - a[0], b[1] - a[1], b[2] - a[2], 0, rgba(220, 230, 255, 255), TEX.L.glow, 1); }
+      if (B.t <= 0) this.bolt = null;
+    }
+    const F = this.flood;
+    if (F) for (const d of F.debris) { const z = this.floodZ(d.x, d.y) + 6 + Math.sin(R3.time * 1.7 + d.a) * 4; INST.ybox(d.x, d.y, z, d.a, d.s, d.s * 0.35, 14, d.c); }
+  },
+  /* ---------- sound: storm wind, the quake's rumble, fire, the hiss of gas ---------- */
+  audio(dt) {
+    const A = AudioSys; if (!A || !A.ctx || !A.noise || !A.bus || !A.bus.sfx) return;
+    const c = A.ctx;
+    if (!this.loops) {
+      try {
+        const mk = (type, f, q) => { const s = c.createBufferSource(); s.buffer = A.noise; s.loop = true; const F = c.createBiquadFilter(); F.type = type; F.frequency.value = f; F.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(F); F.connect(g); g.connect(A.bus.sfx); s.start(); return { F, g }; };
+        this.loops = { wind: mk('bandpass', 450, 2.5), rumble: mk('lowpass', 70, 0.7), fire: mk('bandpass', 2200, 0.8), roar: mk('lowpass', 260, 0.7), hiss: mk('bandpass', 4200, 1.2) };
+      } catch (e) { this.loops = false; return; }
+    }
+    if (!this.loops) return;
+    const L = this.loops, t = c.currentTime, on = Game.mode === 'play' || Game.mode === 'toybox' ? 1 : 0;
+    const wk = this.windK(), gust = 0.6 + 0.4 * Math.sin(t * 0.9) * Math.sin(t * 2.3);
+    L.wind.g.gain.setTargetAtTime(on * wk * 0.22 * gust, t, 0.3); L.wind.F.frequency.setTargetAtTime(300 + 500 * gust * wk, t, 0.3);
+    L.rumble.g.gain.setTargetAtTime(on * this.quake * 0.9, t, 0.15);
+    let fd = 1e9, fb = 0;
+    for (const cell of Fire.cells.values()) { const d = Math.hypot(cell.x - Cam.x, cell.y - Cam.y); if (d < fd) fd = d; }
+    for (const e of Fire.blds.values()) if (!e.out) { const d = Math.hypot(e.px - Cam.x, e.py - Cam.y); if (d < fd) fd = d; fb = Math.max(fb, e.heat); }
+    const fk = clamp(1 - fd / 4500, 0, 1), crack = chance(0.5) ? 1 : 0.35;
+    L.fire.g.gain.setTargetAtTime(on * fk * 0.18 * crack, t, 0.03); L.roar.g.gain.setTargetAtTime(on * fk * (0.12 + 0.25 * fb + Math.min(0.3, Fire.cells.size / 900)), t, 0.4);
+    let hd = 1e9;
+    for (const G2 of Gas.leaks) if (!G2.shut && !G2.done) { const d = Math.hypot(G2.x - Cam.x, G2.y - Cam.y) * (G2.kind === 'main' ? 0.5 : 2); if (d < hd) hd = d; }
+    L.hiss.g.gain.setTargetAtTime(on * clamp(1 - hd / 2500, 0, 1) * 0.12, t, 0.2);
+  },
+  /* ---------- now and then, on its own ---------- */
+  director(dt) {
+    const s = Settings.disasters || 'rare';
+    if (s === 'off' || Game.mode !== 'play' || Game.quests && Game.quests.busy) return;
+    this.nextT -= dt;
+    if (this.nextT > 0) return;
+    this.nextT = s === 'often' ? rand(240, 480) : rand(720, 1500);
+    const day = Sky.night < 0.3, wet = (Sky.rain || 0) > 0.3;
+    const opts = [['gasHouse', 26], ['houseFire', 18], ['gasMain', 10], ['quake', 8], [this.cur ? null : 'storm', 13], [this.cur || wet || !day ? null : 'heat', 12], [this.cur ? null : 'flood', 7]].filter((o) => o[0]);
+    let r = Math.random() * opts.reduce((a, o) => a + o[1], 0);
+    for (const [k, w] of opts) { r -= w; if (r <= 0) { this.start(k); return; } }
+  },
+  reset() { this.stopAll(); this.flood = null; R3.flood = null; this.leaves.length = 0; this.nextT = rand(600, 1100); this.power = 1; this.powerAt = 0; this.flicker = 0; this.warmth = 0; },
+};
+/* the power cut and the heat: patched into the shaders before they compile */
+{
+  const rep = (k, a, b) => { if (SH[k].indexOf(a) < 0) { console.warn('disaster: shader patch missed', a.slice(0, 40)); return; } SH[k] = SH[k].replace(a, b); };
+  rep('staticFS', 'uniform float u_time, u_night, u_wet;', 'uniform float u_time, u_night, u_wet, u_power;');
+  rep('staticFS', 'col += t.rgb * vec3(1.0, 0.82, 0.5) * em * lit * u_night * 1.5;', 'col += t.rgb * vec3(1.0, 0.82, 0.5) * em * lit * u_night * 1.5 * u_power;');
+  rep('staticFS', 'col += t.rgb * em * (0.25 + u_night * 1.1);', 'col += t.rgb * em * (0.25 + u_night * 1.1 * u_power);');
+  rep('instFS', 'uniform float u_night;', 'uniform float u_night, u_power;');
+  rep('staticFS', 'col = mix(deep, refl, clamp(0.2 + fr * 0.8, 0.0, 1.0)) + u_sunCol * sp + vec3(foam * 0.06);', 'float rk = v_col.a < 0.5 ? 0.3 : 1.0;\n    col = mix(deep, refl, clamp(0.2 + fr * 0.8, 0.0, 1.0) * rk) + u_sunCol * sp * rk + vec3(foam * (v_col.a < 0.5 ? 0.16 : 0.06));');
+  rep('instFS', 'if (v_ext.z > 0.5) e *= u_night;', 'if (v_ext.z > 0.5) e *= u_night * u_power;');
+}
+{
+  const _common = R3.common;
+  R3.common = function (P) { _common.call(this, P); const u = P.u; if (u.u_power) GLX.gl.uniform1f(u.u_power, Disaster.power); };
+  const _tick = Look.tick;
+  Look.tick = function () { _tick.call(this); const w = Disaster.warmth; if (w > 0) { this.grade[3] += 0.9 * w; this.grade[1] += 0.06 * w; this.grade[2] += 0.03 * w; } };
+  /* flood water is water: people swim in it (cars are handled separately so they drift instead of sinking) */
+  const _water = World.water;
+  World.water = function (x, y) { const w = _water.call(this, x, y); if (!Disaster.flood || Disaster.floodOff) return w; const z = Disaster.floodZ(x, y); return z > w && z > World.height(x, y) - 5 ? z : w; };
+  const _upd = Car.prototype.update;
+  Car.prototype.update = function (h) { Disaster.floodOff = true; try { _upd.call(this, h); } finally { Disaster.floodOff = false; } Disaster.floodCar(this, h); };
+  const _phys = Car.prototype.physics;
+  Car.prototype.physics = function (h, thr, steer, hb) { if (this.flooded && Disaster.flood && Disaster.floodZ(this.x, this.y) - World.height(this.x, this.y) > 45) thr = 0; return _phys.call(this, h, thr, steer, hb); };
+  /* falling masonry hurts */
+  const _gstep = Gas.step;
+  Gas.step = function (h) {
+    _gstep.call(this, h);
+    for (const r of this.rubble) if (r.hurt && r.rest) { for (const f of Game.fighters) if (!f.inCar && f.state !== 'dead' && Math.hypot(f.x - r.x, f.y - r.y) < 45) { f.takeHit({ dmg: r.hurt, type: 'blunt', part: 'head', from: null, weapon: null, x: f.x, y: f.y, z: f.bz + 160, dx: 0, dy: 0, dz: -1, imp: 200, cause: 'brick' }); } r.hurt = 0; }
+  };
+  const _frame = Game.frame;
+  Game.frame = function (dt) { _frame.call(this, dt); if (this.mode === 'play' || this.mode === 'toybox' || this.mode === 'death') { try { Disaster.update(dt); Disaster.director(dt); } catch (e) { console.error('disaster', e); } } };
+  const _gather = Scene.gather;
+  Scene.gather = function (dt) { _gather.call(this, dt); if (Game.mode !== 'menu') Disaster.gather(); };
+  const _reset = Game.resetWorld;
+  Game.resetWorld = function (...a) { Disaster.reset(); return _reset.apply(this, a); };
+  /* the lightning flash */
+  const el = document.createElement('div'); el.id = 'ltFlash'; el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#e8eeff;opacity:0;z-index:2;mix-blend-mode:screen';
+  document.addEventListener('DOMContentLoaded', () => document.body.appendChild(el)); if (document.body) document.body.appendChild(el);
+  Disaster.flashEl = el;
+  /* the toybox */
+  const _render = Sandbox.render;
+  Sandbox.render = function () {
+    _render.call(this);
+    const b = (v, label) => `<button type="button" class="tbx" data-tb="dis" data-v="${v}">${label}</button>`;
+    $('#tbBody').insertAdjacentHTML('beforeend', `<h3>Disasters</h3><div class="tbr">${b('fireHere', 'Fire right here')}${b('houseFire', 'House fire')}${b('gasHouse', 'Gas leak in a house')}${b('gasMain', 'Hit a gas main')}${b('storm', 'Storm')}${b('heat', 'Heatwave grass fire')}${b('flood', 'Flash flood')}${b('quake', 'Earthquake')}${b('stop', 'Stop them all')}</div>`);
+  };
+  const _act = Sandbox.act;
+  Sandbox.act = function (a, v) {
+    if (a !== 'dis') return _act.call(this, a, v);
+    sfx('uiClick'); this.close();
+    if (v === 'stop') { Disaster.stopAll(); UI.toast('All quiet again.', 2); return; }
+    if (!Disaster.start(v)) UI.toast('Nowhere suitable for that just here. Try somewhere else.', 2.4);
+  };
 }
 
 /* ---- 25_main.js ---- */
