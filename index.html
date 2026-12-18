@@ -178,6 +178,7 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
         <tr><td>Supercars</td><td>Twelve supercars and hypercars turn up in traffic, on driveways and on Dave&rsquo;s lot instead of the odd sports car. Hypercars are rarer and quicker. Big power means big wheelspin: feed the throttle in.</td></tr>
         <tr><td>Tanks</td><td>Five main battle tanks sit on the RAF parade ground. <kbd>W</kbd>/<kbd>S</kbd> drive, <kbd>A</kbd>/<kbd>D</kbd> turn on the spot. The turret swings to wherever the crosshair is pointing. Click or <kbd>Space</kbd> fires the main gun (it reloads for a few seconds), hold <kbd>Right click</kbd> for the machine gun. Bullets barely scratch it. Stealing one brings the army.</td></tr>
         <tr><td>Speed</td><td>Past 30 mph the view widens, the road blurs and the wind gets loud. Turn off screen shake in Settings if the wobble is too much.</td></tr>
+        <tr><td>Crashes</td><td>Cars are soft-bodied, the way BeamNG does it: a frame of nodes and beams inside each car bends and stays bent. Hit something and the panels crumple where you hit it, the paint scrapes off, and bumpers, the bonnet, the boot, doors, mirrors, glass and wheels can come off. A bent front end pulls the steering; a lost wheel drags. Dave&rsquo;s repair straightens it all out.</td></tr>
         <tr><td>Sound</td><td>Every engine is built from its cylinders firing, in its own firing order, through its exhaust: a V8 burbles, a V12 screams, a diesel clatters, the Abrams whistles. Sounds come from where they happen: far ones arrive late (you see the flash before the bang), duller and with more echo; walls muffle them; passing cars drop in pitch; a bullet that just misses you cracks before you hear the gun. Streets echo, the beach has waves, and a closed car shuts the world out.</td></tr>
         <tr><td>Petrol</td><td>Cars burn petrol. Fill up at a petrol station (purple on the map) or Dave&rsquo;s, or carry a jerry can from the DIY shop. Crashes knock the engine, pop tyres and smash headlights: Dave fixes the lot, and tyre weld patches a flat at the roadside (<kbd>E</kbd> in the car).</td></tr>
         <tr><td><kbd>E</kbd></td><td>In a black cab: taxi work. In Mr Wobbly&rsquo;s van: an ice cream round.</td></tr>
@@ -8243,14 +8244,14 @@ const VM = {
   screen: vm('#28c070', { t: 'int', em: 220, grp: 6 }), screenA: vm('#e0a030', { t: 'int', em: 220, grp: 6 }), intDark: vm('#151518', { t: 'int' }),
 };
 class VB {
-  constructor() { this.L = { ext: [], glass: [], int: [] }; }
+  constructor() { this.L = { ext: [], glass: [], int: [] }; this.PT = { ext: [], glass: [], int: [] }; this.part = 0; }
   tri(a, b, c, m, flip) {
     if (!m) return;
     if (flip) { const t = b; b = c; c = t; }
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (l < 1e-7) return;
     nx /= l; ny /= l; nz /= l;
-    const A = this.L[m.t]; A.push(a, b, c, nx, ny, nz, m);
+    const A = this.L[m.t]; A.push(a, b, c, nx, ny, nz, m); this.PT[m.t].push(this.part);
   }
   /* convex polygon, turned to face away from the point inPt; mIn adds the back face too */
   poly(P, m, inPt, mIn) {
@@ -8328,7 +8329,7 @@ class VB {
   pack(part, crease = 0.77) {
     const A = this.L[part], nt = A.length / 7, nv = nt * 3;
     if (!nv) return null;
-    const v = new Float32Array(nv * 6), c = new Uint8Array(nv * 8), groups = new Map(), key = (p) => Math.round(p[0] * 4) + ',' + Math.round(p[1] * 4) + ',' + Math.round(p[2] * 4);
+    const v = new Float32Array(nv * 6), c = new Uint8Array(nv * 8), pt = new Uint8Array(nv), PT = this.PT[part], groups = new Map(), key = (p) => Math.round(p[0] * 4) + ',' + Math.round(p[1] * 4) + ',' + Math.round(p[2] * 4);
     for (let t = 0; t < nt; t++) for (let q = 0; q < 3; q++) { const k = key(A[t * 7 + q]); let g = groups.get(k); if (!g) groups.set(k, (g = [])); g.push(t); }
     let k = 0;
     for (let t = 0; t < nt; t++) {
@@ -8337,10 +8338,10 @@ class VB {
         const p = A[i + q]; let sx = 0, sy = 0, sz = 0;
         for (const u of groups.get(key(p))) { const ux = A[u * 7 + 3], uy = A[u * 7 + 4], uz = A[u * 7 + 5]; if (ux * nx + uy * ny + uz * nz >= crease) { sx += ux; sy += uy; sz += uz; } }
         const l = Math.sqrt(sx * sx + sy * sy + sz * sz) || 1;
-        v.set([p[0], p[1], p[2], sx / l, sy / l, sz / l], k * 6); c.set(m.c, k * 8); c.set(m.e, k * 8 + 4); k++;
+        v.set([p[0], p[1], p[2], sx / l, sy / l, sz / l], k * 6); c.set(m.c, k * 8); c.set(m.e, k * 8 + 4); pt[k] = PT[t] || 0; k++;
       }
     }
-    return { v, c, n: nv };
+    return { v, c, n: nv, pt };
   }
 }
 
@@ -8354,7 +8355,7 @@ function carRing(x, w, zb, zt) {
   const h = zt - zb;
   return [[x, -0.9 * w, zb], [x, 0.9 * w, zb], [x, w, zb + 0.18 * h], [x, w, zb + 0.62 * h], [x, 0.97 * w, zt - 0.1 * h], [x, 0.88 * w, zt], [x, -0.88 * w, zt], [x, -0.97 * w, zt - 0.1 * h], [x, -w, zb + 0.62 * h], [x, -w, zb + 0.18 * h]];
 }
-function buildCar(type, T) {
+function buildCarLo(type, T) {
   const B = new VB(), S = CAR_SHAPE[type] || CAR_SHAPE.hatch, L = T.L, hw = T.W / 2, cl = T.cl + 2, belt = T.cl + T.bodyH, bh = belt - cl, roof = T.H - 1;
   const [cx, cl2] = T.cab, a0 = cx - cl2 / 2, a1 = cx + cl2 / 2;
   const wOf = (x) => { let w = hw * (1 - 0.05 * Math.pow(Math.abs(x) / (L / 2), 6)); if (S.three && x > 0) w *= 1 - 0.3 * Math.pow(x / (L / 2), 2); return w; };
@@ -8538,7 +8539,7 @@ function buildBoxy(type, T) {
   return carInterior(B, T, a0, a1, belt, roof, cl, hw, false, T.tractor || T.float ? { ey: 0, single: true, rx: s2 } : { ex: a0 + cl2 * 0.36, rx: s2 });
 }
 /* a wheel of radius 1: tyre, rim, spokes and hub; the axle runs along y */
-function buildWheel() {
+function buildWheelLo() {
   const B = new VB(), w = 0.36, rs = [[-w, 0.82], [-w * 0.92, 0.97], [-w * 0.6, 1], [w * 0.6, 1], [w * 0.92, 0.97], [w, 0.82]];
   const ring = ([y, r]) => { const R = []; for (let k = 0; k < 18; k++) { const t = k / 18 * TAU; R.push([Math.cos(t) * r, y, Math.sin(t) * r]); } return R; };
   B.loft(rs.map(ring), () => VM.tyre);
@@ -8690,14 +8691,14 @@ function buildTurret() {
 /* ---------- registry and drawing ---------- */
 const Models = {
   B: {}, batches: [], user: {}, wheel: null, sw: null, turret: null,
-  make(B, cap) { const out = {}; for (const part of ['ext', 'glass', 'int']) { const M = B.pack(part); if (M) { out[part] = new ModelBatch(M, part === 'int' ? 2 : cap); this.batches.push(out[part]); } } return out; },
+  make(B, cap, keep) { const out = {}; if (keep) out.src = {}; for (const part of ['ext', 'glass', 'int']) { const M = B.pack(part); if (M) { out[part] = new ModelBatch(M, part === 'int' ? 2 : cap); this.batches.push(out[part]); if (keep) out.src[part] = M; } } return out; },
   get(type) {
     if (this.B[type] !== undefined) return this.B[type];
     const T = CAR_TYPES[type]; if (!T || !GLX.gl) return null;
     let r;
     try { r = T.kind === 'jet' ? (T.spec ? buildJetSpec(type, T) : buildJet(type, T)) : T.kind === 'boat' ? (T.ship ? buildShip(type, T) : buildBoat(type, T)) : T.box || T.bus || T.float || T.tractor ? buildBoxy(type, T) : buildCar(type, T); }
     catch (e) { console.error('model ' + type, e); this.B[type] = null; return null; }
-    const o = this.make(r.B, T.kind ? 24 : 256); o.meta = r.meta; this.B[type] = o; return o;
+    const o = this.make(r.B, T.kind ? 24 : 256, !T.kind && !T.tank); o.meta = r.meta; this.B[type] = o; return o;
   },
   shared(name, fn, cap) { if (!this[name]) this[name] = this.make(fn(), cap).ext; return this[name]; },
   draw() { for (const b of this.batches) b.draw(); for (const k in this.user) if (this.user[k] && this.user[k].batch) this.user[k].batch.draw(); },
@@ -8730,7 +8731,8 @@ function drawCarM(c, inside) {
     let Fw = vmix(F, ca, R, sa), Rw = vmix(R, ca, F, -sa);
     if (side < 0) { Fw = Fw.map((v) => -v); Rw = Rw.map((v) => -v); }
     const s2 = side < 0 ? sp : -sp, cs = Math.cos(s2), ss = Math.sin(s2), Fs = vmix(Fw, cs, U, ss), Us = vmix(U, cs, Fw, -ss);
-    const p = P(lx, side ? side * wy(r) : 0, r);
+    const wo = c.soft ? c.soft.wheelOff(lx, side || 1) : null; if (wo && wo.gone) continue; /* bent suspension moves it; a lost wheel isn't there */
+    const p = wo ? P(lx + wo.dx, (side ? side * wy(r) : 0) + wo.dy, r + wo.dz) : P(lx, side ? side * wy(r) : 0, r);
     Wm.put(Fs, Rw, Us, p[0], p[1], p[2], wc, 0, r);
   }
   if (!inside || !M.meta) return;
@@ -10059,6 +10061,237 @@ Fleet.init = function () {
   this.specs.push({ type: 'p919', x: 1690 * MPC, y: 585 * MPC, yaw: 0, col: '#f2f3f1', c: null });
 };
 
+/* ---- 18i_carhd.js ---- */
+/* ================= realistic car bodies =================
+   One smooth skin per car, lofted from about seventy cross-sections of 28 points: rounded sills and shoulders, a
+   proper glasshouse leaning in (tumblehome), a raked windscreen, cut-out wheel arches, a crowned bonnet and roof.
+   Detail is painted onto the skin by region (glass, pillars, shut lines, wrap-round lamps) and the separate bits are
+   added on top: bumpers, lamp clusters, grille, UK plates, mirrors, wipers, handles. Every panel carries a part tag
+   so the crash physics can bend it, knock it off or shatter it. */
+const PART = { body: 0, bumpF: 1, bumpR: 2, bonnet: 3, boot: 4, doorFL: 5, doorFR: 6, doorRL: 7, doorRR: 8, mirL: 9, mirR: 10, glassF: 20, glassR: 21, glassL: 22, glassRt: 23 };
+const HD_STYLE = {
+  hatch: { crown: 2.5, tumble: 0.2, cpil: 16, grille: 'slot', bumper: 'trim', tail: 34, rear: 'hatch' },
+  saloon: { crown: 3, tumble: 0.18, cpil: 18, grille: 'wide', bumper: 'paint', rear: 'boot' },
+  estate: { crown: 2, tumble: 0.14, cpil: 12, grille: 'wide', bumper: 'trim', tail: 16, rear: 'hatch', rails: true },
+  mini: { crown: 2, tumble: 0.12, cpil: 10, grille: 'round', bumper: 'chrome', tail: 26, rear: 'hatch', round: true },
+  trotter: { crown: 3, tumble: 0.16, cpil: 12, grille: 'none', bumper: 'trim', tail: 30, rear: 'hatch' },
+  sports: { crown: 2, tumble: 0.22, cpil: 10, grille: 'mouth', bumper: 'paint', rear: 'boot', sill: 'paint' },
+  cab: { crown: 6, tumble: 0.1, cpil: 22, grille: 'tall', bumper: 'paint', tail: 40, rear: 'hatch', round: true },
+  police: { crown: 2.5, tumble: 0.2, cpil: 16, grille: 'slot', bumper: 'trim', tail: 34, rear: 'hatch' },
+  wreck: { crown: 2.5, tumble: 0.2, cpil: 16, grille: 'slot', bumper: 'trim', tail: 34, rear: 'hatch', rust: true },
+  landy: { crown: 1, tumble: 0.04, cpil: 14, grille: 'mesh', bumper: 'black', tail: 12, rear: 'hatch', boxy: true },
+  super: { crown: 1.5, tumble: 0.3, cpil: 8, grille: 'mouth', bumper: 'paint', rear: 'boot', sill: 'trim' },
+};
+const HD_OK = (type) => !!HD_STYLE[type] || (typeof SUPER !== 'undefined' && !!SUPER[type]);
+function buildCar(type, T) { return HD_OK(type) ? buildCarHD(type, T) : buildCarLo(type, T); }
+const RUST = vm('#5b3a26');
+
+function buildCarHD(type, T) {
+  const B = new VB(), sup = typeof SUPER !== 'undefined' && SUPER[type], S = (sup && sup.s) || CAR_SHAPE[type] || CAR_SHAPE.hatch;
+  const st = HD_STYLE[sup ? 'super' : type] || HD_STYLE.hatch;
+  const L = T.L, L2 = L / 2, hw = T.W / 2 - 1, cl = T.cl, R = T.R, Ra = R + 5.5, roof = T.H - 1, belt = Math.min(roof - 26, Math.max(T.cl + T.bodyH, 2 * R + 14)), bh = belt - cl; /* the window line always clears the wheel arches */
+  const [cx, clen] = T.cab;
+  const a1 = cx + clen / 2, a0 = st.tail ? Math.min(cx - clen / 2, -L2 + st.tail) : cx - clen / 2, cl2 = a1 - a0;
+  const s1 = a0 + S.rr * cl2 * (st.tail ? 0.55 : 1), s2 = a1 - S.fr * cl2, bp = s1 + (s2 - s1) * (S.doors === 4 ? 0.5 : 0.62);
+  const wheels = S.three ? [-T.wb / 2] : [T.wb / 2, -T.wb / 2];
+  const zFront = cl + Math.max(0.3, S.nose) * bh * 0.94, low = sup || type === 'sports';
+  const tail = st.rear === 'hatch';
+  /* ---- the side silhouette ---- */
+  const zTop0 = (x) => {
+    if (x >= a1) { const k = Math.min(1, (x - a1) / (L2 - a1)); return belt - (belt - zFront) * Math.pow(k, st.boxy ? 3 : 1.6); }
+    if (x >= s2) { const k = (a1 - x) / Math.max(1, a1 - s2); return belt + (roof - belt) * Math.pow(k, 0.92); }
+    if (x >= s1) { const m = (s1 + s2) / 2, h = Math.max(1, (s2 - s1) / 2); return roof - 1.6 * ((x - m) / h) ** 2; }
+    if (x >= a0) { const k = (x - a0) / Math.max(1, s1 - a0); return belt + (roof - 1.6 - belt) * Math.pow(k, tail ? 0.8 : 0.9); }
+    const k = (a0 - x) / Math.max(1, a0 + L2);
+    return tail ? belt - Math.pow(k, 1.3) * 0.28 * bh : belt - (S.boot || 0) * bh - k * k * 0.12 * bh;
+  };
+  const zTop = (x) => { let s = 0, w = 0; for (const [d, k] of [[-7, 1], [-3.5, 2], [0, 3], [3.5, 2], [7, 1]]) { s += zTop0(x + d) * k; w += k; } return s / w; };
+  const zBot = (x) => { let z = cl; if (x > L2 - 45) z += Math.pow((x - (L2 - 45)) / 45, 1.5) * (low ? 0.12 : 0.2) * bh; if (x < -L2 + 40) z += Math.pow((-L2 + 40 - x) / 40, 1.5) * 0.17 * bh; return z; };
+  const wid = (x) => {
+    let w = hw; const tf = st.round ? 0.2 : st.boxy ? 0.03 : 0.12;
+    if (x > L2 - 60) w *= 1 - tf * Math.pow((x - (L2 - 60)) / 60, 2.4);
+    if (x < -L2 + 45) w *= 1 - tf * 0.6 * Math.pow((-L2 + 45 - x) / 45, 2.4);
+    if (S.three && x > 0) w *= 1 - 0.3 * Math.pow(x / L2, 2);
+    return w;
+  };
+  /* ---- one cross-section: 15 points up the right side, mirrored ---- */
+  const half = (x) => {
+    let zt = zTop(x), zb = zBot(x), w = wid(x);
+    const e = x > L2 - 15 ? 1 - Math.sqrt(Math.max(0, 1 - ((x - (L2 - 15)) / 15) ** 2)) : x < -L2 + 9 ? 1 - Math.sqrt(Math.max(0, 1 - ((-L2 + 9 - x) / 9) ** 2)) : 0;
+    w -= (x > 0 ? 9 : 7) * e; zt -= (x > 0 ? 9 : 6) * e; zb += 5 * e;
+    const bz = Math.min(belt, zt), lh = Math.max(4, bz - zb), gh = Math.max(0, zt - bz);
+    const H = [[0, zb + 4], [0.55 * w, zb + 2], [0.9 * w, zb], [0.985 * w, zb + 0.08 * lh], [w, zb + 0.3 * lh], [w, zb + 0.62 * lh], [(st.boxy ? 1 : 0.985) * w, zb + 0.86 * lh], [(st.boxy ? 0.99 : 0.955) * w, bz]];
+    /* greenhouse and deck blend into each other over the first 12 cm of glass */
+    const g = clamp(gh / 12, 0, 1), wg = 0.93 * w, wr = wg * (1 - st.tumble * (x > s2 - 10 ? 1.25 : 1)), crown = st.crown;
+    for (let k = 0; k < 7; k++) {
+      const t = k / 6, dy = 0.94 * w * (1 - t), dz = bz + crown * (1 - (dy / w) ** 2);
+      const gy = [wg, wg + (wr - wg) * 0.4, wg + (wr - wg) * 0.8, wr, wr * 0.82, wr * 0.42, 0][k], gz = [bz + 0.8, bz + 0.45 * gh, bz + 0.85 * gh, zt - 2.5, zt - 0.4, zt + crown * 0.75, zt + crown][k];
+      H.push([dy + (gy - dy) * g, dz + (gz - dz) * g]);
+    }
+    /* wheel arches cut up into the side */
+    let za = 0;
+    for (const wx of wheels) { const d = x - wx; if (Math.abs(d) < Ra) za = Math.max(za, R + Math.sqrt(Ra * Ra - d * d) + 1); }
+    if (za > zb + 2) {
+      /* the wheel well: a wall just inside the tyre, a roof just over it */
+      H[1] = [0.6 * w, zb + 2]; H[2] = [0.62 * w, za]; H[3] = [0.95 * w, za + 0.6];
+      for (let k = 4; k <= 6; k++) H[k] = [H[k][0], Math.max(H[k][1], za + (k - 3) * 1.4)];
+      /* where the wheel stands taller than the bonnet, the wing bulges up over it */
+      const deck = 1 - clamp(gh / 15, 0, 1);
+      if (deck > 0) for (const [k, add] of [[6, 3], [7, 5], [8, 6], [9, 6], [10, 4]]) if (H[k][1] < za + add) H[k] = [H[k][0], H[k][1] + (za + add - H[k][1]) * deck];
+      if (deck > 0 && H[11][1] < H[10][1]) H[11] = [H[11][0], H[11][1] + (H[10][1] - H[11][1]) * 0.3 * deck];
+    }
+    return { H, gh, arch: za > zb + 2, zt, zb, w, bz };
+  };
+  const ringOf = (x) => { const h = half(x).H; return [...h.map(([y, z]) => [x, y, z]), ...h.slice(1, 14).reverse().map(([y, z]) => [x, -y, z])]; };
+  /* ---- stations ---- */
+  const door = S.doors === 4 ? [a1 - 6, bp, a0 + 12] : [a1 - 6, bp + 4];
+  let xs = [];
+  for (let k = 0; k <= 60; k++) xs.push(-L2 + 3 + (L - 6) * k / 60);
+  for (const d of [0, 1.2, 3, 5.5, 9, 14, 20]) { xs.push(L2 - 3 - d); xs.push(-L2 + 3 + d); }
+  for (const k of [a0, a1, s1, s2, bp - 4.5, bp + 4.5, a1 + 5, a1 + 6, L2 - 16, L2 - 17, -L2 + 14, -L2 + 15, a0 + st.cpil]) xs.push(k);
+  for (const d of door) { xs.push(d - 0.8); xs.push(d + 0.8); }
+  for (const wx of wheels) for (const f of [-1, -0.92, -0.7, -0.4, 0, 0.4, 0.7, 0.92, 1]) xs.push(wx + f * Ra);
+  xs = [...new Set(xs.map((x) => Math.round(x * 4) / 4))].filter((x) => x >= -L2 + 3 && x <= L2 - 3).sort((a, b) => a - b).filter((x, i, A) => i === 0 || x - A[i - 1] > 0.9);
+  const rings = xs.map(ringOf), info = xs.map(half);
+  /* ---- paint the skin ---- */
+  const bumpM = { trim: VM.trim, paint: VM.paint, chrome: VM.chrome, black: VM.dark }[st.bumper] || VM.trim, sillM = st.sill === 'paint' ? VM.paint : VM.trim;
+  const sideWin = (x) => x > a0 + st.cpil && x < a1 - 3 && !(Math.abs(x - bp) < 4.5) && !(S.doors === 4 && x > a0 + st.cpil && x < a0 + st.cpil + 3);
+  const inCab = (x) => x > a0 - 1 && x < a1 + 1, police = type === 'police';
+  const hash = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
+  B.loft(rings, (i, j, fc) => {
+    const x = fc[0], hs = j <= 13 ? j : 27 - j, side = j <= 13 ? 1 : -1, I = info[i], gh = Math.min(I.gh, info[i + 1].gh), arch = I.arch || info[i + 1].arch;
+    B.part = PART.body;
+    if (hs === 0) return VM.under;
+    if (hs === 1) return arch ? VM.arch : VM.under;
+    if (hs === 2 && I.arch && info[i + 1].arch) return VM.arch;
+    const front = x > L2 - 16, rear = x < -L2 + 14, line = door.some((d) => Math.abs(x - d) < 0.85);
+    /* doors */
+    if (hs >= 3 && hs <= 9) {
+      if (x > (S.doors === 4 ? bp : bp + 4) && x < a1 - 6) B.part = side > 0 ? PART.doorFR : PART.doorFL;
+      else if (S.doors === 4 && x > a0 + 12 && x < bp) B.part = side > 0 ? PART.doorRR : PART.doorRL;
+    }
+    if (hs <= 5 && front) B.part = PART.bumpF;
+    if (hs <= 5 && rear) B.part = PART.bumpR;
+    if (hs === 2) return front || rear ? bumpM : sillM;
+    if (hs <= 6) {
+      if (line && hs >= 3) return VM.dark;
+      if (hs >= 5 && x > L2 - 20) return VM.head;
+      if (hs === 6 && x > L2 - 27) return VM.ind;
+      if (hs >= 5 && x < -L2 + 13) return VM.tail;
+      if ((front || rear) && hs <= 3 && st.bumper === 'chrome') return bumpM;
+      if (police && hs >= 3 && hs <= 5 && x > -L2 + 30 && x < L2 - 30) return ((i >> 1) + hs) % 2 ? vm('#e8dc10') : vm('#1f4fd0');
+      if (st.rust && hash(i, hs) > 0.6) return RUST;
+      return inCab(x) ? [VM.paint, VM.door] : VM.paint;
+    }
+    if (hs === 7) { if (line) return VM.dark; return gh > 3 ? (type === 'cab' ? VM.chrome : VM.trim) : inCab(x) ? [VM.paint, VM.door] : VM.paint; }
+    /* deck: bonnet and boot */
+    if (gh <= 3) {
+      if (x > a1) { B.part = x > a1 + 6 && x < L2 - 16 ? PART.bonnet : PART.body; if (Math.abs(x - (a1 + 5.5)) < 0.7 || Math.abs(x - (L2 - 16.5)) < 0.7) return VM.dark; }
+      else { B.part = PART.boot; if (Math.abs(x - (-L2 + 14.5)) < 0.7) return VM.dark; }
+      if (st.rust && hash(i, hs) > 0.55) return RUST;
+      return VM.paint;
+    }
+    /* the glasshouse */
+    const wind = x > s2 + 1 && x < a1 - 1, rscr = x > a0 + 1 && x < s1 - 1;
+    if (hs <= 9) {
+      if (sideWin(x)) { B.part = side > 0 ? PART.glassRt : PART.glassL; return VM.glass; }
+      if (Math.abs(x - bp) < 4.5) return [VM.dark, VM.liner];
+      return [VM.paint, VM.liner];
+    }
+    if (hs === 10) return [VM.paint, VM.liner];
+    if (wind) { B.part = PART.glassF; return VM.glass; }
+    if (rscr) { B.part = PART.glassR; return VM.glass; }
+    if (st.rust && hash(i, hs) > 0.7) return RUST;
+    return [VM.paint, VM.liner];
+  });
+  B.part = PART.body;
+  const cen = (r) => r.reduce((g, p) => [g[0] + p[0] / r.length, g[1] + p[1] / r.length, g[2] + p[2] / r.length], [0, 0, 0]);
+  B.poly(rings[0].slice(), VM.paint, cen(rings[1])); B.poly(rings[rings.length - 1].slice(), VM.paint, cen(rings[rings.length - 2]));
+  const fz = (x) => half(x), F0 = fz(L2 - 3), R0 = fz(-L2 + 3), hf = F0.bz - F0.zb, hr = R0.bz - R0.zb;
+  /* ---- bumpers: wrap-round, separate, they can come off ---- */
+  const bumper = (sx, P) => {
+    B.part = P;
+    const I = sx > 0 ? F0 : R0, zb = I.zb - 1, h = (sx > 0 ? hf : hr) * (low ? 0.3 : 0.38), w = I.w + 1.5, ys = [];
+    for (let k = 0; k <= 12; k++) ys.push(-w + 2 * w * k / 12);
+    const R2 = ys.map((y) => { const back = 22 * Math.pow(Math.abs(y) / w, 5), x0 = sx * (L2 + 2 - back), d = sx;
+      return [[x0 - d * 12, y, zb + 1], [x0 - d * 1, y, zb], [x0 + d * 1.5, y, zb + 3], [x0 + d * 2.2, y, zb + h * 0.5], [x0 + d * 1.2, y, zb + h - 2], [x0 - d * 2, y, zb + h], [x0 - d * 12, y, zb + h]]; });
+    const rows = R2[0].map((_, k) => R2.map((r) => r[k]));
+    B.loft(rows, (i2, j2) => (j2 === R2.length - 1 ? null : i2 === 2 && !low && st.bumper !== 'paint' ? VM.dark : bumpM), null, null, [sx * (L2 - 40), 0, zb + h / 2]);
+    B.part = PART.body;
+  };
+  bumper(1, PART.bumpF); bumper(-1, PART.bumpR);
+  /* ---- the face ---- */
+  const lamp = (sx, y0, y1, z0, z1, m, inset = 0) => {
+    const x = (y) => sx * (L2 - 3 - 18 * Math.pow(Math.abs(y) / F0.w, 3.2) + 1.2 - inset);
+    B.poly([[x(y0), y0, z0], [x(y1), y1, z0], [x(y1), y1, z1], [x(y0), y0, z1]], m, [0, 0, (z0 + z1) / 2]);
+  };
+  for (const s of [-1, 1]) {
+    const zl = F0.zb + hf * (low ? 0.62 : 0.66), lh = hf * (low ? 0.16 : 0.22), y0 = s * F0.w * (st.round ? 0.55 : 0.5), y1 = s * F0.w * 0.86;
+    if (st.round) { const c = [L2 - 2, s * F0.w * 0.66, zl + lh * 0.4]; B.disc(c, [1, 0, 0], lh * 0.75, VM.head, 16); B.cyl([c[0] - 3, c[1], c[2]], [c[0] + 0.5, c[1], c[2]], lh * 0.82, VM.chrome, 16, null, null); }
+    else { lamp(1, Math.min(y0, y1), Math.max(y0, y1), zl, zl + lh, VM.head); lamp(1, Math.min(y0, y1), Math.max(y0, y1), zl - 2.2, zl, VM.trim); }
+    lamp(1, s > 0 ? F0.w * 0.62 : -F0.w * 0.8, s > 0 ? F0.w * 0.8 : -F0.w * 0.62, F0.zb + hf * 0.42, F0.zb + hf * 0.47, VM.ind);
+    /* tail lamps: wide clusters wrapping onto the sides */
+    const tz = R0.zb + hr * 0.62, th = hr * 0.24, ty0 = s * R0.w * 0.55, ty1 = s * R0.w * 0.97;
+    B.poly([[-L2 + 2.2, ty0, tz], [-L2 + 6, ty1, tz], [-L2 + 6, ty1, tz + th], [-L2 + 2.2, ty0, tz + th]], VM.tail, [0, 0, tz]);
+    B.obox(-L2 + 2.4, s * R0.w * 0.62, tz + th * 0.2, 1, R0.w * 0.06, th * 0.18, 0, 0, VM.rev);
+    B.obox(-L2 + 2.4, s * R0.w * 0.86, tz + th * 0.2, 1, R0.w * 0.08, th * 0.16, 0, 0, VM.ind);
+    /* mirrors on stalks: they can be knocked off */
+    B.part = s > 0 ? PART.mirR : PART.mirL;
+    const mx = a1 - 12, my = s * (wid(mx) * 0.95), mz = belt + 6;
+    B.obox(mx, my + s * 6, mz + 3, 4.5, 6, 3.6, 0, s * 0.12, VM.paint); B.obox(mx - 4.4, my + s * 6, mz + 3, 0.5, 5.2, 2.9, 0, s * 0.12, VM.dark); B.box(mx - 2.5, Math.min(my - s, my + s * 1.5), mz, mx + 2.5, Math.max(my - s, my + s * 1.5), mz + 2, VM.trim);
+    B.part = PART.body;
+    /* side repeater, door handles */
+    B.obox(L2 - 70, s * wid(L2 - 70) * 1.003, F0.zb + hf * 0.7, 2.5, 0.5, 1, 0, 0, VM.ind);
+    for (const dx of S.doors === 4 ? [bp - 20, a0 + 32] : [bp - 10]) { B.part = dx > bp - 25 && dx < a1 ? (s > 0 ? PART.doorFR : PART.doorFL) : (s > 0 ? PART.doorRR : PART.doorRL); B.box(dx - 7, s * wid(dx) * 0.999 - 0.6, belt - 13, dx + 7, s * (wid(dx) + 1.2), belt - 10, VM.chrome); }
+    B.part = PART.body;
+  }
+  /* grille between the lamps */
+  const gz = F0.zb + hf * (low ? 0.22 : 0.3), gh2 = hf * (st.grille === 'tall' ? 0.5 : st.grille === 'slot' ? 0.18 : 0.3), gw = F0.w * (st.grille === 'mouth' ? 0.62 : 0.44);
+  if (st.grille !== 'none') {
+    lamp(1, -gw, gw, gz, gz + gh2, VM.grille, 0.6);
+    const bars = st.grille === 'tall' ? 7 : 3;
+    for (let k = 1; k < bars; k++) { const z = gz + gh2 * k / bars; lamp(1, -gw, gw, z - 0.5, z + 0.5, st.grille === 'tall' || st.grille === 'wide' ? VM.chrome : VM.trim, -0.3); }
+  }
+  if (low) { lamp(1, -F0.w * 0.85, -F0.w * 0.55, F0.zb + hf * 0.08, F0.zb + hf * 0.26, VM.grille, 0.5); lamp(1, F0.w * 0.55, F0.w * 0.85, F0.zb + hf * 0.08, F0.zb + hf * 0.26, VM.grille, 0.5); }
+  /* number plates: white at the front, yellow at the back */
+  B.part = PART.bumpF; B.box(L2 + 1.8, -26, F0.zb + 7, L2 + 2.8, 26, F0.zb + 18, VM.plateW);
+  B.part = PART.boot; B.box(-L2 + 2, -26, R0.zb + hr * 0.42, -L2 + 3.2, 26, R0.zb + hr * 0.42 + 11, VM.plateY);
+  B.part = PART.body;
+  B.cyl([-L2 + 14, R0.w * 0.55, R0.zb + 3], [-L2 - 3, R0.w * 0.55, R0.zb + 3], 3.2, VM.chrome, 10);
+  /* wipers lying on the screen */
+  for (const s of [-0.5, 0.25]) { const x0 = a1 - 4, z0 = belt + 2; B.cyl([x0, s * hw - 22, z0], [x0 - 6, s * hw + 28, z0 + 4], 0.8, VM.dark, 4); }
+  /* roof rails, taxi sign, police bar, spoiler */
+  const roofZ = zTop((s1 + s2) / 2);
+  if (st.rails) for (const s of [-1, 1]) B.box(s1 - 10, s * hw * 0.62 - 2, roofZ + 1, s2 + 4, s * hw * 0.62 + 2, roofZ + 5, VM.trim);
+  if (type === 'cab') B.box(cx - 16, -28, roofZ + 1, cx + 16, 28, roofZ + 14, vm('#f2c51b', { em: 230, grp: 5 }));
+  if (police) { B.box(cx - 14, -hw * 0.6, roofZ + 1, cx + 14, -2, roofZ + 11, vm('#2050ff', { em: 255, grp: 3 })); B.box(cx - 14, 2, roofZ + 1, cx + 14, hw * 0.6, roofZ + 11, vm('#2050ff', { em: 255, grp: 4 })); B.box(cx - 15, -hw * 0.62, roofZ, cx + 15, hw * 0.62, roofZ + 2, VM.dark); }
+  if (type === 'sports' || CAR_SHAPE[type]?.spoiler) { const z = zTop(-L2 + 12); B.box(-L2 + 4, -hw * 0.85, z + 12, -L2 + 26, hw * 0.85, z + 15, VM.paint); for (const s of [-1, 1]) B.box(-L2 + 12, s * hw * 0.6 - 2, z - 1, -L2 + 18, s * hw * 0.6 + 2, z + 12, VM.dark); }
+  if (tail && !st.boxy && !low) { const z = zTop(s1 + 2); B.part = PART.boot; B.obox(s1 - 3, 0, z - 0.4, 4.5, hw * 0.62, 0.9, 0.22, 0, VM.paint); B.part = PART.body; }
+  if (S.three) B.disc([T.wb / 2, 0, cl + 1], [0, 0, -1], R + 6, VM.arch, 12);
+  /* the cabin: floor, firewall, then the usual interior */
+  B.poly([[a0 + 4, -hw + 8, cl + 6], [a1 - 2, -hw + 8, cl + 6], [a1 - 2, hw - 8, cl + 6], [a0 + 4, hw - 8, cl + 6]], VM.carpet, [0, 0, cl + 60]);
+  B.poly([[a1 - 1, -hw + 6, cl + 4], [a1 - 1, hw - 6, cl + 4], [a1 - 1, hw - 6, belt], [a1 - 1, -hw + 6, belt]], VM.dash, [a1 - 50, 0, belt - 10]);
+  B.poly([[a0 + 3, -hw + 6, cl + 4], [a0 + 3, hw - 6, cl + 4], [a0 + 3, hw - 6, belt + 1], [a0 + 3, -hw + 6, belt + 1]], VM.door, [a0 + 50, 0, belt - 10]);
+  return carInterior(B, T, Math.max(a0, cx - clen / 2), a1, belt, roof, cl, hw, S.doors === 4, { rx: s2 });
+}
+
+/* ---------- wheels: rounded sidewalls, a five-spoke alloy, a brake disc behind ---------- */
+function buildWheel() {
+  const B = new VB(), w = 0.36, n = 28;
+  const prof = [[-w, 0.66], [-w * 0.98, 0.8], [-w * 0.86, 0.93], [-w * 0.6, 0.995], [-w * 0.2, 1], [w * 0.2, 1], [w * 0.6, 0.995], [w * 0.86, 0.93], [w * 0.98, 0.8], [w, 0.66]];
+  const ring = ([y, r], seg = n) => { const R = []; for (let k = 0; k < seg; k++) { const t = k / seg * TAU; R.push([Math.cos(t) * r, y, Math.sin(t) * r]); } return R; };
+  B.loft(prof.map((p) => ring(p)), (i, j) => (i >= 3 && i <= 5 && j % 4 === 0 ? VM.dark : VM.tyre));
+  B.poly(ring([-w, 0.66]), VM.tyre, [0, 0, 0]);
+  /* rim: a lip, a dished face, five double spokes, the hub and centre cap */
+  B.loft([ring([w - 0.01, 0.67]), ring([w - 0.03, 0.63]), ring([w - 0.12, 0.6])], () => VM.rim, null, null, [0, -5, 0]);
+  B.poly(ring([w - 0.2, 0.6]), VM.hub, [0, -1, 0]);
+  B.cyl([0, -0.05, 0], [0, w - 0.22, 0], 0.5, vm('#4a4d52'), 20, null, vm('#55585e'));
+  for (let k = 0; k < 5; k++) for (const o of [-0.09, 0.09]) { const t = k / 5 * TAU + o; B.obox(Math.cos(t) * 0.36, w - 0.09, Math.sin(t) * 0.36, 0.25, 0.03, 0.035, -t, 0, VM.rim); }
+  B.cyl([0, w - 0.17, 0], [0, w - 0.04, 0], 0.16, VM.rim, 14);
+  B.disc([0, w - 0.035, 0], [0, 1, 0], 0.11, vm('#2c2e33'), 12);
+  return B;
+}
+
 /* ---- 18j_supercars.js ---- */
 /* ================= supercars and hypercars =================
    Twelve made-up cars, each with its own shape: how low and wide it is, where the cabin sits, how the glass
@@ -10139,7 +10372,7 @@ Models.get = function (type) {
   const T = CAR_TYPES[type]; if (!T || !GLX.gl) return null;
   let r;
   try { r = buildCar(type, T); superExtras(r.B, type, T); } catch (e) { console.error('model ' + type, e); this.B[type] = null; return null; }
-  const o = this.make(r.B, 64); o.meta = r.meta; this.B[type] = o; return o;
+  const o = this.make(r.B, 64, true); o.meta = r.meta; this.B[type] = o; return o;
 };
 /* where they turn up: instead of some sports cars, and on Dave's forecourt */
 const _carsAddSup = Cars.add;
@@ -17508,6 +17741,368 @@ Audio3.update = function (dt) {
     if (this.gullT <= 0) { this.gullT = rand(5, 14); if (Cam.y > 82000 || (World.districtAt(Cam.x, Cam.y) || {}).kind === 'seafront') { const a = rand(0, Math.PI * 2), r = rand(1500, 5000); rawSfxAt('gull', Cam.x + Math.cos(a) * r, Cam.y + Math.sin(a) * r, Cam.z + rand(800, 2500), rand(0.5, 0.9), rand(0.9, 1.1), { ref: 10, noOcc: true, life: 2 }); } }
   }
   Amb.update(dt, playing);
+};
+
+/* ---- 24p_softbody.js ---- */
+/* ================= soft-body crashes, the BeamNG way =================
+   Each car that takes a real hit gets a skeleton of nodes (a 9 x 5 x 4 lattice through its body) joined by beams in
+   every direction, braced across the diagonals so it holds its shape. The beams are springs with a yield point: push
+   one past it and its rest length changes for good (the dent stays), push it further and it snaps. Impacts shove the
+   nodes near the hit; a few dozen fixed-step position-based solver passes settle the crash. The visible panels follow
+   the nodes (each vertex is tied to the eight nodes of its cell), crumple where the lattice is crushed, lose their paint,
+   and the tagged parts let go: bumpers, bonnet, boot, doors, mirrors, glass and wheels. Bent front wheels pull the
+   steering; a lost wheel drags. The safety cell (the floor under the cabin) is pinned, as in a real car. */
+const SOFT = { NX: 9, NY: 5, NZ: 4, MAX: 14, DT: 1 / 240, ITER: 3, YIELD: 0.003, HARD: 0.16, MIN: 0.38, MAXL: 1.45 };
+const SOFT_OFF = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, -1, 0], [1, 0, 1], [1, 0, -1], [0, 1, 1], [0, 1, -1], [1, 1, 1], [1, 1, -1], [1, -1, 1], [1, -1, -1]];
+const DETACH = { 1: 11, 2: 11, 3: 20, 4: 20, 5: 24, 6: 24, 7: 24, 8: 24, 9: 6, 10: 6, 20: 7, 21: 7, 22: 6, 23: 6 };
+const SCRAPE = [92, 95, 100];
+
+class SoftBatch extends ModelBatch {
+  constructor(M) {
+    super(M, 1);
+    const gl = GLX.gl;
+    this.v = new Float32Array(M.v); this.col = new Uint8Array(M.c);
+    gl.bindVertexArray(this.vao);
+    const old = [gl.getVertexAttrib(0, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING), gl.getVertexAttrib(8, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING)];
+    this.vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferData(gl.ARRAY_BUFFER, this.v, gl.DYNAMIC_DRAW);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+    this.cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.cb); gl.bufferData(gl.ARRAY_BUFFER, this.col, gl.DYNAMIC_DRAW);
+    gl.vertexAttribPointer(8, 4, gl.UNSIGNED_BYTE, true, 8, 0); gl.vertexAttribPointer(9, 4, gl.UNSIGNED_BYTE, true, 8, 4);
+    gl.bindVertexArray(null);
+    for (const b of old) if (b) gl.deleteBuffer(b);
+    Models.batches.push(this);
+  }
+  upload(col) { const gl = GLX.gl; gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.v); if (col) { gl.bindBuffer(gl.ARRAY_BUFFER, this.cb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.col); } }
+  free() { const i = Models.batches.indexOf(this); if (i >= 0) Models.batches.splice(i, 1); const gl = GLX.gl; gl.deleteBuffer(this.vb); gl.deleteBuffer(this.cb); gl.deleteBuffer(this.ibuf); gl.deleteVertexArray(this.vao); }
+}
+
+class Soft {
+  constructor(c, M) {
+    this.c = c; this.src = M.src; this.meta = M.meta; this.steps = 0; this.dirty = false; this.colDirty = false; this.gone = new Set(); this.pull = 0; this.lost = 0; this.lostW = new Set();
+    const { NX, NY, NZ } = SOFT, V = M.src.ext.v, mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    for (let i = 0; i < V.length; i += 6) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], V[i + k]); mx[k] = Math.max(mx[k], V[i + k]); }
+    for (let k = 0; k < 3; k++) { mn[k] -= 2; mx[k] += 2; }
+    this.mn = mn; this.sz = [(mx[0] - mn[0]) / (NX - 1), (mx[1] - mn[1]) / (NY - 1), (mx[2] - mn[2]) / (NZ - 1)];
+    const N = (this.N = NX * NY * NZ);
+    this.X0 = new Float32Array(N * 3); this.X = new Float32Array(N * 3); this.P = new Float32Array(N * 3); this.Vl = new Float32Array(N * 3); this.W = new Float32Array(N);
+    const id = (i, j, k) => (k * NY + j) * NX + i; this.id = id;
+    for (let k = 0; k < NZ; k++) for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const n = id(i, j, k); this.X0[n * 3] = mn[0] + i * this.sz[0]; this.X0[n * 3 + 1] = mn[1] + j * this.sz[1]; this.X0[n * 3 + 2] = mn[2] + k * this.sz[2];
+      /* the safety cell: the floor in the middle third of the car does not move */
+      this.W[n] = k === 0 && j > 0 && j < NY - 1 && i >= Math.floor(NX * 0.34) && i <= Math.ceil(NX * 0.62) ? 0 : 1;
+    }
+    this.X.set(this.X0);
+    const A = [], B = [], L0 = [], K = [];
+    for (let k = 0; k < NZ; k++) for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) for (const [di, dj, dk] of SOFT_OFF) {
+      const i2 = i + di, j2 = j + dj, k2 = k + dk; if (i2 < 0 || j2 < 0 || k2 < 0 || i2 >= NX || j2 >= NY || k2 >= NZ) continue;
+      const a = id(i, j, k), b = id(i2, j2, k2); A.push(a); B.push(b);
+      L0.push(Math.hypot(this.X0[b * 3] - this.X0[a * 3], this.X0[b * 3 + 1] - this.X0[a * 3 + 1], this.X0[b * 3 + 2] - this.X0[a * 3 + 2]));
+      const nd = Math.abs(di) + Math.abs(dj) + Math.abs(dk); K.push((nd === 1 ? 0.5 : nd === 2 ? 0.3 : 0.2) * (k === 0 && k2 === 0 ? 1.3 : 1));
+    }
+    this.bA = Int16Array.from(A); this.bB = Int16Array.from(B); this.L0 = Float32Array.from(L0); this.Lr = Float32Array.from(L0); this.K = Float32Array.from(K); this.broken = new Uint8Array(A.length);
+    /* tie every vertex to its cell */
+    this.bind = {}; this.bat = {}; this.fn0 = {};
+    for (const part of ['ext', 'glass', 'int']) {
+      const S = this.src[part]; if (!S) continue;
+      const n = S.n, base = new Int32Array(n), fr = new Float32Array(n * 3), nz = new Float32Array(n), v = S.v;
+      for (let q = 0; q < n; q++) {
+        const u = [(v[q * 6] - mn[0]) / this.sz[0], (v[q * 6 + 1] - mn[1]) / this.sz[1], (v[q * 6 + 2] - mn[2]) / this.sz[2]];
+        const ci = clamp(Math.floor(u[0]), 0, NX - 2), cj = clamp(Math.floor(u[1]), 0, NY - 2), ck = clamp(Math.floor(u[2]), 0, NZ - 2);
+        base[q] = id(ci, cj, ck); fr[q * 3] = clamp(u[0] - ci, 0, 1); fr[q * 3 + 1] = clamp(u[1] - cj, 0, 1); fr[q * 3 + 2] = clamp(u[2] - ck, 0, 1);
+        const h = Math.sin(v[q * 6] * 0.37 + v[q * 6 + 1] * 0.71 + v[q * 6 + 2] * 1.13) * 43758.5453; nz[q] = (h - Math.floor(h)) * 2 - 1;
+      }
+      this.bind[part] = { base, fr, nz };
+      const f0 = new Float32Array(n); /* original face normals, so dents show without losing the smoothing */
+      for (let t = 0; t < n; t += 3) { const fn = triN(v, t); f0[t] = fn[0]; f0[t + 1] = fn[1]; f0[t + 2] = fn[2]; }
+      this.fn0[part] = f0;
+      this.bat[part] = new SoftBatch(S);
+    }
+    /* which vertices make each part, to judge how bent it is */
+    this.parts = {};
+    for (const part of ['ext', 'glass']) { const S = this.src[part]; if (!S || !S.pt) continue; for (let q = 0; q < S.n; q += 3) { const p = S.pt[q]; if (!p) continue; (this.parts[p] || (this.parts[p] = { part, tris: [] })).tris.push(q); } }
+    this.comp = new Float32Array(N);
+    this.M = { ext: this.bat.ext, glass: this.bat.glass, int: this.bat.int, meta: M.meta, src: M.src };
+  }
+  /* push the nodes near a local point in direction d */
+  hit(lx, ly, lz, dx, dy, dz, speed, r) {
+    const X = this.X, Vl = this.Vl; this.at = [lx, ly, lz];
+    for (let n = 0; n < this.N; n++) {
+      if (!this.W[n]) continue;
+      const d = Math.hypot(X[n * 3] - lx, X[n * 3 + 1] - ly, (X[n * 3 + 2] - lz) * 1.3); if (d > r) continue;
+      const f = (1 - d / r) ** 2 * speed * 1.1; Vl[n * 3] += dx * f; Vl[n * 3 + 1] += dy * f; Vl[n * 3 + 2] += dz * f;
+    }
+    this.steps = Math.max(this.steps, 72); SoftBody.active.add(this);
+  }
+  /* one solver step: predict, satisfy the beams a few times, yield, break */
+  step() {
+    const { DT, ITER, YIELD, MIN, MAXL } = SOFT, X = this.X, P = this.P, Vl = this.Vl, W = this.W, N = this.N, A = this.bA, B = this.bB, Y = this.Y || (this.Y = new Uint8Array(N));
+    for (let n = 0; n < N; n++) for (let k = 0; k < 3; k++) { const i = n * 3 + k; if (W[n]) { Vl[i] *= 0.965; P[i] = X[i] + Vl[i] * DT; } else P[i] = X[i]; }
+    for (let n = 0; n < N; n++) if (P[n * 3 + 2] < 0) P[n * 3 + 2] = 0;
+    /* plastic flow first: a beam strained past its yield point takes the new length for good. Crushed metal stacks up,
+       so the more a beam is already crushed the harder it is to crush further */
+    for (let b = 0; b < A.length; b++) {
+      if (this.broken[b]) continue;
+      const a = A[b], c = B[b], L = Math.hypot(P[c * 3] - P[a * 3], P[c * 3 + 1] - P[a * 3 + 1], P[c * 3 + 2] - P[a * 3 + 2]), L0 = this.L0[b], Lr = this.Lr[b];
+      const cr = Math.max(0, 1 - Lr / L0), y = YIELD + SOFT.HARD * cr * cr, e = (L - Lr) / L0;
+      if (Math.abs(e) > y) { this.Lr[b] = clamp(L - Math.sign(e) * y * L0, L0 * MIN, L0 * MAXL); Y[a] = 1; Y[c] = 1; }
+      if (L > L0 * 1.9) this.broken[b] = 1; /* torn apart */
+    }
+    /* then the elastic part: the beams pull back to their (new) lengths */
+    for (let it = 0; it < ITER; it++) for (let b = 0; b < A.length; b++) {
+      if (this.broken[b]) continue;
+      const a = A[b], c = B[b], wa = W[a], wc = W[c], ws = wa + wc; if (!ws) continue;
+      const dx = P[c * 3] - P[a * 3], dy = P[c * 3 + 1] - P[a * 3 + 1], dz = P[c * 3 + 2] - P[a * 3 + 2], L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
+      const s = this.K[b] * (L - this.Lr[b]) / (L * ws);
+      P[a * 3] += dx * s * wa; P[a * 3 + 1] += dy * s * wa; P[a * 3 + 2] += dz * s * wa;
+      P[c * 3] -= dx * s * wc; P[c * 3 + 1] -= dy * s * wc; P[c * 3 + 2] -= dz * s * wc;
+    }
+    /* bending metal soaks up the energy */
+    let e2 = 0;
+    for (let n = 0; n < N; n++) { const k = Y[n] ? 0.94 : 1; Y[n] = 0; for (let q = 0; q < 3; q++) { const i = n * 3 + q; Vl[i] = (P[i] - X[i]) / DT * k; X[i] = P[i]; e2 = Math.max(e2, Math.abs(Vl[i])); } }
+    this.steps--; if (e2 < 4) this.steps = 0;
+    this.dirty = true;
+  }
+  disp(part, q, out) {
+    const bd = this.bind[part], n0 = bd.base[q], fx = bd.fr[q * 3], fy = bd.fr[q * 3 + 1], fz = bd.fr[q * 3 + 2], { NX, NY } = SOFT, X = this.X, X0 = this.X0;
+    out[0] = out[1] = out[2] = 0; let cp = 0;
+    for (let c = 0; c < 8; c++) {
+      const di = c & 1, dj = (c >> 1) & 1, dk = (c >> 2) & 1, n = n0 + di + dj * NX + dk * NX * NY;
+      const w = (di ? fx : 1 - fx) * (dj ? fy : 1 - fy) * (dk ? fz : 1 - fz);
+      out[0] += (X[n * 3] - X0[n * 3]) * w; out[1] += (X[n * 3 + 1] - X0[n * 3 + 1]) * w; out[2] += (X[n * 3 + 2] - X0[n * 3 + 2]) * w; cp += this.comp[n] * w;
+    }
+    return cp;
+  }
+  /* move the panels to follow the nodes, crumple the crushed bits, scrape the paint, drop what has come off */
+  reshape() {
+    const N = this.N, A = this.bA, B = this.bB, cnt = new Float32Array(N), comp = this.comp, X = this.X, X0 = this.X0, D = this.D || (this.D = new Float32Array(N * 3));
+    comp.fill(0);
+    for (let b = 0; b < A.length; b++) { const k = this.broken[b] ? 0.6 : Math.max(0, 1 - this.Lr[b] / this.L0[b]); comp[A[b]] += k; comp[B[b]] += k; cnt[A[b]]++; cnt[B[b]]++; }
+    for (let n = 0; n < N; n++) comp[n] /= cnt[n] || 1;
+    for (let i = 0; i < N * 3; i++) D[i] = X[i] - X0[i];
+    const NX = SOFT.NX, NXY = SOFT.NX * SOFT.NY, inside = this.c.player && Cars.cam === 'cockpit';
+    for (const part in this.bat) {
+      if (part === 'int' && !inside) { this.intStale = true; continue; }
+      if (part === 'int') this.intStale = false;
+      const S = this.src[part], Bt = this.bat[part], out = Bt.v, v0 = S.v, bd = this.bind[part], base = bd.base, fr = bd.fr, nz = bd.nz, n = S.n, f0 = this.fn0[part], pt = S.pt, col = Bt.col, scrape = part === 'ext';
+      for (let q = 0; q < n; q++) {
+        const n0 = base[q], fx = fr[q * 3], fy = fr[q * 3 + 1], fz = fr[q * 3 + 2], gx = 1 - fx, gy = 1 - fy, gz = 1 - fz;
+        const w0 = gx * gy * gz, w1 = fx * gy * gz, w2 = gx * fy * gz, w3 = fx * fy * gz, w4 = gx * gy * fz, w5 = fx * gy * fz, w6 = gx * fy * fz, w7 = fx * fy * fz;
+        const a0 = n0, a1 = n0 + 1, a2 = n0 + NX, a3 = n0 + NX + 1, a4 = n0 + NXY, a5 = n0 + NXY + 1, a6 = n0 + NXY + NX, a7 = n0 + NXY + NX + 1;
+        const dx = D[a0 * 3] * w0 + D[a1 * 3] * w1 + D[a2 * 3] * w2 + D[a3 * 3] * w3 + D[a4 * 3] * w4 + D[a5 * 3] * w5 + D[a6 * 3] * w6 + D[a7 * 3] * w7;
+        const dy = D[a0 * 3 + 1] * w0 + D[a1 * 3 + 1] * w1 + D[a2 * 3 + 1] * w2 + D[a3 * 3 + 1] * w3 + D[a4 * 3 + 1] * w4 + D[a5 * 3 + 1] * w5 + D[a6 * 3 + 1] * w6 + D[a7 * 3 + 1] * w7;
+        const dz = D[a0 * 3 + 2] * w0 + D[a1 * 3 + 2] * w1 + D[a2 * 3 + 2] * w2 + D[a3 * 3 + 2] * w3 + D[a4 * 3 + 2] * w4 + D[a5 * 3 + 2] * w5 + D[a6 * 3 + 2] * w6 + D[a7 * 3 + 2] * w7;
+        const cp = comp[a0] * w0 + comp[a1] * w1 + comp[a2] * w2 + comp[a3] * w3 + comp[a4] * w4 + comp[a5] * w5 + comp[a6] * w6 + comp[a7] * w7;
+        const wr = (cp > 0.333 ? 1 : cp * 3) * nz[q] * 7, o = q * 6; /* crushed metal wrinkles */
+        out[o] = v0[o] + dx + v0[o + 3] * wr; out[o + 1] = v0[o + 1] + dy + v0[o + 4] * wr; out[o + 2] = v0[o + 2] + dz + v0[o + 5] * wr;
+        if (scrape && cp > 0.14 && nz[q] > 0.25 && col[q * 8 + 3] === 255) { col[q * 8] = SCRAPE[0]; col[q * 8 + 1] = SCRAPE[1]; col[q * 8 + 2] = SCRAPE[2]; col[q * 8 + 3] = 0; this.colDirty = true; }
+      }
+      const gone = this.gone;
+      for (let t = 0; t < n; t += 3) {
+        if (pt && gone.size && gone.has(pt[t])) { for (let k = 1; k < 3; k++) { out[(t + k) * 6] = out[t * 6]; out[(t + k) * 6 + 1] = out[t * 6 + 1]; out[(t + k) * 6 + 2] = out[t * 6 + 2]; } continue; }
+        const a = t * 6, b = a + 6, c = a + 12, ux = out[b] - out[a], uy = out[b + 1] - out[a + 1], uz = out[b + 2] - out[a + 2], vx = out[c] - out[a], vy = out[c + 1] - out[a + 1], vz = out[c + 2] - out[a + 2];
+        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nw = ux * vy - uy * vx; const l = Math.sqrt(nx * nx + ny * ny + nw * nw) || 1; nx /= l; ny /= l; nw /= l;
+        const ex = nx - f0[t], ey = ny - f0[t + 1], ez = nw - f0[t + 2];
+        for (let k = 0; k < 3; k++) { const o = (t + k) * 6 + 3, x = v0[o] + ex, y = v0[o + 1] + ey, z = v0[o + 2] + ez, m = Math.sqrt(x * x + y * y + z * z) || 1; out[o] = x / m; out[o + 1] = y / m; out[o + 2] = z / m; }
+      }
+      Bt.upload(this.colDirty && part === 'ext');
+    }
+    this.colDirty = false; this.dirty = false;
+  }
+  /* how far a part has been pushed about */
+  bend(p) {
+    const P = this.parts[p]; if (!P) return 0; const d = [0, 0, 0]; let s = 0, k = 0;
+    for (let i = 0; i < P.tris.length; i += Math.max(1, Math.floor(P.tris.length / 40))) { this.disp(P.part, P.tris[i], d); s += Math.hypot(d[0], d[1], d[2]); k++; }
+    return k ? s / k : 0;
+  }
+  /* parts that have had enough come off */
+  check(force) {
+    for (const k in this.parts) {
+      const p = +k; if (this.gone.has(p)) continue;
+      const lim = DETACH[p]; if (!lim) continue;
+      let f = force; if (f && this.at && !this.all) { const P = this.parts[p], S = this.src[P.part], g = this.centre(P, S.v); f *= clamp(1.6 - Math.hypot(g[0] - this.at[0], g[1] - this.at[1], g[2] - this.at[2]) / 110, 0, 1.6); }
+      if ((f && p < 20 && Math.random() < f) || this.bend(p) > lim * rand(0.85, 1.25)) this.detach(p, force);
+    }
+    const T = this.c.T; if (T.kind) return;
+    for (const [lx, sd] of [[T.wb / 2, -1], [T.wb / 2, 1], [-T.wb / 2, -1], [-T.wb / 2, 1]]) {
+      const k = lx + ':' + sd; if (this.lostW.has(k)) continue;
+      const o = this.wheelOff(lx, sd), near = !this.at || this.all || Math.hypot(lx - this.at[0], sd * T.W / 2 - this.at[1]) < 160; if (Math.hypot(o.dx, o.dy, o.dz) > 26 || (force && near && Math.random() < force * 0.5)) { this.lostW.add(k); this.lost = this.lostW.size; this.c.muMul = 1 - 0.18 * this.lost; Debris.wheel(this.c, lx, sd, force); }
+    }
+    const fl = this.wheelOff(T.wb / 2, -1), fr = this.wheelOff(T.wb / 2, 1);
+    this.pull = clamp((fl.dx - fr.dx) * 0.012 + (fl.dy + fr.dy) * 0.01, -0.35, 0.35);
+  }
+  detach(p, force) {
+    this.gone.add(p); this.dirty = true;
+    const c = this.c, P = this.parts[p], S = this.src[P.part], Bt = this.bat[P.part];
+    if (p >= 20) { /* glass shatters */
+      const g = this.centre(P, Bt.v), w = toWorld(c, g); FX.spark(w[0], w[1], w[2], 10);
+      for (let i = 0; i < 6; i++) FX.decal(w[0] + rand(-120, 120), w[1] + rand(-120, 120), World.height(w[0], w[1]) + 0.7, rand(0, TAU), rand(3, 9), rand(2, 6), 'white', rgba(200, 225, 235, 170));
+      if (SND.ok) rawSfxAt('glass', w[0], w[1], w[2], 0.55, rand(0.9, 1.15), { ref: 5 }); else rawSfx('glass', 0.4);
+      return;
+    }
+    Debris.part(c, S, Bt.v, P.tris, force);
+    if (p >= 5 && p <= 8) this.gone.add(p === 5 || p === 7 ? 22 : 23); /* a door takes its window with it */
+  }
+  centre(P, v) { let x = 0, y = 0, z = 0; for (const t of P.tris) { x += v[t * 6]; y += v[t * 6 + 1]; z += v[t * 6 + 2]; } const n = P.tris.length || 1; return [x / n, y / n, z / n]; }
+  wheelOff(lx, side) {
+    const T = this.c.T, ly = side * (T.W / 2 - 12), lz = T.R, mn = this.mn, sz = this.sz, { NX, NY } = SOFT;
+    const u = [(lx - mn[0]) / sz[0], (ly - mn[1]) / sz[1], (lz - mn[2]) / sz[2]], ci = clamp(Math.floor(u[0]), 0, NX - 2), cj = clamp(Math.floor(u[1]), 0, NY - 2), ck = clamp(Math.floor(u[2]), 0, SOFT.NZ - 2);
+    const fx = clamp(u[0] - ci, 0, 1), fy = clamp(u[1] - cj, 0, 1), fz = clamp(u[2] - ck, 0, 1), n0 = this.id(ci, cj, ck), o = { dx: 0, dy: 0, dz: 0, gone: this.lostW.has(lx + ':' + side) };
+    for (let c = 0; c < 8; c++) {
+      const di = c & 1, dj = (c >> 1) & 1, dk = (c >> 2) & 1, n = n0 + di + dj * NX + dk * NX * NY, w = (di ? fx : 1 - fx) * (dj ? fy : 1 - fy) * (dk ? fz : 1 - fz);
+      o.dx += (this.X[n * 3] - this.X0[n * 3]) * w; o.dy += (this.X[n * 3 + 1] - this.X0[n * 3 + 1]) * w; o.dz += (this.X[n * 3 + 2] - this.X0[n * 3 + 2]) * w;
+    }
+    o.dz = Math.max(o.dz, -T.R * 0.4);
+    return o;
+  }
+  free() { for (const k in this.bat) this.bat[k].free(); this.bat = {}; SoftBody.active.delete(this); }
+}
+function triN(v, t) {
+  const a = t * 6, b = (t + 1) * 6, c = (t + 2) * 6, ux = v[b] - v[a], uy = v[b + 1] - v[a + 1], uz = v[b + 2] - v[a + 2], wx = v[c] - v[a], wy = v[c + 1] - v[a + 1], wz = v[c + 2] - v[a + 2];
+  const x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l];
+}
+function toWorld(c, p) { const [F, R, U] = carFrame(c); return [c.x + F[0] * p[0] + R[0] * p[1] + U[0] * p[2], c.y + F[1] * p[0] + R[1] * p[1] + U[1] * p[2], c.z + F[2] * p[0] + R[2] * p[1] + U[2] * p[2]]; }
+
+/* ---------- bits that came off ---------- */
+const Debris = {
+  list: [], MAX: 28,
+  add(o) { this.list.push(o); while (this.list.length > this.MAX) { const d = this.list.shift(); if (d.batch && d.own) d.batch.free(); } },
+  /* a body panel: its own little mesh, flung off with the car's speed and a kick */
+  part(c, S, v, tris, force) {
+    if (!GLX.gl) return;
+    let cx = 0, cy = 0, cz = 0; for (const t of tris) for (let k = 0; k < 3; k++) { cx += v[(t + k) * 6]; cy += v[(t + k) * 6 + 1]; cz += v[(t + k) * 6 + 2]; }
+    const n = tris.length * 3; cx /= n; cy /= n; cz /= n;
+    const V = new Float32Array(n * 6), C = new Uint8Array(n * 8); let q = 0;
+    for (const t of tris) for (let k = 0; k < 3; k++, q++) { const o = (t + k) * 6; V.set([v[o] - cx, v[o + 1] - cy, v[o + 2] - cz, v[o + 3], v[o + 4], v[o + 5]], q * 6); C.set(S.c.subarray((t + k) * 8, (t + k) * 8 + 8), q * 8); }
+    /* both sides, so a loose panel never shows its back as a hole */
+    const V2 = new Float32Array(n * 12), C2 = new Uint8Array(n * 16); V2.set(V); C2.set(C);
+    for (let t = 0; t < n; t += 3) for (let k = 0; k < 3; k++) { const s = t + (k === 0 ? 0 : k === 1 ? 2 : 1), d = n + t + k; V2.set([V[s * 6], V[s * 6 + 1], V[s * 6 + 2], -V[s * 6 + 3], -V[s * 6 + 4], -V[s * 6 + 5]], d * 6); C2.set(C.subarray(s * 8, s * 8 + 8), d * 8); }
+    const batch = new ModelBatch({ v: V2, c: C2, n: n * 2 }, 1); Models.batches.push(batch);
+    const [F, R, U] = carFrame(c), w = toWorld(c, [cx, cy, cz]), out = [cx, cy * 1.4, Math.max(20, cz)], ol = Math.hypot(...out) || 1, kick = 250 + (force || 0) * 900 + rand(0, 200);
+    const dir = [(F[0] * out[0] + R[0] * out[1]) / ol, (F[1] * out[0] + R[1] * out[1]) / ol, out[2] / ol + 0.4];
+    this.add({ own: true, batch, col: vehCol(c), x: w[0], y: w[1], z: w[2], vx: c.vx * 0.85 + dir[0] * kick, vy: c.vy * 0.85 + dir[1] * kick, vz: Math.max(150, dir[2] * kick), F: F.slice(), R: R.slice(), U: U.slice(), wx: rand(-6, 6), wy: rand(-6, 6), wz: rand(-4, 4), t: 0, r: Math.sqrt(n) * 2 + 15 });
+    if (SND.ok) rawSfxAt('crunch', w[0], w[1], w[2], 0.5, 1.4, { ref: 5 });
+  },
+  wheel(c, lx, side, force) {
+    const T = c.T, w = toWorld(c, [lx, side * (T.W / 2 - 8), T.R]), [F, R, U] = carFrame(c);
+    this.add({ own: false, wheel: true, r: T.R, col: 0xffffffff, x: w[0], y: w[1], z: w[2], vx: c.vx + R[0] * side * (200 + (force || 0) * 600), vy: c.vy + R[1] * side * (200 + (force || 0) * 600), vz: 120 + (force || 0) * 500, F: F.slice(), R: side < 0 ? R.map((q) => -q) : R.slice(), U: U.slice(), wx: 0, wy: side * rand(8, 16), wz: rand(-2, 2), t: 0 });
+  },
+  update(dt) {
+    for (const d of this.list) {
+      d.t += dt; if (d.sleep) continue;
+      d.vz -= 981 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt;
+      /* tumble: spin the frame about its own axes */
+      const rot = (a, b, ang) => { const ca = Math.cos(ang), sa = Math.sin(ang); for (let k = 0; k < 3; k++) { const x = a[k], y = b[k]; a[k] = x * ca - y * sa; b[k] = x * sa + y * ca; } };
+      rot(d.F, d.U, d.wy * dt); rot(d.R, d.U, d.wx * dt); rot(d.F, d.R, d.wz * dt);
+      const g = World.height(d.x, d.y) + (d.wheel ? d.r : 6);
+      if (d.z < g) {
+        d.z = g; d.vz = Math.abs(d.vz) > 120 ? -d.vz * 0.3 : 0; d.vx *= d.wheel ? 0.97 : 0.75; d.vy *= d.wheel ? 0.97 : 0.75; d.wx *= 0.6; d.wz *= 0.7; if (!d.wheel) d.wy *= 0.6;
+        if (!d.wheel) { /* lie flat once it stops bouncing */ for (let k = 0; k < 3; k++) d.U[k] += (k === 2 ? 1 : 0 - d.U[k]) * 0.2; }
+        if (Math.hypot(d.vx, d.vy) < 15 && Math.abs(d.vz) < 1 && (!d.wheel || Math.abs(d.wy) < 0.5)) d.sleep = true;
+      }
+    }
+  },
+  draw() {
+    const W = Models.shared('wheel', buildWheel, 1200);
+    for (const d of this.list) {
+      if (Cam.dist(d.x, d.y, d.z) > 30000) continue;
+      if (d.wheel) W.put(d.F, d.R, d.U, d.x, d.y, d.z, d.col, 0, d.r); else d.batch.put(d.F, d.R, d.U, d.x, d.y, d.z, d.col, 0);
+    }
+  },
+  clear() { for (const d of this.list) if (d.own && d.batch) d.batch.free(); this.list.length = 0; },
+};
+
+/* ---------- the manager ---------- */
+const SoftBody = {
+  map: new Map(), active: new Set(),
+  get(c, make) {
+    let S = this.map.get(c); if (S || !make) return S || null;
+    const T = c.T; if (T.kind || T.tank || T.dead || c.type === 'p919' || !GLX.gl) return null;
+    const M = Models.get(c.type); if (!M || !M.src || !M.src.ext) return null;
+    if (this.map.size >= SOFT.MAX) { /* forget the furthest wreck */ let far = null, fd = -1; for (const [car] of this.map) { const d = Cam.dist(car.x, car.y, car.z); if (d > fd) { fd = d; far = car; } } if (far) this.reset(far); }
+    try { S = new Soft(c, M); } catch (e) { console.warn('soft body', e); return null; }
+    this.map.set(c, S); c.soft = S; return S;
+  },
+  reset(c) { const S = this.map.get(c); if (S) { S.free(); this.map.delete(c); } if (c) { c.soft = null; c.muMul = 1; } },
+  /* a hit at world (x, y): squash the car towards its middle */
+  impact(c, v, x, y, mat, other) {
+    if (v < 260 || !c || c.T.kind || c.T.tank) return;
+    if (Cam.dist(c.x, c.y, c.z) > 20000 && !c.player) return;
+    if (c.softT && Game.realTime - c.softT < 0.12) return; c.softT = Game.realTime;
+    const S = this.get(c, true); if (!S) return;
+    const [F, R] = carFrame(c), dx = x - c.x, dy = y - c.y, T = c.T;
+    let lx = dx * F[0] + dy * F[1], ly = dx * R[0] + dy * R[1];
+    const heavy = other && other.T && (other.T.mass > 2 || other.T.tank);
+    lx = clamp(lx, -T.L / 2, T.L / 2); ly = clamp(ly, -T.W / 2, T.W / 2);
+    const lz = heavy ? T.H * 0.62 : mat === 'car' ? T.cl + T.bodyH * 0.5 : T.cl + T.bodyH * 0.45;
+    /* the crash is shared between the two cars, so each one's share is scaled back up; doors have no crumple zone */
+    const side = Math.abs(ly) / (T.W / 2) > Math.abs(lx) / (T.L / 2), l = Math.hypot(lx, ly) || 1;
+    const k = (other && other.T ? clamp(other.T.mass / (T.mass || 1), 0.5, 3) * 1.8 : 1.3) * (heavy ? 1.4 : 1) * (side ? 1.3 : 1);
+    const r = mat === 'stone' || mat === 'metal' ? 55 : 80;
+    S.hit(lx, ly, lz, -lx / l, -ly / l, heavy ? -0.15 : 0.02, v * k, r + Math.min(60, v * 0.02));
+    S.force = Math.max(S.force || 0, v > 1600 ? 0.25 : 0);
+  },
+  blast(x, y, z, R, power) {
+    for (const c of Cars.list) {
+      if (c.T.kind || c.T.tank) continue;
+      const d = Math.hypot(c.x - x, c.y - y, c.z - z); if (d > R * 1.6 + c.T.L / 2) continue;
+      const S = this.get(c, true); if (!S) continue;
+      const [F, Rr] = carFrame(c), dx = x - c.x, dy = y - c.y, lx = clamp(dx * F[0] + dy * F[1], -c.T.L / 2, c.T.L / 2), ly = clamp(dx * Rr[0] + dy * Rr[1], -c.T.W / 2, c.T.W / 2), l = Math.hypot(lx, ly, 40) || 1;
+      const k = clamp(1 - d / (R * 1.6 + c.T.L / 2), 0, 1);
+      S.hit(lx, ly, 40, -lx / l, -ly / l, 0.3, power * k, 160); S.force = Math.max(S.force || 0, k * 0.6);
+    }
+  },
+  /* a car blowing up: everything that can come off does */
+  explode(c) {
+    const S = this.get(c, true); if (!S) return;
+    for (let n = 0; n < S.N; n++) if (S.W[n]) { const x = S.X[n * 3], y = S.X[n * 3 + 1], z = S.X[n * 3 + 2] - c.T.H * 0.4, l = Math.hypot(x, y, z) || 1; S.Vl[n * 3] += x / l * 500; S.Vl[n * 3 + 1] += y / l * 500; S.Vl[n * 3 + 2] += Math.max(0, z / l) * 900; }
+    S.steps = 72; S.force = 0.7; S.all = true; this.active.add(S);
+  },
+  update(dt) {
+    let budget = 1;
+    for (const S of this.active) {
+      if (!this.map.has(S.c)) { this.active.delete(S); continue; }
+      for (let i = 0; i < 16 && S.steps > 0; i++) S.step();
+      if (S.steps <= 0) { this.active.delete(S); S.check(S.force || 0); S.force = 0; S.all = false; }
+      if (S.dirty && budget-- > 0) S.reshape();
+    }
+    for (const [, S] of this.map) { if (S.intStale && S.c.player && Cars.cam === 'cockpit') S.dirty = true; if (S.dirty && budget-- > 0) S.reshape(); }
+    Debris.update(dt);
+  },
+  clear() { for (const [c] of this.map) this.reset(c); Debris.clear(); },
+};
+
+/* ---------- wiring ---------- */
+const _impactSoft = Cars.impact;
+Cars.impact = function (c, v, x, y, mat, other) { _impactSoft.call(this, c, v, x, y, mat, other); try { SoftBody.impact(c, v, x, y, mat, other); } catch (e) { console.warn(e); } };
+const _blastSoft = Guns.blast;
+Guns.blast = function (x, y, z, R, dmg, by, src, small) { const r = _blastSoft.call(this, x, y, z, R, dmg, by, src, small); if (!small) try { SoftBody.blast(x, y, z, R, dmg * 18); } catch (e) {} return r; };
+const _explodeSoft = Car.prototype.explode;
+Car.prototype.explode = function () { const r = _explodeSoft.call(this); try { SoftBody.explode(this); } catch (e) {} return r; };
+const _removeSoft = Cars.remove;
+Cars.remove = function (c) { SoftBody.reset(c); return _removeSoft.call(this, c); };
+/* a bent car draws from its own mesh */
+const _drawSoft = Cars.draw;
+Cars.draw = function (c, inside) {
+  const S = c.soft; if (!S || !S.M) return _drawSoft.call(this, c, inside);
+  const keep = Models.B[c.type]; Models.B[c.type] = S.M;
+  try { return _drawSoft.call(this, c, inside); } finally { Models.B[c.type] = keep; }
+};
+const _mdrawSoft = Models.draw;
+Models.draw = function () { Debris.draw(); return _mdrawSoft.call(this); };
+/* a bent front end pulls the steering; missing wheels cost grip and drive */
+const _hstepSoft = Handling.step;
+Handling.step = function (c, h, drive, brake, steerIn, hb, gas) {
+  const S = c.soft; if (S) { steerIn = clamp(steerIn + S.pull, -1, 1); if (S.lost) drive *= 1 - 0.22 * S.lost; }
+  return _hstepSoft.call(this, c, h, drive, brake, steerIn, hb, gas);
+};
+const _frameSoft = Game.frame;
+Game.frame = function (dt) { _frameSoft.call(this, dt); if (this.mode === 'play' || this.mode === 'menu') SoftBody.update(dt); };
+/* Dave's repair beats the panels straight again */
+const _consumeSoft = Game.consume;
+Game.consume = function (name, fx) {
+  const car = Game.lastCar, p = Game.player, near = car && p && len2(car.x - p.x, car.y - p.y) < 1600;
+  if (fx && fx.repair && near && car.soft) SoftBody.reset(car);
+  return _consumeSoft.call(this, name, fx);
 };
 
 /* ---- 25_main.js ---- */
