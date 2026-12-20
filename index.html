@@ -207,6 +207,11 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
         <tr><td>Starting up</td><td>Planes and boats start cold. A panel and checklist appear on the left: use the keys shown, or press <kbd>Q</kbd> to free the mouse and click switches. Jets: battery, fuel pumps, APU, hold start, throttle to idle between 15 and 30% RPM, generators, canopy, flaps, brake off. Get it wrong and you get a hot start, a flameout or no canopy. Settings has a quick-start option if it’s all too much.</td></tr>
         <tr><td>Missiles</td><td>In the fighter: keep a target ahead of your nose until the box goes red (LOCK), then <kbd>Right click</kbd> or <kbd>E</kbd>. <kbd>R</kbd> drops flares when something locks onto you. Land at RAF Muddleton to re-arm. Master arm (<kbd>X</kbd>) must be on.</td></tr>
         <tr><td>Drive-bys</td><td>Holding a gun in a car or open boat? Click (or tap Fire) to lean out, then click to shoot where you look.</td></tr>
+        <tr><td>Motorbikes</td><td>Sports bikes and mopeds lean into corners on their own. Too much lean, or hitting anything hard, and you come off: mash <kbd>A</kbd>/<kbd>D</kbd> to get up, then walk back and pick it up. Quads and mobility scooters stay upright.</td></tr>
+        <tr><td>Helicopters</td><td>Police, air ambulance, army and attack helicopters at the airfield and the hospital. The rotor spins up on its own. <kbd>Shift</kbd> lifts, <kbd>Ctrl</kbd> (or <kbd>C</kbd>) sinks, let go to hover. <kbd>W</kbd>/<kbd>S</kbd> tilt you forward and back; the mouse turns. You can set down on flat roofs. Close to the ground it eases the descent, but come down fast or tilted and it crashes. The attack helicopter fires its gun with <kbd>Space</kbd> and rockets with <kbd>Right click</kbd>.</td></tr>
+        <tr><td>Aeroplanes</td><td>An airliner, an airlifter, a club monoplane and a wartime fighter on the apron fly like the jets but slower and heavier; the airliner lowers its wheels on the approach. The wartime fighter sits on its tail until it's rolling.</td></tr>
+        <tr><td>Sailing</td><td>The yacht goes as fast as the wind lets it: across the wind is quickest, straight into it you only have the little engine. <kbd>W</kbd> sheets the sails in, and she heels over in a gust. The hovercraft rides over sea and sand alike and slides like a puck. Swan pedalos and rowing boats are on the park lake.</td></tr>
+        <tr><td>New weapons</td><td>Pistol, pump-action and sawn-off shotguns, a light machine gun, bolt- and lever-action rifles, a grenade launcher (the grenade falls in an arc), a flare gun (sets things alight), a crossbow and longbow (silent; bolts and arrows drop and stick in what they hit), a police stun gun (short range, drops people), a nail gun, a flamethrower and a speargun. Melee: machete, fire axe, sledgehammer, crowbar, baseball bat, chainsaw, hockey stick, pickaxe. Shops stock some; others lie about the town, the farm, the pier and the airfield.</td></tr>
         <tr><td>Jets</td><td><kbd>W</kbd>/<kbd>S</kbd> throttle. Point the camera with the mouse (or <kbd>A</kbd>/<kbd>D</kbd> and arrow keys) and the jet follows. Full throttle down the runway, then pull up. <kbd>Space</kbd> or click fires the cannon. <kbd>F</kbd> in the air ejects you, with a parachute.</td></tr>
       </tbody></table>
       <div class="tip"><b>Drive on the left.</b> Roundabouts go clockwise. Hitting people, police cars or the sea all have consequences.</div>
@@ -6359,6 +6364,7 @@ function wmBuild(W) {
         break;
       }
       case 'cc': wmCyl(M, [p[1], p[6] || 0, p[7] || 0], [p[2], p[6] || 0, p[7] || 0], p[3], p[5], BEXT, 0, 14, p[4]); break;
+      case 'seg': wmCyl(M, p[1], p[2], p[3], p[4], BEXT, p[2][0] > L * 0.5 ? 1 : 0, 8, p[5]); break; /* a rod between any two points: ['seg', [x,y,z], [x,y,z], r, col, r2] */
       case 'tube': wmTube(M, p[1], p[2], p[3], p[4], p[6] || 0, p[7] || 0, p[5]); break;
       case 'dot': wmCyl(M, [p[1], p[4] || 0, p[5] || 0], [p[1] + 0.04, p[4] || 0, p[5] || 0], p[2], p[3], (BEXT | 6 << 8 | 255) >>> 0, 0, 10); break;
       case 'tr': wmLoft(M, [rect(p[1], 0.6, 0.7, -1.4), rect(p[1] + 0.4, 0.5, 0.6, p[2])], p[3], BEXT, 0, [p[1] + 0.2, (p[2] - 1.4) / 2, 0]); break;
@@ -7837,7 +7843,7 @@ const Traffic = {
         const dir = chance(0.5) ? 1 : -1, s = rand(e.len * 0.2, e.len * 0.8), [x, y] = this.lanePoint(e, dir, s), d = len2(x - px, y - py);
         if (d < 9000 || d > 32000) continue;
         if (d < 15000) { const dx = x - Cam.x, dy = y - Cam.y; if (dx * Cam.F[0] + dy * Cam.F[1] > 0) continue; }
-        let type = pick(TRAFFIC_MIX); if (e.road.kind === 'minor' && (type === 'bus')) type = 'hatch'; if (type === 'police' && Game.wanted > 0) type = 'hatch';
+        let type = pick(TRAFFIC_MIX); if (e.road.kind === 'minor' && (type === 'bus' || CAR_TYPES[type].L > 800)) type = 'hatch'; if (type === 'police' && Game.wanted > 0) type = 'hatch';
         if (this.spawnAt(e, dir, s, type)) break;
       }
     }
@@ -8166,6 +8172,7 @@ Cars.step = function (h, fs) {
   for (const c of this.list) {
     if (c.player) { const I = Input.drive; c.physics(h, I.thr, I.steer, I.hb); }
     else if (c.mode === 'aijet') JetAI.drive(c, h);
+    else if (c.mode === 'aiheli' || c.mode === 'overfly') AirAI.drive(c, h);
     else if (c.mode === 'traffic' && c.ai) Traffic.drive(c, h);
     else if (c.mode === 'escape' && c.ai) Traffic.escapeDrive(c, h);
     else if (c.mode === 'chase' || c.drivenBy) { /* driven by Police.step, or whoever set drivenBy */ }
@@ -8180,7 +8187,7 @@ Cars.step = function (h, fs) {
 Cars.nearestEnterable = function (x, y, r) {
   let best = null, bd = r;
   for (const c of this.list) {
-    if (c.burnt || c.sunk || c.tipped || c.player || c.mode === 'aijet') continue;
+    if (c.burnt || c.sunk || c.tipped || c.player || c.mode === 'aijet' || c.mode === 'aiheli' || c.mode === 'overfly') continue;
     const [lx, ly] = c.local(x, y), ex = Math.max(0, Math.abs(lx) - c.T.L / 2), ey = Math.max(0, Math.abs(ly) - (c.T.colW || c.T.W) / 2), d = Math.hypot(ex, ey);
     const k = c.T.kind, reach = k === 'boat' ? (c.T.L > 3000 ? 1400 : 380) : r, dz = Math.abs(World.height(x, y) - c.z), dzOk = k === 'boat' ? dz < 450 || Game.player.swim : dz < 160;
     if (d < Math.min(bd, reach) + (k === 'boat' && c.T.L > 3000 ? 1000 : 0) && dzOk) { bd = d; best = c; }
@@ -8757,6 +8764,7 @@ const Models = {
   shared(name, fn, cap) { if (!this[name]) this[name] = this.make(fn(), cap).ext; return this[name]; },
   draw() { for (const b of this.batches) b.draw(); for (const k in this.user) if (this.user[k] && this.user[k].batch) this.user[k].batch.draw(); },
 };
+const JET_Z = 95; /* how high an aircraft's reference point sits above the ground on its wheels */
 const vadd = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const vmix = (a, ka, b, kb) => [a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb];
 function vehCol(c) { return c.burnt ? rgba(40, 34, 30, 70) : shade(c.col, 0.55 + 0.45 * (c.hp / 100)); }
@@ -8778,18 +8786,21 @@ function drawCarM(c, inside) {
   if (inside) { if (M.int) M.int.put(F, R, U, c.x, c.y, c.z, col, lb); } else if (M.glass) M.glass.put(F, R, U, c.x, c.y, c.z, col, lb);
   /* wheels */
   const Wm = Models.shared('wheel', buildWheel, 1200), wb = T.wb / 2, wy = (r) => T.W / 2 + 3 - 0.36 * r;
-  const list = T.bus ? [[T.L / 2 - 90, 1, 1], [-T.L / 2 + 140, 0, 1]] : T.tractor ? [[wb, 1, 1], [-wb, 0, 2]] : [[wb, 1, 1], [-wb, 0, 1]];
+  /* T.axles: [x, steers (1, or -1 for a rear-steer), radius scale, 'c' one wheel on the centre line | 'dual' twin tyres | number: track half-width, width scale] */
+  const list = T.axles || (T.bus ? [[T.L / 2 - 90, 1, 1], [-T.L / 2 + 140, 0, 1]] : T.tractor ? [[wb, 1, 1], [-wb, 0, 2]] : [[wb, 1, 1], [-wb, 0, 1]]);
   const sp = c.wheel || 0, st = clamp(c.steer || 0, -1, 1) * 0.45, wc = c.burnt ? rgba(60, 60, 60, 90) : 0xffffffff;
-  for (const [lx, fr, rs] of list) for (const side of T.three && fr ? [0] : [-1, 1]) {
-    const r = T.R * rs, a = fr ? st : 0, ca = Math.cos(a), sa = Math.sin(a);
+  for (const [lx, fr, rs, mode, wk] of list) for (const side of (T.three && fr) || mode === 'c' ? [0] : mode === 'dual' ? [-1, -0.62, 0.62, 1] : [-1, 1]) {
+    const r = T.R * (rs || 1), a = fr ? st * fr : 0, ca = Math.cos(a), sa = Math.sin(a);
     let Fw = vmix(F, ca, R, sa), Rw = vmix(R, ca, F, -sa);
     if (side < 0) { Fw = Fw.map((v) => -v); Rw = Rw.map((v) => -v); }
-    const s2 = side < 0 ? sp : -sp, cs = Math.cos(s2), ss = Math.sin(s2), Fs = vmix(Fw, cs, U, ss), Us = vmix(U, cs, Fw, -ss);
-    const wo = c.soft ? c.soft.wheelOff(lx, side || 1) : null; if (wo && wo.gone) continue; /* bent suspension moves it; a lost wheel isn't there */
-    const p = wo ? P(lx + wo.dx, (side ? side * wy(r) : 0) + wo.dy, r + wo.dz) : P(lx, side ? side * wy(r) : 0, r);
-    Wm.put(Fs, Rw, Us, p[0], p[1], p[2], wc, 0, r);
+    const s2 = side < 0 ? sp * (rs ? 1 / rs : 1) : -sp * (rs ? 1 / rs : 1), cs = Math.cos(s2), ss = Math.sin(s2), Fs = vmix(Fw, cs, U, ss), Us = vmix(U, cs, Fw, -ss);
+    const wo = c.soft ? c.soft.wheelOff(lx, Math.sign(side) || 1) : null; if (wo && wo.gone) continue; /* bent suspension moves it; a lost wheel isn't there */
+    const yy = !side ? 0 : typeof mode === 'number' ? side * mode : Math.abs(side) < 1 ? Math.sign(side) * (wy(r) - 0.8 * r) : side * wy(r);
+    const p = wo ? P(lx + wo.dx, yy + wo.dy, r + wo.dz) : P(lx, yy, r);
+    const Rn = wk ? Rw.map((v) => v * wk) : Rw;
+    Wm.put(Fs, Rn, Us, p[0], p[1], p[2], wc, 0, r);
   }
-  if (!inside || !M.meta) return;
+  if (!inside || !M.meta || !M.meta.swheel) return;
   /* steering wheel and dials */
   const SW = Models.shared('sw', buildSteeringWheel, 4), m = M.meta, t = 0.42, F1 = vmix(F, Math.cos(t), U, Math.sin(t)), U1 = vmix(U, Math.cos(t), F, -Math.sin(t));
   const q = clamp(c.steer || 0, -1, 1) * 2.4, R2 = vmix(R, Math.cos(q), U1, Math.sin(q)), U2 = vmix(U1, Math.cos(q), R, -Math.sin(q)), sp2 = P(...m.swheel);
@@ -8855,14 +8866,14 @@ function drawBoatM(c, inside) {
 Cars.draw = function (c, inside) {
   const k = c.T.kind;
   if (k === 'boat') return drawBoatM(c, inside);
-  if (k === 'jet') return drawJetM(c, inside);
+  if (k === 'jet') { c.z -= JET_Z; try { return drawJetM(c, inside); } finally { c.z += JET_Z; } } /* an aircraft's c.z rides JET_Z above the ground; its model stands on z = 0 */
   return drawCarM(c, inside);
 };
 Car.prototype.driverSeat = function () {
   const M = Models.get(this.type), e = (M && M.meta && M.meta.eye) || this.T.seat;
   if (!e) return _carSeat.call(this);
-  const [F, R, U] = carFrame(this);
-  return [this.x + F[0] * e[0] + R[0] * e[1] + U[0] * e[2], this.y + F[1] * e[0] + R[1] * e[1] + U[1] * e[2], this.z + F[2] * e[0] + R[2] * e[1] + U[2] * e[2]];
+  const [F, R, U] = carFrame(this), z0 = this.z - (this.T.kind === 'jet' ? JET_Z : 0);
+  return [this.x + F[0] * e[0] + R[0] * e[1] + U[0] * e[2], this.y + F[1] * e[0] + R[1] * e[1] + U[1] * e[2], z0 + F[2] * e[0] + R[2] * e[1] + U[2] * e[2]];
 };
 
 /* ---- 18d_procs.js ---- */
@@ -9170,7 +9181,7 @@ const Missiles = {
     c.misT = Game.realTime + 0.6;
     const M = Models.get(c.type), pyl = M && M.meta ? M.meta.pyl[(c.missiles - 1) % M.meta.pyl.length] : [0, 200], [F, R, U] = carFrame(c);
     c.missiles--;
-    const mz = (M && M.meta && M.meta.pz ? M.meta.pz - 18 : 78), x = c.x + F[0] * pyl[0] + R[0] * pyl[1] + U[0] * -40, y = c.y + F[1] * pyl[0] + R[1] * pyl[1] + U[1] * -40, z = c.z + F[2] * pyl[0] + U[2] * -40 + mz;
+    const mz = (M && M.meta && M.meta.pz ? M.meta.pz - 18 : 78), x = c.x + F[0] * pyl[0] + R[0] * pyl[1] + U[0] * -40, y = c.y + F[1] * pyl[0] + R[1] * pyl[1] + U[1] * -40, z = c.z - JET_Z + F[2] * pyl[0] + U[2] * -40 + mz;
     const tgt = this.lockT >= 1 ? this.lock : null;
     this.launch(Game.player, c, x, y, z, F[0], F[1], F[2], tgt, this.AA, c.spd || 0);
     UI.toast(tgt ? 'FOX TWO' : 'Missile away (no lock: it’ll fly straight)', 1.2);
@@ -10162,6 +10173,7 @@ function buildCarHD(type, T) {
     if (x >= s1) { const m = (s1 + s2) / 2, h = Math.max(1, (s2 - s1) / 2); return roof - 1.6 * ((x - m) / h) ** 2; }
     if (x >= a0) { const k = (x - a0) / Math.max(1, s1 - a0); return belt + (roof - 1.6 - belt) * Math.pow(k, tail ? 0.8 : 0.9); }
     const k = (a0 - x) / Math.max(1, a0 + L2);
+    if (S.bed) return belt;
     return tail ? belt - Math.pow(k, 1.3) * 0.28 * bh : belt - (S.boot || 0) * bh - k * k * 0.12 * bh;
   };
   const zTop = (x) => { let s = 0, w = 0; for (const [d, k] of [[-7, 1], [-3.5, 2], [0, 3], [3.5, 2], [7, 1]]) { s += zTop0(x + d) * k; w += k; } return s / w; };
@@ -10231,6 +10243,7 @@ function buildCarHD(type, T) {
     }
     if (hs <= 5 && front) B.part = PART.bumpF;
     if (hs <= 5 && rear) B.part = PART.bumpR;
+    if (S.bed && hs >= 8 && x < a0 - 3 && x > -L2 + 5 && gh <= 3) return null; /* a pickup's load bed is open */
     if (hs === 2) return front || rear ? bumpM : sillM;
     if (hs <= 6) {
       if (line && hs >= 3) return VM.dark;
@@ -10253,13 +10266,13 @@ function buildCarHD(type, T) {
     /* the glasshouse */
     const wind = x > s2 + 1 && x < a1 - 1, rscr = x > a0 + 1 && x < s1 - 1;
     if (hs <= 9) {
-      if (sideWin(x)) { B.part = side > 0 ? PART.glassRt : PART.glassL; return VM.glass; }
+      if (sideWin(x)) { B.part = side > 0 ? PART.glassRt : PART.glassL; return S.tint && x < a1 - 90 ? VM.tint : VM.glass; }
       if (Math.abs(x - bp) < 4.5) return [VM.dark, VM.liner];
       return [VM.paint, VM.liner];
     }
     if (hs === 10) return [VM.paint, VM.liner];
     if (wind) { B.part = PART.glassF; return VM.glass; }
-    if (rscr) { B.part = PART.glassR; return VM.glass; }
+    if (rscr) { B.part = PART.glassR; return S.tint ? VM.tint : VM.glass; }
     if (st.rust && hash(i, hs) > 0.7) return RUST;
     return [VM.paint, VM.liner];
   });
@@ -10331,6 +10344,7 @@ function buildCarHD(type, T) {
   B.poly([[a0 + 4, -hw + 8, cl + 6], [a1 - 2, -hw + 8, cl + 6], [a1 - 2, hw - 8, cl + 6], [a0 + 4, hw - 8, cl + 6]], VM.carpet, [0, 0, cl + 60]);
   B.poly([[a1 - 1, -hw + 6, cl + 4], [a1 - 1, hw - 6, cl + 4], [a1 - 1, hw - 6, belt], [a1 - 1, -hw + 6, belt]], VM.dash, [a1 - 50, 0, belt - 10]);
   B.poly([[a0 + 3, -hw + 6, cl + 4], [a0 + 3, hw - 6, cl + 4], [a0 + 3, hw - 6, belt + 1], [a0 + 3, -hw + 6, belt + 1]], VM.door, [a0 + 50, 0, belt - 10]);
+  if (S.bed) pickupBed(B, T, a0, L2, belt, cl, hw, wheels, R, Ra);
   carShell(B, T, type, a0, a1, belt, roof, cl, hw, !!sup); /* line the cabin so the roof, doors and floor are there from inside (24v_views.js) */
   return carInterior(B, T, Math.max(a0, cx - clen / 2), a1, belt, roof, cl, hw, S.doors === 4, { rx: s2 });
 }
@@ -10513,7 +10527,7 @@ const Police = {
     /* who can see Gary? */
     let seen = false;
     for (const c of this.cops) { const d = len2(c.x - px, c.y - py); if (d < 4500 && World.los(c.x, c.y, px, py)) { seen = true; break; } }
-    for (const c of Cars.list) if (((c.T.police || c.T.army) && c.mode === 'chase') || c.mode === 'aijet') { if (len2(c.x - px, c.y - py) < (c.mode === 'aijet' ? 40000 : 5000)) seen = true; }
+    for (const c of Cars.list) if (((c.T.police || c.T.army) && c.mode === 'chase') || c.mode === 'aijet' || (c.mode === 'aiheli' && c.alive)) { if (len2(c.x - px, c.y - py) < (c.mode === 'aijet' ? 40000 : c.mode === 'aiheli' ? 25000 : 5000)) seen = true; }
     if (seen) g.lostT = 0; else g.lostT += dt;
     g.searching = g.lostT > 1.5;
     const W = g.wanted, need = [0, 2, 3, 4, 6, 8, 10][W];
@@ -14308,7 +14322,7 @@ const UI = {
     }
     /* hints */
     if (!Input.touch) {
-      const h = !Settings.tips ? '' : p.inCar && p.inCar.T.kind === 'jet' ? '<kbd>W</kbd><kbd>S</kbd> throttle · mouse to fly · <kbd>Space</kbd> cannon · <kbd>RMB</kbd>/<kbd>E</kbd> missile · <kbd>R</kbd> flares · <kbd>G</kbd> gear · <kbd>Q</kbd> panel · <kbd>V</kbd> camera · <kbd>F</kbd> eject'
+      const h = !Settings.tips ? '' : p.inCar && p.inCar.T.heli ? '<kbd>Shift</kbd><kbd>Ctrl</kbd> up/down · <kbd>W</kbd><kbd>S</kbd> forward/back · mouse to turn' + (p.inCar.T.cannon ? ' · <kbd>Space</kbd> gun · <kbd>RMB</kbd> rockets' : '') + ' · <kbd>V</kbd> camera · <kbd>F</kbd> bail out' : p.inCar && p.inCar.T.plane && !p.inCar.T.cannon ? '<kbd>W</kbd><kbd>S</kbd> throttle · mouse to fly · <kbd>V</kbd> camera · <kbd>F</kbd> bail out' : p.inCar && p.inCar.T.kind === 'jet' ? '<kbd>W</kbd><kbd>S</kbd> throttle · mouse to fly · <kbd>Space</kbd> cannon · <kbd>RMB</kbd>/<kbd>E</kbd> missile · <kbd>R</kbd> flares · <kbd>G</kbd> gear · <kbd>Q</kbd> panel · <kbd>V</kbd> camera · <kbd>F</kbd> eject'
         : p.inCar && p.inCar.T.tank ? '<kbd>W</kbd><kbd>S</kbd> drive <kbd>A</kbd><kbd>D</kbd> turn · look to swing the turret · <kbd>Space</kbd> or click fires the main gun · hold right click for the machine gun · <kbd>F</kbd> get out'
         : p.inCar && p.inCar.T.gun ? '<kbd>W</kbd><kbd>S</kbd> engines <kbd>A</kbd><kbd>D</kbd> helm · look with the mouse · <kbd>Space</kbd> or click fires the deck gun · <kbd>F</kbd> get off'
         : p.inCar && p.inCar.T.navy ? '<kbd>W</kbd><kbd>S</kbd> engines <kbd>A</kbd><kbd>D</kbd> helm · look with the mouse · <kbd>F</kbd> get off'
@@ -17430,14 +17444,14 @@ const ENGP = {
   v4: { n: 4, order: 'v4', idle: 1200, red: 9000, pipe: [[0.0033, 0.5], [0.003, 0.3]], lp: 3700, rough: 0.1, bankA: [1, 0.85], turbo: 0.8, hybrid: 1, pops: 0.4, body: 240 },
   v12d: { n: 12, bank: 1, idle: 650, red: 2600, pipe: [[0.009, 0.5], [0.0046, 0.3]], lp: 1200, rough: 0.25, clat: 0.35, turbo: 0.5, body: 80 },
   o3: { n: 3, two: true, idle: 1100, red: 6500, pipe: [[0.0034, 0.6], [0.003, 0.3]], lp: 3000, rough: 0.25, body: 220 },
-  turbine: { turbine: 'tank' }, jet: { turbine: 'jet' }, ship: { turbine: 'ship' }, elec: { elec: 1 },
+  turbine: { turbine: 'tank' }, jet: { turbine: 'jet' }, ship: { turbine: 'ship' }, elec: { elec: 1 }, heli: { turbine: 'heli' }, tprop: { turbine: 'tprop' },
 };
 const ENG_OF = { hatch: 'i4', saloon: 'i4', estate: 'i5', mini: 'i4s', trotter: 'i4s', sports: 'i4r', cab: 'i4d', van: 'i4d', police: 'i4', ambulance: 'i4d', bus: 'i6d', icecream: 'i4d', tractor: 'i3d', wreck: 'i4s', landy: 'i5d',
   rossa: 'v8f', aventa: 'v12', papaya: 'v8f', vantage: 'v8x', schwein: 'f6', ordi: 'v10', chironic: 'w16', jeskoff: 'v8f', laferro: 'v12', pea1: 'v8f', valkyrja: 'v12', huayra: 'v12', p919: 'v4', speedboat: 'v8x', jetski: 'o3', rib: 'o3' };
 const ENG_TURBO = { rossa: 1, papaya: 1, vantage: 1, jeskoff: 1, pea1: 1, huayra: 0.8, cab: 0.4, van: 0.4, ambulance: 0.4, bus: 0.35, landy: 0.4, icecream: 0.3 };
 const ENG_HYBRID = { laferro: 0.6, pea1: 0.6 };
 function engKey(c) {
-  const T = c.T; if (T.kind === 'jet') return 'jet';
+  const T = c.T; if (T.kind === 'jet') return ENG_OF[c.type] || 'jet';
   if (ENG_OF[c.type]) return ENG_OF[c.type];
   if (T.kind === 'boat') return T.L > 2500 ? 'ship' : 'o3';
   if (T.tank) return T.tank === 'abrams' ? 'turbine' : 'v12d';
@@ -17534,6 +17548,11 @@ class EngineSnd {
     this.w.forEach((o, i) => { const g = this.g([1, 0.5, 0.15][i]); o.connect(g); g.connect(this.wG); }); this.wG.connect(this.view);
     const n = this.src(AudioSys.noise, 0.8); this.rF = this.f('lowpass', 600, 0.6); this.rG = this.g(0); n.connect(this.rF); this.rF.connect(this.rG); this.rG.connect(this.view);
     if (P.turbine === 'jet') { const n2 = this.src(AudioSys.noise, 0.45); this.abF = this.f('lowpass', 130, 0.8); this.abG = this.g(0); n2.connect(this.abF); this.abF.connect(this.abG); this.abG.connect(this.view); }
+    /* rotors and propellers: a low thump at the blade-passing rate */
+    if (P.turbine === 'heli' || P.turbine === 'tprop') {
+      const n3 = this.src(AudioSys.noise, 1); this.chF = this.f('lowpass', P.turbine === 'heli' ? 170 : 420, 0.9); this.chG = this.g(0); n3.connect(this.chF); this.chF.connect(this.chG); this.chG.connect(this.view);
+      this.chL = this.osc(P.turbine === 'heli' ? 'square' : 'sine', 18); this.chLG = this.g(0); this.chL.connect(this.chLG); this.chLG.connect(this.chG.gain);
+    }
   }
   buildTracks() { this.trS = this.src(trackBuffer(this.ctx), 1); this.trG = this.g(0); const hp = this.f('highpass', 120, 0.7); this.trS.connect(hp); hp.connect(this.trG); this.trG.connect(this.view); }
   /* tyres on the road: roar, gravel crunch, and squeal when they let go */
@@ -17608,7 +17627,7 @@ class EngineSnd {
   }
   updTurbine(dt, t, v, level, inside) {
     const c = this.c, P = this.P, S = Procs.sys ? Procs.sys(c) : null;
-    let thr = P.turbine === 'jet' ? (c.throttle || 0) : Math.abs(c.thr || 0);
+    let thr = P.turbine === 'jet' || P.turbine === 'tprop' ? (c.throttle || 0) : P.turbine === 'heli' ? (c.rpm || 0) * (0.6 + 0.4 * Math.abs(Input.drive.lift || 0)) : Math.abs(c.thr || 0);
     if (P.turbine === 'tank') thr = Math.max(thr, Math.min(1, v / 8) * 0.6);
     let target = 0.32 + 0.68 * thr; if (S && !S.run) target = (S.rpm || 0) / 100 * 0.32;
     this.spool += (target - this.spool) * (1 - Math.exp(-dt * (target > this.spool ? 0.7 : 1.1)));
@@ -17623,6 +17642,11 @@ class EngineSnd {
     this.wG.gain.setTargetAtTime(whine * level, t, 0.05);
     this.rF.frequency.setTargetAtTime(250 + sp * sp * (P.turbine === 'jet' ? 3200 : 1400), t, 0.05);
     this.rG.gain.setTargetAtTime(Math.pow(sp, 1.6) * (P.turbine === 'jet' ? (inside ? 0.55 : 1.1) : P.turbine === 'ship' ? 0.6 : 0.45) * level, t, 0.05);
+    if (this.chG) {
+      const heli = P.turbine === 'heli', rate = heli ? (c.rpm || 0) * 4.8 * ((c.T.heli && c.T.heli.rotor.n) || 4) : 6 + sp * 70, amp = (heli ? 1.6 : 0.5) * sp * level * (inside ? 0.7 : 1);
+      this.chL.frequency.setTargetAtTime(Math.max(1, rate), t, 0.05); this.chG.gain.setTargetAtTime(amp * 0.5, t, 0.05); this.chLG.gain.setTargetAtTime(amp * 0.5, t, 0.05);
+      if (heli) this.wG.gain.setTargetAtTime(whine * level * 0.6, t, 0.05);
+    }
     if (this.abG) { const ab = thr > 0.92 && (!S || S.run) ? 1 : 0; this.abG.gain.setTargetAtTime(ab * (0.9 + Math.random() * 0.6) * level * (inside ? 0.6 : 1.2), t, 0.03); }
   }
   updRoad(dt, t, v) {
@@ -24219,6 +24243,1973 @@ const PlantPanel = {
     else if (v === 'fast') { Plant.speed = 8; UI.toast('The station runs eight times faster until you change it at the desk.', 2.4); }
     else if (v === 'reset') { Plant.reset(); Rad.reset(); PlantFX.reset(); Plant.pass = true; Rad.dosimeter = true; UI.toast('Station reset: full power, all systems normal.', 2.2); }
   };
+}
+
+/* ---- 24zl_vehkit.js ---- */
+/* ================= Vehicle kit: shared shapes for the new vehicles =================
+   Everything is in vehicle space (x forward, y right, z up, cm, origin on the ground under the middle), sized from
+   the real dimensions of each kind of vehicle. These are generic designs: the shape of the type, no one maker's car. */
+
+/* a rounded rectangle across the vehicle at x: half width hw centred on cy, z0..z1, corner radius r */
+function rrRing(x, hw, z0, z1, r, n = 3, cy = 0) {
+  r = Math.max(0.5, Math.min(r, hw - 0.1, (z1 - z0) / 2 - 0.1));
+  const R = [], C = [[hw - r, z1 - r, 0], [-(hw - r), z1 - r, Math.PI / 2], [-(hw - r), z0 + r, Math.PI], [hw - r, z0 + r, Math.PI * 1.5]];
+  for (const [cy2, cz, a0] of C) for (let k = 0; k <= n; k++) { const a = a0 + k / n * Math.PI / 2; R.push([x, cy + cy2 + Math.cos(a) * r, cz + Math.sin(a) * r]); }
+  return R;
+}
+/* the same, with the top corners and bottom corners given their own radii */
+function rrRing2(x, hw, z0, z1, rt, rb, n = 3, cy = 0) {
+  rt = Math.max(0.5, Math.min(rt, hw - 0.1, (z1 - z0) * 0.9)); rb = Math.max(0.5, Math.min(rb, hw - 0.1, (z1 - z0) * 0.9));
+  const R = [], C = [[hw - rt, z1 - rt, 0, rt], [-(hw - rt), z1 - rt, Math.PI / 2, rt], [-(hw - rb), z0 + rb, Math.PI, rb], [hw - rb, z0 + rb, Math.PI * 1.5, rb]];
+  for (const [cy2, cz, a0, r] of C) for (let k = 0; k <= n; k++) { const a = a0 + k / n * Math.PI / 2; R.push([x, cy + cy2 + Math.cos(a) * r, cz + Math.sin(a) * r]); }
+  return R;
+}
+/* an ellipse ring across the vehicle */
+function elRing(x, ry, rz, cz, n = 14, cy = 0) { const R = []; for (let k = 0; k < n; k++) { const t = k / n * TAU; R.push([x, cy + Math.cos(t) * ry, cz + Math.sin(t) * rz]); } return R; }
+/* a rounded box along x (loft of rounded rectangles) */
+function rbox(B, x0, x1, hw, z0, z1, r, m, cy = 0, n = 3) { B.loft([rrRing(x0, hw, z0, z1, r, n, cy), rrRing(x1, hw, z0, z1, r, n, cy)], () => m, m, m); }
+/* a curved strip (mudguard, wheel arch lip): an arc of radius r about the axle at (wx, wz), from a0 to a1, width w centred on y, thickness t */
+function arcStrip(B, wx, wz, r, a0, a1, y, w, t, m, seg = 10) {
+  const P = (a, rr, yy) => [wx + Math.cos(a) * rr, yy, wz + Math.sin(a) * rr];
+  for (let k = 0; k < seg; k++) {
+    const u0 = a0 + (a1 - a0) * k / seg, u1 = a0 + (a1 - a0) * (k + 1) / seg;
+    const o0 = P(u0, r + t, y - w / 2), o1 = P(u1, r + t, y - w / 2), o2 = P(u1, r + t, y + w / 2), o3 = P(u0, r + t, y + w / 2);
+    const i0 = P(u0, r, y - w / 2), i1 = P(u1, r, y - w / 2), i2 = P(u1, r, y + w / 2), i3 = P(u0, r, y + w / 2), c = [wx, y, wz];
+    B.poly([o0, o1, o2, o3], m, c); B.poly([i0, i1, i2, i3], m, P((u0 + u1) / 2, r + t * 2, y));
+    B.poly([o0, o1, i1, i0], m, [wx, y + w, wz]); B.poly([o3, o2, i2, i3], m, [wx, y - w, wz]);
+  }
+}
+/* a flat panel with rectangular holes, both faces: x = fixed, spanning y and z (front/back walls) */
+function wallX(B, x, y0, y1, z0, z1, holes, m, mIn, inside) { B.wall((u, v) => [x, u, v], y0, y1, z0, z1, holes, m, mIn, inside); }
+/* y = fixed, spanning x and z (side walls) */
+function wallY(B, y, x0, x1, z0, z1, holes, m, mIn, inside) { B.wall((u, v) => [u, y, v], x0, x1, z0, z1, holes, m, mIn, inside); }
+/* lamps, plates, mirrors and other bits most road vehicles share */
+const VK = {
+  lampF(B, x, y, z, w, h, round) { if (round) { B.disc([x + 0.6, y, z], [1, 0, 0], h / 2, VM.head, 16); B.cyl([x - 2, y, z], [x + 0.4, y, z], h / 2 + 1.4, VM.chrome, 16, null, null); } else { B.box(x - 1, y - w / 2, z - h / 2, x + 0.8, y + w / 2, z + h / 2, VM.head); B.box(x - 1.5, y - w / 2 - 1, z - h / 2 - 1, x + 0.2, y + w / 2 + 1, z + h / 2 + 1, VM.trim); } },
+  lampR(B, x, y, z, w, h) { B.box(x - 0.8, y - w / 2, z - h / 2, x + 1, y + w / 2, z + h / 2, VM.tail); B.box(x - 0.6, y - w / 2, z - h / 2 - h * 0.45, x + 1.2, y + w / 2, z - h / 2, VM.ind); B.box(x - 0.6, y - w / 2, z + h / 2, x + 1.2, y + w / 2, z + h / 2 + h * 0.35, VM.rev); },
+  plateF(B, x, z, w = 52) { B.box(x, -w / 2, z - 5.5, x + 1, w / 2, z + 5.5, VM.plateW); },
+  plateR(B, x, z, w = 52) { B.box(x - 1, -w / 2, z - 5.5, x, w / 2, z + 5.5, VM.plateY); },
+  /* a lorry mirror: an arm from the cab corner and a tall glass */
+  truckMirror(B, x, y, z, s) {
+    B.cyl([x, y, z], [x + 8, y + s * 28, z + 10], 1.4, VM.dark, 6);
+    B.box(x + 4, y + s * 24, z - 16, x + 12, y + s * 34, z + 30, VM.dark); B.box(x + 3.4, y + s * 25, z - 14, x + 4, y + s * 33, z + 28, vm('#9fb4c2'));
+  },
+  /* a car mirror on a short stalk */
+  carMirror(B, x, y, z, s, m = VM.paint) { B.obox(x, y + s * 7, z, 4.5, 7, 4, 0, s * 0.12, m); B.obox(x - 4.6, y + s * 7, z, 0.4, 6.2, 3.3, 0, s * 0.12, vm('#9fb4c2')); B.box(x - 2, Math.min(y, y + s * 2), z - 1.5, x + 2, Math.max(y, y + s * 2), z + 1.5, VM.trim); },
+  wiper(B, x, y0, y1, z) { B.cyl([x, y0, z], [x - 2, y1, z + 20], 0.8, VM.dark, 4); },
+  /* a step on the side of a cab */
+  step(B, x0, x1, y, z, s) { B.box(x0, y - (s > 0 ? 2 : 22), z - 2, x1, y + (s > 0 ? 22 : 2), z + 2, VM.dark); },
+  /* the dark arch and a mudguard over a wheel */
+  arch(B, wx, R, hw, s, guard, m = VM.paint) {
+    B.disc([wx, s * (hw + 0.3), R + 2], [0, s, 0], R + 6, VM.arch, 16);
+    if (guard) arcStrip(B, wx, R, R + 6, 0.12, Math.PI - 0.12, s * (hw - 10), 30, 2.5, m, 10);
+  },
+  /* a rear underrun bar and lights on a lorry */
+  rearBar(B, x, hw, z) { B.box(x - 6, -hw + 8, z, x, hw - 8, z + 12, VM.dark); for (const s of [-1, 1]) this.lampR(B, x - 1, s * (hw - 30), z + 26, 26, 12); },
+  /* side guards between the axles of a lorry */
+  sideGuard(B, x0, x1, y, z, s) { for (const dz of [0, 18]) B.box(x0, y - (s > 0 ? 3 : 0), z + dz, x1, y + (s > 0 ? 0 : 3), z + dz + 8, vm('#9a9ea2')); for (let x = x0; x <= x1; x += Math.max(60, (x1 - x0) / 4)) B.box(x, y - 2, z, x + 4, y + 2, z + 26, VM.dark); },
+  /* a ladder frame under a lorry */
+  chassis(B, x0, x1, z, rail = 46) { for (const s of [-1, 1]) B.box(x0, s * rail - 5, z, x1, s * rail + 5, z + 28, VM.under); for (let x = x0 + 40; x < x1; x += 120) B.box(x, -rail, z + 6, x + 8, rail, z + 22, VM.under); },
+  /* a diesel tank on the side */
+  tank(B, x0, x1, y, z, r) { B.cyl([x0, y, z], [x1, y, z], r, vm('#b8bcc0'), 14); for (const x of [x0 + 10, x1 - 10]) B.cyl([x, y, z], [x + 4, y, z], r + 1.2, VM.dark, 14); },
+};
+/* the seat, stalks and dash of a lorry cab, for the view from the driver's seat */
+function truckInterior(B, T, x0, x1, floor, belt, roof, hw, o = {}) {
+  return carInterior(B, T, x0, x1, belt, roof, floor - 6, hw, false, Object.assign({ ex: x1 - 105, ey: hw * 0.5, ez: belt + (roof - belt) * 0.45, floor, dashX: x1 - 10 }, o));
+}
+/* a cab-over-engine lorry cab: flat front with a big windscreen, square doors with drop glass, a sleeper roof if asked */
+function truckCab(B, T, o) {
+  const { xf, len, hw, z0, z1, belt, m = VM.paint } = o, x0 = xf - len, rake = o.rake || 10, ws0 = o.ws0 || belt + 4, ws1 = o.ws1 || z1 - 16, inC = [xf - len / 2, 0, (z0 + z1) / 2];
+  const G = VM.glass, r = o.r || 12;
+  /* sides with the door glass and a small rear quarter light */
+  for (const s of [-1, 1]) {
+    const dx0 = xf - (o.doorL || 110) - 6, holes = [[dx0 + 6, xf - 18, belt + 4, z1 - 22, G]];
+    if (o.quarter) holes.push([x0 + 16, dx0 - 8, belt + 12, z1 - 34, G]);
+    wallY(B, s * hw, x0 + r, xf - r - rake, z0, z1 - r, holes, m, VM.door, inC);
+    /* the door shut lines and handle */
+    B.box(dx0 - 0.6, s * hw - 0.3, z0 + 8, dx0 + 0.6, s * hw + 0.6 * s, z1 - 20, VM.dark);
+    B.box(dx0 + 14, s * (hw + 0.8) - 1, belt - 10, dx0 + 30, s * (hw + 0.8) + 1, belt - 6, VM.trim);
+  }
+  /* the front: a raked panel with the windscreen, a grille below it */
+  const fx = (z) => xf - rake * (z - z0) / (z1 - z0);
+  B.wall((u, v) => [fx(v), u, v], -hw + r, hw - r, z0, z1 - r, [[-hw + r + 4, hw - r - 4, ws0, ws1, G]], m, VM.dash, inC);
+  B.box(fx(z0 + 40) + 0.5, -hw * 0.66, z0 + 20, fx(z0 + 40) + 1.5, hw * 0.66, ws0 - 14, VM.grille);
+  for (let k = 1; k < 5; k++) { const z = z0 + 20 + (ws0 - 34 - z0) * k / 5; B.box(fx(z) + 1, -hw * 0.66, z - 1, fx(z) + 2.2, hw * 0.66, z + 1, VM.trim); }
+  /* rounded vertical corners */
+  for (const s of [-1, 1]) for (const [cx, a0] of [[xf - r - rake, s > 0 ? 0 : -Math.PI / 2], [x0 + r, s > 0 ? Math.PI / 2 : Math.PI]]) {
+    for (let k = 0; k < 4; k++) {
+      const u0 = a0 + k / 4 * Math.PI / 2, u1 = a0 + (k + 1) / 4 * Math.PI / 2, cy = s * (hw - r);
+      const p = (u, z) => [cx + Math.cos(u) * r - (cx > x0 + r ? rake * (z - z0) / (z1 - z0) - rake : 0), cy + Math.sin(u) * r, z];
+      B.poly([p(u0, z0), p(u1, z0), p(u1, z1 - r), p(u0, z1 - r)], m, [cx, cy, (z0 + z1) / 2], VM.door);
+    }
+  }
+  /* the raked front leaves a wedge on each side between the door and the corner */
+  for (const s of [-1, 1]) B.poly([[xf - r - rake, s * hw, z0], [xf - r, s * hw, z0], [xf - r - rake, s * hw, z1 - r]], m, [xf - r, 0, z0 + 40], VM.door);
+  /* back wall */
+  wallX(B, x0, -hw + r, hw - r, z0, z1 - r, o.backWin ? [[-hw * 0.5, hw * 0.5, belt + 10, z1 - 36, G]] : [], m, VM.door, inC);
+  /* the roof: a rounded cap */
+  const top = [];
+  for (let k = 0; k <= 4; k++) { const a = k / 4 * Math.PI / 2; top.push([z1 - r + Math.sin(a) * r, hw - r + Math.cos(a) * r]); }
+  const prof = [...top, ...top.slice().reverse().map(([z, y]) => [z, -y])];
+  const rings = [];
+  for (const x of [x0, x0 + r * 0.4, x0 + r, xf - r - rake, xf - rake - r * 0.4, xf - rake]) {
+    const e = x < x0 + r ? 1 - Math.sqrt(Math.max(0, 1 - ((x0 + r - x) / r) ** 2)) : x > xf - r - rake ? 1 - Math.sqrt(Math.max(0, 1 - ((x - (xf - r - rake)) / r) ** 2)) : 0;
+    rings.push(prof.map(([z, y]) => [x, y * (1 - e * 0.04), z1 - r + (z - (z1 - r)) - e * r * 0.9]));
+  }
+  B.loft(rings, () => [m, VM.liner], m, m);
+  B.poly([[x0 + 1, -hw, z0], [xf - 1, -hw, z0], [xf - 1, hw, z0], [x0 + 1, hw, z0]], VM.under, [inC[0], 0, z0 + 50]);
+  /* sun visor, lamps, wipers, mirrors, steps */
+  if (o.visor !== false) B.obox(xf - rake + 6, 0, z1 - 4, 8, hw - 6, 1.6, -0.25, 0, VM.dark);
+  for (const s of [-1, 1]) {
+    VK.lampF(B, xf + 1, s * (hw - 30), z0 + 30, 34, 16);
+    B.box(xf - 1, s * (hw - 10) - 4, z0 + 20, xf + 1.5, s * (hw - 10) + 4, z0 + 26, VM.ind);
+    VK.truckMirror(B, xf - 14, s * hw, z1 - 50, s);
+    VK.step(B, xf - 90, xf - 30, s * (hw - 4), z0 - 24, s); VK.step(B, xf - 90, xf - 30, s * (hw - 4), z0 + 10, s);
+  }
+  for (const y of [-hw * 0.45, hw * 0.1]) VK.wiper(B, fx(ws0) + 2, y, y + 30, ws0 + 2);
+  B.box(xf - 4, -hw, z0 - 8, xf + 4, hw, z0 + 12, o.bumper || VM.dark); VK.plateF(B, xf + 4, z0 + 2);
+  if (o.sleeper) { const sx0 = x0 + 6, sx1 = xf - rake - 40; B.loft([rrRing(sx0, hw - 6, z1 - 6, z1 + o.sleeper, 18), rrRing(sx1, hw - 6, z1 - 6, z1 + o.sleeper * 0.5, 18), rrRing(sx1 + 30, hw - 10, z1 - 6, z1 + 2, 6)], () => m, m, m); }
+  return { x0, xf, inC };
+}
+/* a box body with rounded vertical corners, a rounded roof edge and real window holes: coaches, motorhomes, cabs.
+   o: x0 (back), x1 (front at the bottom), hw, z0, z1, r (corner radius), rr (roof edge radius), rake (front leans back by this at the top),
+   holes: { L: [], R: [], F: [], B: [] } as [a0, a1, z0, z1, glass] (a is x on the sides, y on the ends), m, mIn */
+function shell(B, o) {
+  const { x0, x1, hw, z0, z1, m } = o, r = o.r || 10, rr = o.rr ?? r, rake = o.rake || 0, mIn = o.mIn || VM.door, H = o.holes || {}, inC = [(x0 + x1) / 2, 0, (z0 + z1) / 2];
+  const zt = z1 - rr, fx = (z) => x1 - rake * (z - z0) / (z1 - z0);
+  for (const s of [-1, 1]) wallY(B, s * hw, x0 + r, x1 - r - Math.max(0, rake), z0, zt, (s > 0 ? H.R : H.L) || [], m, mIn, inC);
+  B.wall((u, v) => [fx(v), u, v], -hw + r, hw - r, z0, zt, H.F || [], m, mIn, inC);
+  wallX(B, x0, -hw + r, hw - r, z0, zt, H.B || [], m, mIn, inC);
+  for (const s of [-1, 1]) {
+    for (const [front, a0] of [[true, s > 0 ? 0 : -Math.PI / 2], [false, s > 0 ? Math.PI / 2 : Math.PI]]) for (let k = 0; k < 4; k++) {
+      const u0 = a0 + k / 4 * Math.PI / 2, u1 = a0 + (k + 1) / 4 * Math.PI / 2, cy = s * (hw - r);
+      const p = (u, z) => [(front ? fx(z) - r : x0 + r) + Math.cos(u) * r, cy + Math.sin(u) * r, z];
+      B.poly([p(u0, z0), p(u1, z0), p(u1, zt), p(u0, zt)], m, [front ? fx(z0) - r : x0 + r, cy, (z0 + z1) / 2], mIn);
+    }
+    if (rake > 0) B.poly([[x1 - r - rake, s * hw, z0], [x1 - r, s * hw, z0], [x1 - r - rake * (1 - (zt - z0) / (z1 - z0)), s * hw, zt]], m, [x1 - r, 0, z0 + 40], mIn);
+  }
+  /* roof: the plan is a rounded rectangle; its edge rolls over with radius rr */
+  const xr1 = fx(zt);
+  const plan = [];
+  for (const [cx, cy, a0] of [[xr1 - r, hw - r, 0], [x0 + r, hw - r, Math.PI / 2], [x0 + r, -(hw - r), Math.PI], [xr1 - r, -(hw - r), Math.PI * 1.5]]) for (let k = 0; k <= 3; k++) { const a = a0 + k / 3 * Math.PI / 2; plan.push([cx, cy, Math.cos(a), Math.sin(a)]); }
+  const rings = [];
+  for (let k = 0; k <= 4; k++) { const a = k / 4 * Math.PI / 2, out = r - rr + Math.cos(a) * rr, z = zt + Math.sin(a) * rr; rings.push(plan.map(([cx, cy, ca, sa]) => [cx + ca * Math.max(0.5, out), cy + sa * Math.max(0.5, out), z])); }
+  B.loft(rings, () => [o.roofM || m, VM.liner], null, null, inC);
+  B.poly(rings[rings.length - 1].slice(), o.roofM || m, [inC[0], 0, zt - 50]);
+  B.poly(rings[rings.length - 1].map((q) => [q[0], q[1], zt + rr - 0.5]), VM.liner, [inC[0], 0, zt + rr + 50]);
+  if (o.floor !== false) B.poly([[x0 + 1, -hw, z0], [x1 - 1, -hw, z0], [x1 - 1, hw, z0], [x0 + 1, hw, z0]], VM.under, [inC[0], 0, z0 + 50]);
+  return { fx, zt, inC };
+}
+/* stepped holes that make a round wheel arch in a flat side wall: radius Ra about the axle at height R */
+function archHoles(wx, R, Ra, z0, n = 6) {
+  const H = [[wx - Ra, wx + Ra, z0, R, null]];
+  for (let k = 0; k < n; k++) { const za = R + Ra * k / n, zb = R + Ra * (k + 1) / n, w = Ra * Math.sqrt(Math.max(0, 1 - ((zb - R) / Ra) ** 2)) * 0.5 + Ra * Math.sqrt(Math.max(0, 1 - ((za - R) / Ra) ** 2)) * 0.5; H.push([wx - w, wx + w, za, zb, null]); }
+  return H;
+}
+/* the dark wheel well behind an arch hole */
+function archLiner(B, wx, R, Ra, y, w, s) { arcStrip(B, wx, R, Ra, -0.15, Math.PI + 0.15, y - s * w / 2, w, 1.5, VM.arch, 12); }
+
+/* ---- 24zm_road.js ---- */
+/* ================= More road vehicles: pickups, 4x4s, people carriers, a stretch limo, a vintage tourer,
+   lorries, a bin lorry, a coach, a motorhome, army trucks, an 8x8, motorbikes, a moped, a quad and a mobility scooter =================
+   Sizes are the real sizes of each kind of vehicle (cm). The designs are generic: the shape of the type, no one maker's model. */
+
+/* ---------- car-type bodies built by the smooth-skin builder (18i_carhd.js) ---------- */
+Object.assign(CAR_SHAPE, {
+  pickup: { rr: 0.03, fr: 0.27, nose: 0.86, doors: 4, bed: true },
+  suv: { rr: 0.1, fr: 0.3, nose: 0.8, doors: 4 },
+  mpv: { rr: 0.05, fr: 0.34, nose: 0.74, doors: 4 },
+  limo: { rr: 0.05, fr: 0.1, nose: 0.72, doors: 4, boot: 0.05, tint: true },
+});
+Object.assign(HD_STYLE, {
+  pickup: { crown: 1.5, tumble: 0.1, cpil: 10, grille: 'tall', bumper: 'chrome', rear: 'boot', boxy: true },
+  suv: { crown: 2, tumble: 0.12, cpil: 18, grille: 'wide', bumper: 'trim', tail: 14, rear: 'hatch', rails: true, boxy: true },
+  mpv: { crown: 3, tumble: 0.14, cpil: 12, grille: 'slot', bumper: 'paint', tail: 10, rear: 'hatch' },
+  limo: { crown: 3, tumble: 0.16, cpil: 26, grille: 'wide', bumper: 'chrome', rear: 'boot' },
+});
+/* the open load bed of a pickup: floor, inner walls, wheel tubs and the inside of the tailgate */
+function pickupBed(B, T, a0, L2, belt, cl, hw, wheels, R, Ra) {
+  const liner = vm('#26272a'), x0 = -L2 + 5, x1 = a0 - 3, fl = Math.max(cl + 30, belt - 52), w = hw * 0.93, inC = [(x0 + x1) / 2, 0, belt + 80];
+  B.poly([[x0, -w, fl], [x1, -w, fl], [x1, w, fl], [x0, w, fl]], liner, [inC[0], 0, fl - 50]);
+  for (let x = x0 + 12; x < x1 - 6; x += 14) B.box(x, -w + 4, fl, x + 4, w - 4, fl + 1.2, vm('#1c1d1f'));
+  for (const s of [-1, 1]) B.poly([[x0, s * w, fl], [x1, s * w, fl], [x1, s * w, belt + 0.5], [x0, s * w, belt + 0.5]], liner, [inC[0], s * (w + 30), belt - 20]);
+  B.poly([[x1, -w, fl], [x1, w, fl], [x1, w, belt + 0.5], [x1, -w, belt + 0.5]], liner, [x1 + 30, 0, belt - 20]);
+  B.poly([[x0, -w, fl], [x0, w, fl], [x0, w, belt + 0.5], [x0, -w, belt + 0.5]], liner, [x0 - 30, 0, belt - 20]);
+  for (const wx of wheels) if (wx < x1) for (const s of [-1, 1]) {
+    const top = R + Ra + 2; if (top <= fl) continue;
+    B.box(wx - Ra - 2, s * w - (s > 0 ? 26 : 0), fl, wx + Ra + 2, s * w + (s > 0 ? 0 : 26), top, liner);
+  }
+  /* the tailgate handle and the bed rail caps */
+  B.box(-L2 + 1.5, -14, belt - 14, -L2 + 3, 14, belt - 8, VM.dark);
+  for (const s of [-1, 1]) B.box(x0, s * w - 1.5, belt, x1, s * (hw + 0.5), belt + 1.6, VM.dark);
+}
+
+Object.assign(CAR_TYPES, {
+  pickup: { name: 'Double-Cab Pickup', L: 530, W: 186, H: 182, R: 39, cl: 30, bodyH: 88, cab: [30, 230, 64], mass: 2.1, maxSp: 3100, acc: 650, brake: 1600, grip: 9.5, steer: 0.55, wb: 310, col: '#3d4b5a', drive: 'a' },
+  suv: { name: 'Chelsea Tractor', L: 490, W: 200, H: 180, R: 40, cl: 26, bodyH: 84, cab: [-25, 290, 70], mass: 2.2, maxSp: 3400, acc: 720, brake: 1750, grip: 9.8, steer: 0.55, wb: 295, col: '#1d1f22', drive: 'a' },
+  mpv: { name: 'School-Run People Carrier', L: 480, W: 190, H: 172, R: 33, cl: 18, bodyH: 72, cab: [15, 330, 70], mass: 1.7, maxSp: 3000, acc: 600, brake: 1600, grip: 9.5, steer: 0.58, wb: 290, col: '#8a96a4', drive: 'f' },
+  limo: { name: 'Stretch Limo', L: 860, W: 195, H: 147, R: 34, cl: 16, bodyH: 66, cab: [-60, 560, 60], mass: 2.6, maxSp: 2900, acc: 560, brake: 1400, grip: 9, steer: 0.45, wb: 600, col: '#f4f2ee' },
+  tourer: { name: 'Vintage Tourer', L: 440, W: 168, H: 152, R: 37, cl: 30, bodyH: 72, cab: [-55, 220, 50], mass: 1.2, maxSp: 2300, acc: 420, brake: 900, grip: 8, steer: 0.55, wb: 300, col: '#1f3d2c', vintage: true },
+  lorry: { name: '18-Tonne Box Lorry', L: 950, W: 255, H: 380, R: 50, cl: 40, bodyH: 200, cab: [380, 190, 100], mass: 6, maxSp: 2400, acc: 380, brake: 1100, grip: 7.5, steer: 0.48, wb: 520, col: '#f0f0ec', axles: [[335, 1, 1], [-185, 0, 1, 'dual']], lorry: true },
+  binlorry: { name: 'Council Bin Lorry', L: 1020, W: 250, H: 360, R: 50, cl: 30, bodyH: 210, cab: [400, 230, 100], mass: 8, maxSp: 2100, acc: 330, brake: 1000, grip: 7.2, steer: 0.5, wb: 545, col: '#f2f2ee', axles: [[360, 1, 1], [-185, 0, 1, 'dual'], [-320, -0.5, 1]], lorry: true },
+  coach: { name: 'Coach', L: 1200, W: 255, H: 370, R: 50, cl: 35, bodyH: 230, cab: [0, 0, 0], mass: 7, maxSp: 2700, acc: 340, brake: 1000, grip: 7, steer: 0.5, wb: 640, col: '#f2f2f2', axles: [[330, 1, 1], [-310, 0, 1, 'dual'], [-435, -0.35, 1]], lorry: true },
+  motorhome: { name: 'Motorhome', L: 720, W: 232, H: 300, R: 37, cl: 22, bodyH: 120, cab: [230, 110, 90], mass: 3.4, maxSp: 2600, acc: 420, brake: 1200, grip: 8, steer: 0.5, wb: 400, col: '#f5f4ef', axles: [[270, 1, 1, 86], [-130, 0, 1, 97]], lorry: true },
+  armytruck: { name: 'Army 6x6 Lorry', L: 880, W: 255, H: 330, R: 60, cl: 50, bodyH: 160, cab: [340, 200, 100], mass: 9, maxSp: 2400, acc: 400, brake: 1000, grip: 9, steer: 0.5, wb: 450, col: '#4b5a3c', axles: [[290, 1, 1], [-140, 0, 1], [-280, 0, 1]], lorry: true, army: true, military: true, drive: 'a' },
+  apc: { name: '8x8 Armoured Vehicle', L: 800, W: 300, H: 290, R: 60, cl: 50, bodyH: 150, cab: [240, 160, 80], mass: 18, maxSp: 2700, acc: 420, brake: 1100, grip: 9.5, steer: 0.45, wb: 470, col: '#5b6248', axles: [[275, 1, 1, 128], [125, 0.6, 1, 128], [-65, 0, 1, 128], [-210, 0, 1, 128]], lorry: true, army: true, military: true, armour: 0.15, drive: 'a' },
+  motorbike: { name: 'Sports Motorbike', L: 205, W: 72, H: 115, R: 30, cl: 12, bodyH: 70, cab: [0, 0, 0], mass: 0.35, maxSp: 5200, acc: 1250, brake: 1900, grip: 11, steer: 0.5, wb: 140, col: '#c81e1e', bike: true, open: true, helmet: true, seat: [-22, 0, 150], grips: [[42, 30, 98], [42, -30, 98]], axles: [[70, 1, 1, 'c', 0.55], [-70, 0, 1.03, 'c', 0.72]] },
+  moped: { name: 'Moped', L: 185, W: 70, H: 115, R: 23, cl: 12, bodyH: 60, cab: [0, 0, 0], mass: 0.18, maxSp: 1650, acc: 520, brake: 1200, grip: 9, steer: 0.55, wb: 130, col: '#86c8b4', bike: true, open: true, helmet: true, seat: [-28, 0, 142], grips: [[46, 33, 102], [46, -33, 102]], axles: [[66, 1, 1, 'c', 0.6], [-64, 0, 1, 'c', 0.7]] },
+  quad: { name: 'Quad Bike', L: 200, W: 118, H: 115, R: 28, cl: 22, bodyH: 50, cab: [0, 0, 0], mass: 0.45, maxSp: 2500, acc: 820, brake: 1500, grip: 9.5, steer: 0.62, wb: 125, col: '#d8501a', rider: true, open: true, helmet: true, seat: [-18, 0, 152], grips: [[40, 38, 100], [40, -38, 100]], axles: [[62, 1, 1, 44, 0.9], [-62, 0, 1.05, 45, 1.05]], drive: 'a' },
+  mobility: { name: 'Mobility Scooter', L: 135, W: 64, H: 120, R: 13, cl: 10, bodyH: 40, cab: [0, 0, 0], mass: 0.15, maxSp: 360, acc: 160, brake: 500, grip: 8, steer: 0.7, wb: 95, col: '#b0162a', rider: true, open: true, seat: [-18, 0, 140], grips: [[38, 22, 86], [38, -22, 86]], axles: [[47, 1, 1, 22, 1.1], [-46, 0, 1.15, 26, 1.3]] },
+});
+
+/* ---------- a 1930s open tourer: separate wings, running boards, a tall radiator, a fold-flat hood ---------- */
+function buildTourer(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, R = T.R, wf = T.wb / 2, wr = -T.wb / 2, P = VM.paint, chrome = VM.chrome;
+  const leather = vm('#5a2e1c', { t: 'int' }), leatherX = vm('#5a2e1c'), black = vm('#151515'), wood = vm('#6a3f22', { t: 'int' });
+  const bw = 42, bz0 = 64, bz1 = 116, xr = L2 - 34, xs = 48; /* bonnet half width, height, radiator x, scuttle x */
+  /* chassis rails and the sump */
+  for (const s of [-1, 1]) B.box(-L2 + 30, s * 38 - 4, 36, xr, s * 38 + 4, 52, VM.under);
+  /* radiator shell: chrome surround, a dark honeycomb, a cap and a mascot */
+  rbox(B, xr - 6, xr + 6, bw + 2, 46, bz1 + 8, 8, chrome);
+  B.box(xr + 6, -bw + 6, 54, xr + 7, bw - 6, bz1, vm('#1b1b1b'));
+  for (let k = 1; k < 9; k++) B.box(xr + 6.5, -bw + 6, 54 + (bz1 - 54) * k / 9 - 0.5, xr + 7.5, bw - 6, 54 + (bz1 - 54) * k / 9 + 0.5, chrome);
+  B.cyl([xr, 0, bz1 + 8], [xr, 0, bz1 + 14], 3.5, chrome, 10); B.obox(xr + 2, 0, bz1 + 18, 6, 1.2, 3, -0.4, 0, chrome);
+  /* bonnet: a long rounded box with louvres down each side */
+  B.loft([rrRing2(xs, bw, bz0, bz1, 12, 2, 4), rrRing2(xr - 6, bw, bz0, bz1 + 4, 12, 2, 4)], () => P, null, null);
+  for (const s of [-1, 1]) for (let k = 0; k < 9; k++) { const x = xs + 20 + k * 11; B.box(x, s * bw - (s > 0 ? 0 : 0.6), bz0 + 18, x + 5, s * bw + (s > 0 ? 0.6 : 0), bz0 + 40, vm('#0c0c0c')); }
+  B.box(xs + 4, -1, bz1 - 0.5, xr - 10, 1, bz1 + 1.5, chrome); /* the centre hinge */
+  /* scuttle and the open body tub */
+  const tx0 = -L2 + 70, tz0 = 46, tz1 = 108, tw = hw - 14;
+  B.loft([rrRing2(xs - 34, tw, tz0, bz1 + 2, 14, 4, 4), rrRing2(xs, bw + 2, tz0, bz1, 12, 4, 4)], () => P, null, null);
+  for (const s of [-1, 1]) {
+    /* the side dips at the doors */
+    const top = (x) => tz1 - 8 * Math.exp(-(((x - (-30)) / 50) ** 2)) - 6 * Math.exp(-(((x - (-150)) / 40) ** 2));
+    for (let x = tx0; x < xs - 34; x += 10) { const x2 = Math.min(xs - 34, x + 10); B.poly([[x, s * tw, tz0], [x2, s * tw, tz0], [x2, s * tw, top(x2)], [x, s * tw, top(x)]], P, [x + 5, 0, 80], vm('#4a2a1a', { t: 'int' })); B.box(x, s * tw - 2.5, top(x) - 1, x2, s * tw + 2.5, top(x) + 2, leatherX); }
+    /* door shut lines and a handle */
+    for (const dx of [-5, -95]) B.box(dx, s * tw - (s > 0 ? 0 : 0.5), tz0 + 6, dx + 1.2, s * tw + (s > 0 ? 0.5 : 0), tz1 - 14, vm('#0e1a12'));
+    B.box(-14, s * (tw + 1), tz1 - 22, -6, s * (tw + 2.2), tz1 - 18, chrome);
+  }
+  /* the tail: rounded, with the spare wheel strapped on */
+  B.loft([rrRing2(tx0, tw, tz0, tz1, 16, 6, 4), rrRing2(-L2 + 34, tw - 8, tz0 + 4, tz1 - 14, 18, 8, 4), rrRing2(-L2 + 18, tw - 22, tz0 + 14, tz1 - 34, 14, 8, 4)], () => P, null, P);
+  B.cyl([-L2 + 14, 0, 74], [-L2 + 2, 0, 74], 34, VM.tyre, 18); B.cyl([-L2 + 1.5, 0, 74], [-L2 + 1, 0, 74], 22, chrome, 16); B.cyl([-L2 + 1, 0, 74], [-L2 - 3, 0, 74], 7, chrome, 10);
+  /* inside: floor, two bench seats, the wooden dash with dials */
+  B.poly([[tx0, -tw, tz0 + 4], [xs - 34, -tw, tz0 + 4], [xs - 34, tw, tz0 + 4], [tx0, tw, tz0 + 4]], vm('#2a2420', { t: 'int' }), [0, 0, 120]);
+  for (const [sx, d] of [[-40, 0], [-140, 1]]) { B.box(sx - 26, -tw + 6, tz0 + 6, sx + 18, tw - 6, tz0 + 30, leather); B.obox(sx - 30, 0, tz0 + 50, 6, tw - 8, 24, -0.18, 0, leather); B.box(sx - 36, -tw + 6, tz0 + 26, sx - 26, tw - 6, tz1 + 4 - d * 2, leatherX); }
+  B.box(xs - 42, -tw + 4, 86, xs - 34, tw - 4, 112, wood);
+  for (const y of [-18, 0, 18]) B.disc([xs - 42.4, y + 16, 100], [-1, 0, 0], 4.5, VM.gauge, 12);
+  /* the windscreen: a chrome frame, two flat panes */
+  for (const s of [-1, 1]) B.cyl([xs - 30, s * (tw - 2), bz1], [xs - 34, s * (tw - 2), 150], 1.4, chrome, 6);
+  B.box(xs - 33, -tw + 2, 149, xs - 31, tw - 2, 152, chrome); B.box(xs - 32, -tw + 2, bz1 + 1, xs - 31, tw - 2, 149, VM.glass);
+  /* the hood folded down behind the rear seat */
+  B.cyl([tx0 + 6, -tw + 4, tz1 + 6], [tx0 + 6, tw - 4, tz1 + 6], 9, black, 10);
+  /* wings: sweeping arcs over the wheels, down onto the running boards */
+  const wingW = 30;
+  for (const s of [-1, 1]) {
+    const y = s * (hw - wingW / 2 + 2);
+    arcStrip(B, wf, R, R + 7, 0.05, Math.PI - 0.55, y, wingW, 2.4, P, 12);
+    arcStrip(B, wr, R, R + 7, 0.55, Math.PI - 0.15, y, wingW, 2.4, P, 12);
+    /* from the back of the front wing down to the board, and up from the board into the rear wing */
+    const a = Math.PI - 0.55, fx0 = wf + Math.cos(a) * (R + 8), fz0 = R + Math.sin(a) * (R + 8), b = 0.55, rx0 = wr + Math.cos(b) * (R + 8), rz0 = R + Math.sin(b) * (R + 8);
+    B.poly([[fx0, y - wingW / 2, fz0], [fx0, y + wingW / 2, fz0], [wf - R - 34, y + wingW / 2, 42], [wf - R - 34, y - wingW / 2, 42]], P, [fx0 - 20, y, 0], P);
+    B.poly([[rx0, y - wingW / 2, rz0], [rx0, y + wingW / 2, rz0], [wr + R + 24, y + wingW / 2, 42], [wr + R + 24, y - wingW / 2, 42]], P, [rx0 + 20, y, 0], P);
+    /* the running board with rubber strips */
+    B.box(wr + R + 24, y - wingW / 2, 39, wf - R - 34, y + wingW / 2, 42, black);
+    for (let k = 0; k < 4; k++) B.box(wr + R + 24, y - wingW / 2 + 4 + k * 7, 42, wf - R - 34, y - wingW / 2 + 6 + k * 7, 43, vm('#2a2a2a'));
+    /* headlamps on a bar, a horn, side lamps on the wings */
+    VK.lampF(B, xr + 18, s * 46, 104, 0, 24, true); B.cyl([xr + 6, s * 46, 104], [xr + 16, s * 46, 104], 13, chrome, 14);
+    B.cyl([xr + 4, s * 46, 92], [xr + 4, s * 46, 104], 2, chrome, 6);
+    B.cyl([wf + 20, s * (hw - 14), R + 46], [wf + 26, s * (hw - 14), R + 46], 4, chrome, 8); B.disc([wf + 26.5, s * (hw - 14), R + 46], [1, 0, 0], 3.2, VM.head, 10);
+    /* rear lamp on the back wing, and a big outside mirror on the scuttle */
+    B.cyl([wr - 22, s * (hw - 14), R + 40], [wr - 28, s * (hw - 14), R + 40], 4, chrome, 8); B.disc([wr - 28.5, s * (hw - 14), R + 40], [-1, 0, 0], 3.4, VM.tail, 10);
+  }
+  B.cyl([xr + 4, -46, 92], [xr + 4, 46, 92], 1.6, chrome, 6);
+  /* bumpers: chrome bars on brackets */
+  B.cyl([L2 - 4, -hw + 10, 46], [L2 - 4, hw - 10, 46], 4, chrome, 10); B.cyl([-L2 + 6, -hw + 10, 44], [-L2 + 6, hw - 10, 44], 4, chrome, 10);
+  VK.plateF(B, L2 - 1, 58, 46); VK.plateR(B, -L2 - 2, 102, 46);
+  /* exhaust */
+  B.cyl([wf - 40, -hw * 0.6, 34], [-L2 - 4, -hw * 0.6, 32], 3.2, vm('#4a4440'), 8);
+  /* the big thin steering wheel is drawn live; this says where it and the eye are */
+  return { B, meta: { eye: [-44, tw * 0.45, 138], swheel: [-6, tw * 0.45, 106], gauge: [xs - 43, 25, 100], dashX: xs - 36, stick: [-12, 4, tz0 + 8], stickUp: 44, stickLean: 1 } };
+}
+
+/* a bar between two points in the x-z plane at side offset y (frames, swingarms, struts) */
+function vbar(B, a, b, y, w, h, m) { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); B.obox((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2, L / 2, w / 2, h / 2, Math.atan2(dz, dx), 0, m); }
+
+/* ---------- an 18-tonne rigid lorry: day cab over the engine, a box body, side guards, a tail lift ---------- */
+function buildLorry(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, R = T.R, xf = L2 - 4;
+  const cab = truckCab(B, T, { xf, len: 200, hw: hw - 2, z0: 105, z1: 300, belt: 190, rake: 12 });
+  const bx1 = cab.x0 - 14, bz0 = 118, bz1 = T.H, white = vm('#f2f2ee'), stripe = vm('#1f4f8f'), alu = vm('#b8bcc0');
+  /* the box: aluminium corner posts and rails, white panels, a blue band */
+  rbox(B, -L2 + 2, bx1, hw, bz0, bz1, 3, white);
+  for (const s of [-1, 1]) {
+    B.box(-L2 + 2, s * hw - 0.8, bz0 + 40, bx1, s * hw + 0.8, bz0 + 58, stripe);
+    for (const z of [bz0, bz1 - 6]) B.box(-L2 + 2, s * (hw + 0.6) - 1.4, z, bx1, s * (hw + 0.6) + 1.4, z + 6, alu);
+    for (let k = 0; k <= 6; k++) { const x = -L2 + 2 + (bx1 + L2 - 2) * k / 6; B.box(x - 1, s * hw - 0.6, bz0, x + 1, s * hw + 0.6, bz1, vm('#dcdcd8')); }
+    for (const x of [-L2 + 30, -60, bx1 - 30]) B.box(x - 3, s * (hw + 0.5) - 1, bz0 + 4, x + 3, s * (hw + 0.5) + 1, bz0 + 10, VM.ind);
+  }
+  /* the back: two doors with locking bars, a tail lift folded under */
+  const xb = -L2 + 1.5;
+  B.box(xb - 0.8, -0.6, bz0 + 6, xb + 0.5, 0.6, bz1 - 6, VM.dark);
+  for (const y of [-hw * 0.7, -hw * 0.3, hw * 0.3, hw * 0.7]) B.cyl([xb - 2, y, bz0 + 10], [xb - 2, y, bz1 - 10], 1.6, alu, 6);
+  for (const s of [-1, 1]) for (const z of [bz0 + 40, bz1 - 60]) B.box(xb - 3, s * hw * 0.92 - 6, z, xb, s * hw * 0.92 + 6, z + 14, VM.dark);
+  B.box(-L2 + 4, -hw + 6, 60, -L2 + 22, hw - 6, 100, alu); /* tail lift platform, stowed */
+  VK.rearBar(B, -L2 + 4, hw, 46); VK.plateR(B, -L2 + 2, 76);
+  /* chassis, tanks, guards and the rear mudguards */
+  VK.chassis(B, -L2 + 20, xf - 40, 72);
+  VK.tank(B, 120, 240, hw - 40, 72, 28); B.box(150, -hw + 10, 48, 230, -hw + 50, 96, VM.dark);
+  for (const s of [-1, 1]) {
+    VK.sideGuard(B, T.axles[1][0] + R + 16, T.axles[0][0] - R - 14, s * (hw - 4), 44, s);
+    B.box(T.axles[1][0] - R - 14, s * (hw - 54) - 54, 2 * R + 10, T.axles[1][0] + R + 14, s * (hw - 54) + 54, 2 * R + 14, VM.dark);
+    B.box(T.axles[1][0] - R - 18, s * (hw - 30) - 30, 20, T.axles[1][0] - R - 16, s * (hw - 30) + 30, 2 * R + 10, VM.dark);
+    arcStrip(B, T.axles[0][0], R, R + 7, 0.05, Math.PI - 0.05, s * (hw - 20), 40, 2, VM.dark, 10);
+  }
+  const cfl = 113;
+  return truckInterior(B, T, cab.x0, xf, cfl, 190, 300, hw - 6);
+}
+
+/* ---------- a refuse lorry: low-entry cab with a glass door, a rounded body, the hopper and bin lift at the back ---------- */
+function buildBinLorry(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, R = T.R, xf = L2 - 4, wf = T.axles[0][0];
+  const cab = truckCab(B, T, { xf, len: 232, hw: hw - 2, z0: 62, z1: 300, belt: 150, ws0: 110, ws1: 286, rake: 14, quarter: true, doorL: 150 });
+  /* wheel arches cut into the low cab */
+  for (const s of [-1, 1]) { B.disc([wf, s * (hw - 1.5), R + 2], [0, s, 0], R + 8, VM.arch, 16); arcStrip(B, wf, R, R + 8, 0.05, Math.PI - 0.05, s * (hw - 14), 26, 3, VM.dark, 10); }
+  const green = vm('#2f7a3c'), lime = vm('#b8d432'), bx1 = cab.x0 - 10, bx0 = -L2 + 108, z0 = 105, z1 = 345;
+  B.loft([rrRing2(bx0, hw - 2, z0, z1, 46, 8, 5), rrRing2(bx1, hw - 2, z0, z1, 46, 8, 5)], () => green, green, green);
+  for (const s of [-1, 1]) {
+    B.box(bx0, s * (hw - 1.4), z0 + 30, bx1, s * (hw - 1.4) + s * 0.8, z0 + 50, lime);
+    B.box(bx0 + 30, s * (hw - 1.4), z0 + 60, bx1 - 40, s * (hw - 1.4) + s * 0.8, z0 + 66, lime);
+  }
+  /* the tailgate: a rounded pod hinged at the top, sloping down to the hopper */
+  const tg = (x, k) => rrRing2(x, hw - 2 - k * 4, 70 + k * 6, z1 - k * 40, 46 - k * 6, 8, 5);
+  B.loft([tg(bx0, 0), tg(bx0 - 50, 0.4), tg(-L2 + 20, 1), tg(-L2 + 8, 1.15)], () => green, null, null);
+  B.poly(tg(-L2 + 8, 1.15), vm('#e8e8e2'), [0, 0, 200]);
+  B.box(bx0 - 1, -hw, z0, bx0 + 1, hw, z1 - 8, VM.dark); /* the hinge line */
+  /* hopper mouth with the packer blade visible, and hazard chevrons above */
+  B.box(-L2 + 4, -hw + 26, 82, -L2 + 9, hw - 26, 150, vm('#101010'));
+  B.box(-L2 + 12, -hw + 30, 84, -L2 + 14, hw - 30, 120, vm('#5a5e62'));
+  const red = vm('#d01818'), yel = vm('#f2d21b'), xc = -L2 + 7.4;
+  for (let k = 0; k < 12; k++) { const y0 = -hw + 20 + k * 16, m = k % 2 ? red : yel; if (y0 + 20 > hw - 14) break; B.poly([[xc, y0, 160], [xc, y0 + 8, 160], [xc, y0 + 16, 200], [xc, y0 + 8, 200]], m, [0, 0, 180]); }
+  /* the bin lift: two arms and a comb bar */
+  for (const s of [-1, 1]) { B.box(-L2 - 6, s * 46 - 4, 40, -L2 + 4, s * 46 + 4, 140, vm('#3a3e42')); B.box(-L2 - 10, s * 46 - 30, 120, -L2 - 4, s * 46 + 30, 128, vm('#8a8e92')); }
+  B.box(-L2 - 12, -84, 60, -L2 - 6, 84, 70, yel);
+  for (const s of [-1, 1]) { VK.lampR(B, -L2 + 6, s * (hw - 18), 230, 18, 16); B.box(-L2 + 4, s * (hw - 18) - 8, z1 - 50, -L2 + 8, s * (hw - 18) + 8, z1 - 40, vm('#f0a020', { em: 255, grp: 3 })); }
+  /* beacons on the cab roof, chassis, rear wheels' guards, side guards */
+  for (const s of [-1, 1]) B.cyl([cab.x0 + 40, s * (hw - 30), 302], [cab.x0 + 40, s * (hw - 30), 314], 7, vm('#f0a020', { em: 255, grp: s < 0 ? 3 : 4 }), 10);
+  VK.chassis(B, -L2 + 10, xf - 60, 66);
+  for (const s of [-1, 1]) {
+    VK.sideGuard(B, T.axles[1][0] + R + 14, wf - R - 16, s * (hw - 4), 42, s);
+    B.box(T.axles[2][0] - R - 14, s * (hw - 56) - 56, 2 * R + 10, T.axles[1][0] + R + 14, s * (hw - 56) + 56, 2 * R + 14, VM.dark);
+  }
+  VK.rearBar(B, -L2 - 2, hw, 40); VK.plateR(B, -L2 - 3, 66);
+  return truckInterior(B, T, cab.x0, xf, 70, 150, 300, hw - 6, { ex: xf - 120, ez: 212 });
+}
+
+/* ---------- a twelve-metre coach: big raked screen, tinted side glass over luggage bays, a rear tag axle ---------- */
+function buildCoach(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, R = T.R, G = VM.glass, TG = VM.tint, accent = vm('#1d4fa0'), accent2 = vm('#e0a020');
+  const z0 = 38, z1 = T.H, fl = 150, wins = [], ax = T.axles.map((a) => a[0]);
+  const arches = [...archHoles(ax[0], R, R + 10, z0), ...archHoles(ax[1], R, R + 10, z0), ...archHoles(ax[2], R, R + 10, z0), [ax[2], ax[1], z0, R + 8, null]];
+  for (let x = -L2 + 60; x + 110 < 330; x += 124) wins.push([x, x + 114, 190, 332, TG]);
+  const sh = shell(B, { x0: -L2, x1: L2, hw, z0, z1, r: 18, rr: 32, rake: 34, m: VM.paint,
+    holes: { R: [...arches, ...wins, [L2 - 175, L2 - 62, 150, 336, G]], L: [...arches, ...wins, [L2 - 150, L2 - 56, 44, 338, G]], F: [[-hw + 26, hw - 26, 104, 348, G]], B: [[-hw * 0.55, hw * 0.55, 272, 332, TG]] } });
+  /* livery: a band under the windows, a swoosh at the back */
+  for (const s of [-1, 1]) {
+    B.box(-L2 + 20, s * hw - (s > 0 ? 0 : 0.8), 170, L2 - 190, s * hw + (s > 0 ? 0.8 : 0), 180, accent);
+    for (let k = 0; k < 6; k++) { const x = -L2 + 30 + k * 26; B.poly([[x, s * (hw + 0.6), 60 + k * 18], [x + 26, s * (hw + 0.6), 60 + k * 18], [x + 60, s * (hw + 0.6), 160], [x + 34, s * (hw + 0.6), 160]], k % 2 ? accent : accent2, [x, 0, 100]); }
+    /* luggage bay doors between the axles: shut lines and handles */
+    for (let x = ax[1] + R + 24; x < ax[0] - R - 20; x += 150) { B.box(x, s * hw - 0.5, 50, x + 1, s * hw + 0.5, 150, VM.dark); B.box(x + 60, s * (hw + 0.6) - 1, 140, x + 80, s * (hw + 0.6) + 1, 144, VM.chrome); }
+    B.box(-L2 + 20, s * hw - 0.5, 150, ax[0] - R - 14, s * hw + 0.5, 151.5, VM.dark);
+    for (const wx of ax) archLiner(B, wx, R, R + 10, s * hw, 30, s);
+    /* 'rabbit ear' mirrors hanging from the roof */
+    B.cyl([L2 - 30, s * (hw - 20), z1 - 30], [L2 + 30, s * (hw + 10), z1 - 50], 2, VM.dark, 6); B.cyl([L2 + 30, s * (hw + 10), z1 - 50], [L2 + 36, s * (hw + 12), z1 - 110], 2, VM.dark, 6);
+    B.box(L2 + 30, s * (hw + 6), z1 - 150, L2 + 40, s * (hw + 20), z1 - 106, VM.dark);
+    /* head and tail lamps */
+    VK.lampF(B, L2 + 0.5, s * (hw - 34), 76, 40, 16); B.box(L2, s * (hw - 10) - 5, 72, L2 + 1.5, s * (hw - 10) + 5, 82, VM.ind);
+    for (const z of [70, 110, 150]) VK.lampR(B, -L2 - 0.5, s * (hw - 18), z, 16, 14);
+  }
+  /* front: a dark grille, a bumper, wipers, the destination sign */
+  B.box(sh.fx(50) - 1, -hw + 30, 44, sh.fx(50) + 1.5, hw - 30, 96, VM.dark); VK.plateF(B, L2 + 1, 60);
+  B.box(sh.fx(330) - 4, -hw * 0.45, 340, sh.fx(330) - 2, hw * 0.45, 352, vm('#f0b020', { em: 220, grp: 5 }));
+  for (const y of [-hw * 0.5, hw * 0.05]) VK.wiper(B, sh.fx(110) + 1, y, y + 50, 108);
+  /* rear: the engine grille, plate */
+  for (let z = 52; z < 160; z += 10) B.box(-L2 - 1.4, -hw * 0.6, z, -L2 + 0.5, hw * 0.6, z + 4, VM.dark);
+  VK.plateR(B, -L2 - 1, 180);
+  /* roof: the air-con pod and an escape hatch */
+  rbox(B, -60, 200, hw * 0.6, z1 - 2, z1 + 22, 10, vm('#e8e8e8'));
+  /* inside: a raised floor with rows of seats behind the driver */
+  B.box(-L2 + 20, -hw + 4, fl - 2, L2 - 200, hw - 4, fl, vm('#3a3a44'));
+  const seat = vm('#2a3a6a'), head = vm('#d8d8d8');
+  for (let x = -L2 + 70; x < L2 - 230; x += 82) for (const y of [-hw + 30, -hw + 76, hw - 76, hw - 30]) {
+    B.box(x - 20, y - 21, fl, x + 22, y + 21, fl + 44, seat); B.obox(x - 22, y, fl + 80, 5, 20, 36, -0.12, 0, seat); B.box(x - 26, y - 12, fl + 108, x - 20, y + 12, fl + 118, head);
+  }
+  B.box(L2 - 200, -hw + 4, fl - 2, L2 - 198, hw - 4, 300, vm('#3a3a44'));
+  return carInterior(B, T, L2 - 200, L2 - 20, 130, 345, 40, hw - 6, false, { ex: L2 - 125, ey: hw * 0.5, ez: 222, floor: 62, dashX: L2 - 26, single: true });
+}
+
+/* ---------- a coachbuilt motorhome on a van chassis: a luton over the cab, framed windows, an awning ---------- */
+function buildMotorhome(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, ch = 100, G = VM.glass, TG = VM.tint, cream = vm('#f5f4ef'), grey = vm('#8c9196');
+  /* the van's cab: doors with glass, a raked windscreen, then a short bonnet */
+  const cx0 = 205, wf = T.axles[0][0], wr = T.axles[1][0], R = T.R, fa = archHoles(wf, R, R + 8, 42), ra = archHoles(wr, R, R + 8, 40);
+  const cab = shell(B, { x0: cx0, x1: 300, hw: ch, z0: 42, z1: 212, r: 10, rr: 10, rake: 82, m: VM.paint,
+    holes: { L: [[cx0 + 18, 270, 118, 196, G], ...fa], R: [[cx0 + 18, 270, 118, 196, G], ...fa], F: [[-ch + 18, ch - 18, 120, 204, G]] } });
+  B.loft([rrRing2(256, ch - 2, 42, 116, 18, 6, 4), rrRing2(330, ch - 6, 42, 108, 18, 6, 4), rrRing2(352, ch - 14, 46, 98, 16, 8, 4), rrRing2(L2 - 1, ch - 26, 52, 86, 12, 8, 4)], () => VM.paint, null, VM.paint);
+  B.box(L2 - 2, -ch * 0.55, 68, L2 + 0.5, ch * 0.55, 84, VM.grille); VK.plateF(B, L2 + 0.5, 58);
+  for (const s of [-1, 1]) { VK.lampF(B, L2 - 8, s * (ch - 34), 88, 30, 12); VK.carMirror(B, 280, s * ch, 160, s, VM.dark); B.box(L2 - 10, -ch + 6, 40, L2 + 2, ch - 6, 58, VM.dark); }
+  for (const y of [-ch * 0.5, 0]) VK.wiper(B, cab.fx(120) + 1, y, y + 40, 122);
+  /* the habitation body */
+  const x1 = cx0 + 8, wins = { L: [[-300, -200, 150, 230, TG], [70, 160, 150, 230, TG]], R: [[-310, -180, 150, 230, TG], [-90, 20, 150, 230, TG], [90, 170, 160, 220, TG]], B: [[-hw * 0.4, hw * 0.4, 170, 240, TG]] };
+  shell(B, { x0: -L2, x1, hw, z0: 40, z1: T.H, r: 14, rr: 18, m: cream, holes: { L: [...wins.L, ...ra], R: [...wins.R, ...ra], B: wins.B, F: [[-ch + 4, ch - 4, 44, 208, null]] } });
+  for (const s of [-1, 1]) { archLiner(B, wf, R, R + 8, s * ch, 26, s); archLiner(B, wr, R, R + 8, s * hw, 30, s); }
+  for (const s of [-1, 1]) for (const w of s < 0 ? wins.L : wins.R) B.box(w[0] - 3, s * hw - (s > 0 ? 0 : 0.8), w[2] - 3, w[1] + 3, s * hw + (s > 0 ? 0.8 : 0), w[2], VM.dark);
+  /* the luton: a rounded nose over the cab with a small window */
+  const lr = (x, k) => rrRing2(x, hw - 4 - k * 30, 214 + k * 22, T.H - 2 - k * 16, 20, 10 + k * 8, 4);
+  B.loft([lr(x1 - 2, 0), lr(280, 0.1), lr(304, 0.5), lr(314, 1)], () => cream, null, cream);
+  B.poly([[306, -hw * 0.4, 236], [306, hw * 0.4, 236], [302, hw * 0.4, 270], [302, -hw * 0.4, 270]], TG, [250, 0, 250]);
+  /* a grey skirt, a graphic band, the entrance door on the kerb side, the awning cassette */
+  for (const s of [-1, 1]) { B.box(-L2 + 2, s * hw - (s > 0 ? 0 : 1), 40, x1, s * hw + (s > 0 ? 1 : 0), 70, grey); B.box(-L2 + 10, s * hw - (s > 0 ? 0 : 0.8), 76, x1 - 4, s * hw + (s > 0 ? 0.8 : 0), 82, vm('#8a2a2a')); }
+  const dy = -hw - 0.8; B.box(-130, dy, 54, -60, dy + 0.4, 250, vm('#e8e6de')); B.box(-128, dy - 0.3, 180, -62, dy + 0.2, 236, TG); B.box(-122, dy - 1.4, 140, -114, dy, 148, VM.chrome);
+  for (const z of [54, 250]) B.box(-131, dy - 0.2, z - 0.6, -59, dy + 0.4, z + 0.6, VM.dark);
+  B.box(-L2 + 20, -hw - 10, T.H - 30, x1 - 30, -hw + 0.5, T.H - 14, vm('#c8cacc'));
+  B.box(-130, -hw - 6, 30, -60, -hw + 6, 40, VM.chrome); /* the step */
+  /* roof lights, a solar panel, an air-con box */
+  for (const x of [-250, -40, 120]) rbox(B, x - 30, x + 30, 30, T.H - 2, T.H + 10, 8, vm('#e0e4e8'));
+  B.box(-200, -60, T.H, -80, 60, T.H + 4, vm('#1a2a4a'));
+  /* rear: ladder, lamps in tall clusters, a bike rack, plate */
+  for (const y of [-hw + 30, -hw + 60]) B.cyl([-L2 - 4, y, 90], [-L2 - 4, y, T.H + 6], 1.6, VM.chrome, 6);
+  for (let z = 100; z < T.H; z += 30) B.cyl([-L2 - 4, -hw + 30, z], [-L2 - 4, -hw + 60, z], 1.2, VM.chrome, 4);
+  for (const s of [-1, 1]) { B.box(-L2 - 1, s * (hw - 12) - 7, 60, -L2 + 0.5, s * (hw - 12) + 7, 120, VM.tail); B.box(-L2 - 1, s * (hw - 12) - 7, 50, -L2 + 0.5, s * (hw - 12) + 7, 60, VM.ind); }
+  for (const z of [120, 160]) B.box(-L2 - 30, -hw * 0.6, z, -L2 - 4, hw * 0.6, z + 3, VM.dark);
+  VK.plateR(B, -L2 - 1, 56);
+  return carInterior(B, T, cx0, 264, 118, 210, 42, ch - 4, false, { ex: 214, ey: ch * 0.5, ez: 176, floor: 50, dashX: 258 });
+}
+
+/* ---------- an army 6x6: square cab on big tyres, dropsides and a canvas tilt over the load bed ---------- */
+function buildArmyTruck(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, R = T.R, xf = L2 - 6, P = VM.paint, canvas = vm('#5e5c45'), canvasIn = vm('#3c3a2c'), dark = vm('#22251c');
+  const cab = truckCab(B, T, { xf, len: 196, hw: hw - 4, z0: 140, z1: 316, belt: 222, rake: 6, visor: false, bumper: dark });
+  /* a brush guard over the grille and lamps; a roof hatch */
+  for (const y of [-hw * 0.6, -hw * 0.2, hw * 0.2, hw * 0.6]) B.cyl([xf + 10, y, 120], [xf + 10, y, 210], 2.2, dark, 6);
+  B.cyl([xf + 10, -hw * 0.7, 210], [xf + 10, hw * 0.7, 210], 2.2, dark, 6); B.cyl([xf + 10, -hw * 0.7, 150], [xf + 10, hw * 0.7, 150], 2.2, dark, 6);
+  B.cyl([cab.x0 + 60, -40, 316], [cab.x0 + 60, -40, 324], 30, P, 14);
+  /* the load bed: floor, olive dropsides with hinges, canvas over hoops */
+  const bx0 = -L2 + 2, bx1 = cab.x0 - 36, fz = 150;
+  B.box(bx0, -hw + 2, fz, bx1, hw - 2, fz + 10, P);
+  for (const s of [-1, 1]) {
+    B.box(bx0, s * (hw - 2) - 2, fz + 10, bx1, s * (hw - 2) + 2, fz + 62, P);
+    for (let x = bx0 + 60; x < bx1; x += 110) B.box(x - 4, s * hw - 2, fz + 10, x + 4, s * hw + 2, fz + 62, dark);
+  }
+  B.box(bx1 - 2, -hw + 2, fz + 10, bx1 + 2, hw - 2, fz + 62, P); B.box(bx0, -hw + 2, fz + 10, bx0 + 4, hw - 2, fz + 62, P);
+  const tilt = (x) => rrRing2(x, hw - 1, fz + 58, T.H, 56, 1, 5);
+  B.loft([tilt(bx1), tilt(bx0 + 10)], () => [canvas, canvasIn], canvas, null, [(bx0 + bx1) / 2, 0, fz + 100]);
+  for (let x = bx0 + 70; x < bx1; x += 110) { const r = tilt(x), q = r.map((p) => [x, p[1] * 1.006, (p[2] - (fz + 160)) * 1.006 + fz + 160]); for (let k = 0; k < q.length - 1; k++) if (q[k][2] > fz + 70 && q[k + 1][2] > fz + 70) B.cyl(q[k], q[k + 1], 1.4, canvasIn, 4); }
+  /* the open back shows two troop benches inside */
+  for (const s of [-1, 1]) B.box(bx0 + 10, s * (hw - 40) - 18, fz + 10, bx1 - 10, s * (hw - 40) + 18, fz + 52, dark);
+  /* spare wheel and jerrycans behind the cab, a tow hook, lamps */
+  B.cyl([cab.x0 - 6, -60, 230], [cab.x0 - 32, -60, 230], R * 0.95, VM.tyre, 18); B.cyl([cab.x0 - 4, -60, 230], [cab.x0 - 34, -60, 230], R * 0.55, P, 14);
+  for (let k = 0; k < 3; k++) B.box(cab.x0 - 32, 20 + k * 24, 170, cab.x0 - 6, 40 + k * 24, 226, vm('#3f4a30'));
+  B.box(-L2 - 8, -10, 90, -L2 + 4, 10, 110, dark);
+  for (const s of [-1, 1]) VK.lampR(B, -L2 - 0.5, s * (hw - 26), 128, 18, 10);
+  VK.chassis(B, -L2 + 4, xf - 20, 100, 52);
+  for (const s of [-1, 1]) {
+    for (const wx of T.axles.map((a) => a[0])) arcStrip(B, wx, R, R + 8, 0.08, Math.PI - 0.08, s * (hw - 26), 54, 2.5, dark, 10);
+    VK.tank(B, 40, 160, s * (hw - 40), 112, 28);
+  }
+  return truckInterior(B, T, cab.x0, xf, 148, 222, 316, hw - 8);
+}
+
+/* ---------- an 8x8 armoured personnel carrier: a faceted V hull, a steep glacis, hatches and a remote gun turret ---------- */
+function buildAPC(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, P = VM.paint, dark = vm('#23261c'), glass = vm('#2a3a34', { glass: 1 });
+  const topZ = (x) => (x < 230 ? 236 : 236 - (x - 230) / (L2 - 230) * 120), botZ = (x) => (x > 300 ? 46 + (x - 300) / (L2 - 300) * 44 : x < -L2 + 30 ? 46 + (-L2 + 30 - x) * 0.6 : 46);
+  const ring = (x) => {
+    const t = topZ(x), b = botZ(x), z5 = Math.max(127, t - 42), sw = x > 300 ? hw - (x - 300) / (L2 - 300) * 24 : hw, half = [[0, b], [70, b + 14], [100, b + 46], [100, Math.min(122, z5 - 4)], [sw, 125], [sw, z5], [sw - 14, t - 4], [0, t]];
+    return [...half.map(([y, z]) => [x, y, z]), ...half.slice(1, -1).reverse().map(([y, z]) => [x, -y, z])];
+  };
+  const xs = [-L2, -L2 + 30, -200, 0, 200, 230, 300, 360, L2 - 6, L2];
+  B.loft(xs.map(ring), () => P, P, P);
+  /* glacis details: the driver's hatch with periscopes, headlamp clusters in guards, tow eyes, a trim vane */
+  const gz = (x) => topZ(x) + 1;
+  B.cyl([300, -70, gz(300) - 4], [300, -70, gz(300) + 6], 30, P, 14);
+  for (const y of [-92, -70, -48]) B.obox(322, y, gz(322) + 3, 4, 8, 5, -0.6, 0, glass);
+  B.obox(L2 - 22, 0, 118, 2, hw - 40, 26, -1.0, 0, dark);
+  for (const s of [-1, 1]) { const y = s * (hw - 40); B.box(L2 - 40, y - 18, 110, L2 - 30, y + 18, 130, dark); B.disc([L2 - 29.5, y - 8, 120], [1, 0, 0], 5, VM.head, 10); B.disc([L2 - 29.5, y + 8, 120], [1, 0, 0], 4, VM.ind, 10); for (const k of [-1, 1]) B.cyl([L2 - 30, y + k * 20, 106], [L2 - 30, y + k * 20, 134], 1.2, dark, 4); B.cyl([L2 - 8, y, 80], [L2 + 6, y, 80], 6, dark, 8); }
+  /* roof: the commander's hatch, a remote weapon station with its sight and gun, smoke launchers */
+  B.cyl([120, 60, 236], [120, 60, 246], 36, P, 16); B.cyl([120, 60, 246], [120, 60, 252], 28, dark, 14);
+  B.cyl([-20, 0, 236], [-20, 0, 250], 40, dark, 16);
+  rbox(B, -60, 30, 34, 250, 296, 6, P);
+  B.box(-30, 34, 262, 20, 50, 290, dark); B.obox(-4, 44, 278, 18, 8, 10, 0, 0, dark); B.disc([14.5, 44, 278], [1, 0, 0], 6, glass, 10);
+  B.cyl([30, -10, 272], [170, -10, 272], 3.2, dark, 8); B.cyl([30, -10, 272], [70, -10, 272], 6, dark, 10); B.box(-10, -34, 258, 26, -18, 284, P);
+  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) B.cyl([200 - k * 4, s * (hw - 30 - k * 12), 238], [222 - k * 4, s * (hw - 30 - k * 12), 252], 4.2, dark, 8);
+  /* stowage bins on the sponsons, side lights, a big rear ramp with a door in it */
+  for (const s of [-1, 1]) {
+    for (const [x0, x1] of [[-250, -120], [-30, 70]]) B.box(x0, s * hw - (s > 0 ? 0 : 10), 140, x1, s * hw + (s > 0 ? 10 : 0), 196, P);
+    B.box(-L2 + 40, s * hw - 1, 128, L2 - 60, s * hw + 1, 132, dark);
+  }
+  B.box(-L2 - 2, -hw + 30, 60, -L2 + 1, hw - 30, 224, dark); B.box(-L2 - 3, -hw + 34, 64, -L2 - 1, hw - 34, 220, P);
+  B.box(-L2 - 4, 20, 80, -L2 - 2, 90, 200, dark); B.box(-L2 - 5, 70, 140, -L2 - 3, 80, 146, VM.chrome);
+  for (const s of [-1, 1]) { VK.lampR(B, -L2 - 2, s * (hw - 18), 200, 14, 10); B.box(-L2 - 8, s * 50 - 8, 70, -L2 + 2, s * 50 + 8, 86, dark); }
+  /* the wheel wells under the sponsons */
+  for (const [wx] of T.axles) for (const s of [-1, 1]) B.box(wx - 68, s * 100, 120, wx + 68, s * (hw - 2), 124, VM.arch);
+  return { B, meta: { eye: [306, -70, 232], dashX: 380 } }; /* driven head-out of the hatch */
+}
+
+/* ---------- a sports motorbike: twin-spar frame, a full fairing with a screen, a tall tail, an underseat-style can ---------- */
+function buildMotorbike(T) {
+  const B = new VB(), P = VM.paint, frame = vm('#9aa0a6'), dark = vm('#161718'), eng = vm('#3a3c40'), seat = vm('#1c1c1e'), [wfx] = T.axles[0], [wrx] = T.axles[1], R = T.R, Rr = R * 1.03;
+  /* frame spars from the headstock to the swingarm pivot, and the swingarm to the rear axle */
+  for (const s of [-1, 1]) { vbar(B, [50, 84], [-16, 52], s * 13, 4, 10, frame); vbar(B, [-16, 50], [wrx, Rr], s * 12, 4, 7, frame); }
+  B.cyl([48, 0, 76], [54, 0, 92], 5, frame, 10);
+  /* engine and gearbox, the radiator, the cylinder head */
+  B.box(-22, -15, 22, 28, 15, 58, eng); B.obox(20, 0, 58, 12, 15, 9, 0.5, 0, eng); B.box(36, -18, 40, 44, 18, 72, dark);
+  for (const s of [-1, 1]) B.disc([0, s * 15.5, 38], [0, s, 0], 11, vm('#55585e'), 14);
+  /* forks and the clip-on bars */
+  for (const s of [-1, 1]) { B.cyl([54, s * 10, 96], [wfx, s * 10, R + 4], 2.4, VM.chrome, 8); B.cyl([46, s * 10, 96], [42, s * 30, 98], 1.4, dark, 6); B.cyl([42, s * 26, 98], [42, s * 33, 98], 2, dark, 8); }
+  B.box(48, -14, 94, 58, 14, 98, frame);
+  /* fairing: a pointed nose with twin lamps, side panels down to the belly pan */
+  const nose = [[98, 3, 5, 86], [90, 16, 14, 85], [74, 27, 24, 81], [56, 31, 30, 74], [36, 32, 30, 64], [14, 28, 24, 60], [-4, 18, 16, 64]];
+  B.loft(nose.map(([x, ry, rz, cz]) => elRing(x, ry, rz, cz, 14)), (i, j, fc) => (fc[0] > 88 && Math.abs(fc[1]) > 3 && fc[2] > 80 && fc[2] < 90 ? VM.head : P), P, null);
+  B.loft([elRing(30, 28, 14, 30, 12), elRing(-14, 22, 10, 28, 12)], () => P, P, P);
+  for (const s of [-1, 1]) { B.cyl([62, s * 28, 98], [60, s * 38, 104], 1, dark, 4); B.obox(60, s * 40, 104, 2, 6, 3.5, 0, 0, dark); }
+  /* the screen */
+  B.poly([[82, -14, 98], [82, 14, 98], [62, 13, 113], [62, -13, 113]], vm('#2a3440', { glass: 1 }), [70, 0, 80]);
+  /* tank, seat, the pillion hump and the tail with its lamp */
+  B.loft([rrRing2(40, 17, 80, 102, 10, 4, 3), rrRing2(16, 19, 78, 104, 12, 4, 3), rrRing2(-8, 14, 80, 96, 10, 4, 3)], () => P, P, P);
+  B.loft([rrRing2(-8, 14, 84, 89, 3, 2, 2), rrRing2(-48, 13, 86, 91, 3, 2, 2)], () => seat, seat, seat);
+  B.loft([elRing(-40, 15, 10, 86, 12), elRing(-70, 11, 10, 95, 12), elRing(-98, 4, 5, 101, 12)], () => P, null, VM.tail);
+  B.loft([rrRing2(-50, 11, 92, 97, 4, 2, 2), rrRing2(-72, 9, 96, 100, 3, 2, 2)], () => P, P, P);
+  /* the hugger with the plate and a lamp, the exhaust can, footpegs, the front mudguard */
+  B.box(-96, -12, 62, -94, 12, 76, VM.plateY); B.cyl([-74, 0, 90], [-96, 0, 72], 1.5, dark, 4);
+  B.cyl([-2, 10, 24], [-44, 16, 34], 4, vm('#6a6460'), 8); B.cyl([-44, 16, 34], [-84, 20, 52], 7.5, vm('#b8bcc0'), 12, dark, dark);
+  for (const s of [-1, 1]) B.cyl([2, s * 14, 40], [2, s * 22, 40], 1.6, dark, 6);
+  arcStrip(B, wfx, R, R + 3, 0.25, Math.PI - 0.6, -7, 14, 1.5, P, 8);
+  arcStrip(B, wrx, Rr, Rr + 3, 0.7, Math.PI - 0.6, -9, 18, 1.5, dark, 8);
+  return { B, meta: { eye: [-6, 0, 152], dashX: 70 } };
+}
+
+/* ---------- a step-through moped: leg shield, floorboard, the rounded rear body, a top box ---------- */
+function buildMoped(T) {
+  const B = new VB(), P = VM.paint, dark = vm('#1a1a1c'), grey = vm('#5a5e62'), cream = vm('#f2ead8'), [wfx] = T.axles[0], R = T.R;
+  B.obox(58, 0, 66, 4, 26, 38, 0.26, 0, P); B.obox(53, 0, 66, 1, 22, 34, 0.26, 0, cream);
+  B.box(-14, -20, 24, 54, 20, 30, P); B.box(-14, -19, 30, 54, 19, 31, dark);
+  B.loft([rrRing2(-12, 20, 26, 74, 14, 4, 3), rrRing2(-40, 24, 28, 82, 16, 4, 3), rrRing2(-74, 22, 36, 82, 16, 6, 3), rrRing2(-94, 12, 50, 76, 10, 6, 3)], () => P, P, VM.tail);
+  B.loft([rrRing2(-8, 15, 82, 90, 6, 2, 3), rrRing2(-76, 15, 82, 92, 6, 2, 3)], () => dark, dark, dark);
+  rbox(B, -108, -80, 18, 94, 120, 6, dark);
+  /* the steering column, the handlebar cowl with its lamp, mirrors */
+  B.cyl([60, 0, 50], [52, 0, 96], 3, grey, 8);
+  B.loft([rrRing2(40, 26, 94, 106, 5, 3, 2), rrRing2(58, 18, 94, 106, 5, 3, 2)], () => P, P, P);
+  B.disc([58.4, 0, 100], [1, 0, 0], 5, VM.head, 12);
+  for (const s of [-1, 1]) { B.cyl([46, s * 24, 102], [46, s * 36, 102], 2, dark, 6); B.cyl([46, s * 22, 104], [44, s * 28, 126], 0.8, VM.chrome, 4); B.disc([44, s * 28, 128], [1, 0, 0], 4, vm('#9fb4c2'), 10); }
+  /* the engine and swingarm unit on the left, the silencer on the right, mudguard over the front */
+  B.box(-70, -22, 14, -12, -8, 40, grey); B.cyl([-30, 18, 24], [-82, 20, 32], 5, VM.chrome, 10);
+  arcStrip(B, wfx, R, R + 3, 0.2, Math.PI - 0.4, -8, 16, 1.5, P, 8);
+  B.cyl([wfx, -6, R], [56, -4, 52], 2, grey, 6); B.cyl([wfx, 6, R], [56, 4, 52], 2, grey, 6);
+  B.box(-96, -10, 54, -94, 10, 66, VM.plateY);
+  return { B, meta: { eye: [-14, 0, 156], dashX: 60 } };
+}
+
+/* ---------- a quad bike: plastics over chunky tyres, racks front and back, a saddle and bars ---------- */
+function buildQuad(T) {
+  const B = new VB(), P = VM.paint, dark = vm('#1a1b1d'), frame = vm('#2a2c30'), R = T.R;
+  B.box(-60, -20, 28, 60, 20, 36, frame);
+  B.box(-20, -18, 22, 34, 18, 62, vm('#3a3c40'));
+  /* front and rear bodywork with the mudguards */
+  B.loft([rrRing2(96, 44, 50, 70, 10, 4, 3), rrRing2(70, 58, 50, 80, 14, 4, 3), rrRing2(34, 58, 50, 80, 14, 4, 3)], () => P, P, P);
+  B.loft([rrRing2(-28, 58, 54, 80, 14, 4, 3), rrRing2(-80, 58, 54, 80, 14, 4, 3), rrRing2(-100, 46, 56, 74, 10, 4, 3)], () => P, P, P);
+  for (const [wx, tr] of [[62, 44], [-62, 45]]) for (const s of [-1, 1]) arcStrip(B, wx, R, R + 6, 0.15, Math.PI - 0.15, s * tr, 34, 2, P, 8);
+  for (const s of [-1, 1]) { B.box(-30, s * 40, 30, 32, s * 58, 34, dark); VK.lampF(B, 96, s * 24, 62, 14, 8); VK.lampR(B, -100, s * 30, 66, 10, 6); }
+  /* racks: tubes on top front and back */
+  for (const [x0, x1, z] of [[40, 92, 82], [-96, -36, 82]]) { for (const s of [-1, 1]) B.cyl([x0, s * 40, z], [x1, s * 40, z], 1.6, dark, 6); for (let x = x0; x <= x1; x += (x1 - x0) / 4) B.cyl([x, -40, z], [x, 40, z], 1.2, dark, 4); }
+  /* tank, saddle, the bars on their column */
+  B.loft([rrRing2(40, 18, 70, 94, 10, 4, 3), rrRing2(10, 20, 70, 96, 10, 4, 3)], () => P, P, P);
+  B.loft([rrRing2(10, 17, 80, 90, 6, 3, 3), rrRing2(-56, 17, 80, 92, 6, 3, 3)], () => dark, dark, dark);
+  B.cyl([46, 0, 70], [40, 0, 98], 2.5, dark, 8); B.cyl([40, -38, 100], [40, 38, 100], 1.8, dark, 8);
+  B.box(-104, -12, 58, -102, 12, 70, VM.plateY);
+  return { B, meta: { eye: [-10, 0, 160], dashX: 60 } };
+}
+
+/* ---------- a mobility scooter: a padded swivel seat with armrests, a tiller with a basket, and a flag ---------- */
+function buildMobility(T) {
+  const B = new VB(), P = VM.paint, dark = vm('#202124'), grey = vm('#8a8e92'), seat = vm('#2a2c34'), orange = vm('#ff7a12');
+  rbox(B, -56, 56, 26, 14, 26, 4, dark);
+  B.loft([rrRing2(40, 24, 14, 38, 10, 3, 3), rrRing2(58, 22, 14, 36, 10, 3, 3), rrRing2(68, 14, 16, 30, 7, 3, 3)], () => P, P, P);
+  B.loft([rrRing2(-68, 30, 14, 40, 10, 3, 3), rrRing2(-40, 30, 14, 42, 10, 3, 3)], () => P, P, P);
+  B.cyl([-18, 0, 26], [-18, 0, 54], 3, grey, 8);
+  rbox(B, -40, 2, 22, 52, 62, 5, seat);
+  B.obox(-40, 0, 82, 4, 21, 20, -0.15, 0, seat);
+  for (const s of [-1, 1]) { B.box(-30, s * 23 - 3, 70, 2, s * 23 + 3, 74, seat); B.cyl([-2, s * 23, 70], [-6, s * 23, 58], 1.2, grey, 4); }
+  /* the tiller, its little console and the shopping basket */
+  B.cyl([42, 0, 36], [32, 0, 82], 2.6, grey, 8); rbox(B, 28, 40, 14, 80, 90, 3, P);
+  B.cyl([36, -22, 86], [36, 22, 86], 1.4, dark, 6);
+  for (const [y, z] of [[-17, 62], [17, 62], [17, 82], [-17, 82]]) B.cyl([50, y, z], [66, y, z], 0.6, grey, 4);
+  for (const x of [50, 66]) for (const z of [62, 82]) B.cyl([x, -17, z], [x, 17, z], 0.6, grey, 4);
+  B.box(50, -17, 61, 66, 17, 62, grey);
+  B.disc([68.5, 0, 26], [1, 0, 0], 4, VM.head, 10);
+  for (const s of [-1, 1]) B.box(-68.5, s * 20 - 4, 24, -68, s * 20 + 4, 30, VM.tail);
+  /* the safety flag on its pole */
+  B.cyl([-62, 18, 40], [-62, 18, 190], 0.6, grey, 4);
+  B.poly([[-62, 18, 190], [-62, 18, 172], [-36, 18, 181]], orange, [-50, 0, 181], orange);
+  return { B, meta: { eye: [-14, 0, 146], dashX: 40 } };
+}
+
+/* ---------- registry: the custom builders, beside the smooth-skin cars ---------- */
+const ROAD_BUILD = { tourer: buildTourer, lorry: buildLorry, binlorry: buildBinLorry, coach: buildCoach, motorhome: buildMotorhome, armytruck: buildArmyTruck, apc: buildAPC, motorbike: buildMotorbike, moped: buildMoped, quad: buildQuad, mobility: buildMobility };
+{
+  const _get = Models.get;
+  Models.get = function (type) {
+    const fn = ROAD_BUILD[type];
+    if (!fn || this.B[type] !== undefined) return _get.call(this, type);
+    if (!GLX.gl) return null;
+    const T = CAR_TYPES[type];
+    let r; try { r = fn(T); } catch (e) { console.error('model ' + type, e); this.B[type] = null; return null; }
+    const o = this.make(r.B, T.bike || T.rider ? 48 : 64, true); o.meta = r.meta; this.B[type] = o; return o;
+  };
+}
+
+/* ---------- two wheels: lean into corners, a side stand when parked, and coming off ---------- */
+const Bikes = {
+  /* a crash throws the rider: the player tumbles down the road; a traffic rider becomes a person lying in it */
+  crash(c, v) {
+    if (c.fallen || !c.T.bike) return;
+    c.fallen = (chance(0.5) ? 1 : -1) * 1.38; c.downT = 2.5;
+    FX.spark(c.x, c.y, c.z + 20, 14); sfx('hitBlunt', { vol: 0.9, rate: 0.7 });
+    const vx = c.vx, vy = c.vy, sp = Math.hypot(vx, vy) || 1;
+    if (c.player && Game.player) {
+      const p = Game.player; c.vx = c.vy = 0; Game.exitCar(); c.vx = vx * 0.55; c.vy = vy * 0.55;
+      p.knockDown(vx * 0.9, vy * 0.9);
+      const dmg = clamp((v - 600) * 0.028, 4, 70) * (c.T.helmet ? 0.75 : 1);
+      p.takeHit({ dmg, type: 'blunt', part: chance(0.5) ? 'torso' : 'legR', from: null, weapon: null, x: p.x, y: p.y, z: p.bz + 60, dx: vx / sp, dy: vy / sp, dz: 0.3, speed: v, imp: v * 0.8, cause: 'car' });
+      FX.text(p.x, p.y, p.bz + 160, pick(['OFF!', 'HIGHSIDE', 'TANKSLAPPER', 'TARMAC SURFING']), '#ffd23f', 18);
+    } else if (c.mode === 'traffic' || c.mode === 'free' || c.mode === 'chase') {
+      const f = makeNPC(c.driverType || 'lad', c.x + vx * 0.15, c.y + vy * 0.15, { mode: 'wander' });
+      Game.fighters.push(f); f.knockDown(vx * 0.8, vy * 0.8); f.takeHit({ dmg: clamp((v - 600) * 0.025, 3, 50), type: 'blunt', part: 'torso', from: null, weapon: null, x: f.x, y: f.y, z: f.bz + 60, dx: vx / sp, dy: vy / sp, dz: 0.3, speed: v, imp: v * 0.6, cause: 'car' });
+      c.mode = 'parked'; c.ai = null; c.vx = vx * 0.5; c.vy = vy * 0.5;
+    }
+  },
+  /* a rider's look, made up once per bike */
+  style(c) {
+    if (!c.rstyle) { const jackets = ['#1a1a1a', '#2a3a6a', '#7a1a1a', '#3a4a2a', '#c8c8c8', '#d86a1a']; c.rstyle = { torso: pick(jackets), legs: pick(['#1a1a1a', '#2a2a3a', '#3a3a3a', '#405070']), skin: pick(['#efe0d0', '#d8b090', '#a87850', '#6a4a30']), helmet: pick(['#e8e8e8', '#1a1a1a', '#c81e1e', '#1f4fd0', '#f2d21b']) }; }
+    return c.rstyle;
+  },
+  /* the rider sat on it: a helmet on a bike, leaning on the bars */
+  rider(c, f) {
+    const { cyl, sph } = vehBox(c), T = c.T, [sx, sy, sz] = T.seat, st = f ? f.style || {} : this.style(c), s = f ? f.sc || 1 : 1, sev = f ? f.sev : {};
+    const skin = hexc(st.skin || '#efe9dc'), top = st.torso ? hexc(st.torso) : INK3, legs = st.legs ? hexc(st.legs) : INK3, lean = T.bike ? 14 : 4;
+    const hip = [sx - 14, sy, sz - 72], neck = [sx - 6 + lean, sy, sz - 16 - lean * 0.4];
+    cyl(hip, neck, 6.4 * s, top);
+    const head = [sx - 2 + lean, sy, sz + 4 - lean * 0.4];
+    if (T.helmet) { sph(head, 15 * s, 14.5 * s, 15.5 * s, hexc((f && f.isPlayer) ? '#1a1a1a' : st.helmet || '#1a1a1a')); sph([head[0] + 6, head[1], head[2] + 1], 9 * s, 11 * s, 5 * s, hexc('#1c2430')); }
+    else sph(head, 13 * s, 13 * s, 14 * s, skin);
+    for (const k of [0, 1]) {
+      const side = k ? -1 : 1, sh = [neck[0] - 2, sy + side * 16, neck[2] - 4], g = T.grips[k], el = [(sh[0] + g[0]) / 2 - 4, (sh[1] + g[1]) / 2 + side * 8, (sh[2] + g[2]) / 2 - 10];
+      if (!sev[k ? 'armL' : 'armR']) { cyl(sh, el, 3.4 * s, top); cyl(el, g, 3 * s, T.helmet ? hexc('#1a1a1a') : skin); }
+      const h = [hip[0], sy + side * 9, hip[2]], kn = T.bike ? [sx + 28, sy + side * 17, sz - 74] : [sx + 34, sy + side * 20, sz - 66], ft = T.bike ? [sx + 18, sy + side * 20, sz - 116] : [sx + 30, sy + side * 24, sz - 118];
+      if (!sev[k ? 'legL' : 'legR']) { cyl(h, kn, 4 * s, legs); cyl(kn, ft, 3.6 * s, legs); }
+    }
+  },
+};
+{
+  const _phys = Car.prototype.physics;
+  Car.prototype.physics = function (h, thr, steer, hb) {
+    const T = this.T;
+    if (!T.bike && !T.rider) return _phys.call(this, h, thr, steer, hb);
+    if (this.fallen) { thr = 0; steer = 0; hb = true; if (this.downT > 0) this.downT -= h; }
+    const r = _phys.call(this, h, thr, steer, hb);
+    if (T.bike) {
+      /* lean so the tyres carry the corner: tan(lean) = v * yaw rate / g; the side stand when parked */
+      const v = this.speed, moving = this.player || this.mode === 'traffic' || this.mode === 'chase' || this.mode === 'free' || this.mode === 'ems';
+      const tgt = this.fallen || (!moving && Math.abs(v) < 30 ? 0.16 : -Math.atan(clamp(v * this.w / 981, -1.6, 1.6)));
+      this.roll += (tgt - this.roll) * Math.min(1, h * (this.fallen ? 4 : 7)); this.rv = 0;
+      if (this.fallen) { this.vx *= Math.exp(-h * 1.2); this.vy *= Math.exp(-h * 1.2); if (Math.hypot(this.vx, this.vy) > 300 && chance(h * 30)) FX.spark(this.x, this.y, this.z + 10, 3); }
+      /* too much lean, or a big bump, and it's down */
+      if (!this.fallen && Math.abs(this.roll) > 1.0 && Math.abs(v) > 500) Bikes.crash(this, Math.abs(v));
+    }
+    return r;
+  };
+  const _impact = Cars.impact.bind(Cars);
+  Cars.impact = function (c, v, x, y, mat, other) { _impact(c, v, x, y, mat, other); if (c.T.bike && v > 620) Bikes.crash(c, v); if (other && other.T && other.T.bike && v > 620) Bikes.crash(other, v); };
+  /* getting back on picks it up */
+  const _enter = Game.enterCar.bind(Game);
+  Game.enterCar = function (c) { if (c && c.fallen) { c.fallen = 0; c.downT = 0; c.roll = 0; c.vx = c.vy = 0; UI.toast('You pick it back up.', 1.6); } return _enter(c); };
+  const _draw = Cars.draw;
+  Cars.draw = function (c, inside) {
+    _draw.call(this, c, inside);
+    const T = c.T; if (!(T.bike || T.rider) || c.burnt || c.fallen) return;
+    if (c.player) { if (Cars.cam !== 'cockpit' && Game.player) Bikes.rider(c, Game.player); }
+    else if (c.mode === 'traffic' || c.mode === 'chase' || c.mode === 'free' || c.mode === 'ems') { if (Cam.dist(c.x, c.y, c.z) < 9000) Bikes.rider(c, null); }
+  };
+}
+
+/* ---------- out on the roads: in traffic and parked up ---------- */
+TRAFFIC_MIX.push('suv', 'suv', 'mpv', 'pickup', 'motorbike', 'motorbike', 'moped', 'lorry', 'binlorry', 'coach', 'motorhome', 'limo', 'tourer');
+PARK_MIX.push('suv', 'mpv', 'pickup', 'motorbike', 'moped');
+/* armour: the 8x8 shrugs off rifle fire; only explosions and big hits get through */
+{
+  const _dmg = Car.prototype.damage;
+  Car.prototype.damage = function (amt, by) { const a = this.T.armour; if (a) amt *= amt > 40 ? a + 0.3 : a; return _dmg.call(this, amt, by); };
+}
+
+/* ---- 24zn_air.js ---- */
+/* ================= More aircraft: a club monoplane, a narrow-body airliner, a four-engine airlifter, a wartime fighter,
+   and helicopters (police, air ambulance, army utility, attack) =================
+   Built at their real sizes from the shape of each type: generic designs, not any one maker's aircraft.
+   Like the jets, an aircraft's c.z sits JET_Z above the ground on its wheels and its model stands on z = 0. */
+
+/* ---------- a general fixed-wing builder: fuselage stations, panels, fins, nacelles, then the aircraft's own extras ---------- */
+function buildPlane(type, T) {
+  const B = new VB(), S = T.plane, L = T.L;
+  const paint = (p, side) => (S.paint && S.paint(p, side, L)) || VM.paint;
+  const fs = new Set(S.st.map((s) => s[0])); for (let f = -0.5; f < 0.5; f += S.step || 0.02) fs.add(Math.round(f * 1000) / 1000);
+  const F = [...fs].filter((f) => f >= -0.5 && f <= 0.5).sort((a, b) => a - b);
+  const R = F.map((f) => { const [ry, rzT, rzB, cz, ch] = jAt(S.st, f); return jRing(f * L, Math.max(ry, 1.5), Math.max(rzT, 1.5), Math.max(rzB, 1.5), cz, ch, S.ring || 20); });
+  B.loft(R, (i, j, fc) => { const cz = jAt(S.st, fc[0] / L)[3]; return paint(fc, fc[2] < cz - 4 ? -1 : 1); }, vm(S.tailCap || '#3a3c40'), paint([L / 2, 0, 0], 1));
+  const wing = {};
+  for (const p of S.panels || []) for (const s of [-1, 1]) {
+    const q = p.q.map(([f, y]) => [f * L, y]);
+    const r = jPanel(B, q, { t0: p.t0, t1: p.t1, nu: p.nu || 5, nv: p.nv || 4, mat: (c) => paint(c, 1), matB: (c) => paint(c, -1), flat: p.flat }, jWingT(s, p.z0, q[0][1], q[1][1], p.z1 ?? p.z0));
+    if (p.main) wing[s] = r;
+  }
+  for (const fn of S.fins || []) for (const s of fn.y ? [-1, 1] : [1]) {
+    const q = fn.q.map(([f, h]) => [f * L, h]);
+    jPanel(B, q, { t0: fn.t0 || 10, t1: fn.t1 || 4, nu: 4, nv: 3, mat: (c) => paint(c, 1), flat: 1 }, jFinT(s, fn.y || 0, fn.z, fn.cant || 0, fn.down));
+  }
+  /* engine nacelles: a lofted body of revolution along x, a dark intake, a hot exhaust */
+  for (const n of S.nac || []) for (const s of n.y ? [-1, 1] : [1]) {
+    const y = s * (n.y || 0), m = n.m ? vm(n.m) : VM.paint;
+    B.loft(n.prof.map(([x, r]) => elRing(x, r * (n.sy || 1), r, n.z, 18, y)), () => m, n.jet ? null : m, vm('#2a2622'));
+    if (n.jet) { const [x0, r0] = n.prof[0]; B.disc([x0 - 6, y, n.z], [1, 0, 0], r0 * 0.88, vm('#141516'), 18); B.cyl([x0 - 30, y, n.z], [x0 - 8, y, n.z], r0 * 0.25, vm('#c8ccd0'), 10, vm('#c8ccd0'), null, r0 * 0.05); }
+    if (n.pylon) B.box(n.pylon[0], y - 8, n.z + n.prof[1][1] * 0.6, n.pylon[1], y + 8, n.pylon[2], VM.paint);
+  }
+  if (S.extra) S.extra(B, L, { paint, wing });
+  if (S.cockpit) S.cockpit(B, L);
+  const wt = wing[1] ? wing[1].top(0.5, 1) : [0, T.W / 2, 200];
+  return { B, meta: { eye: S.eye, noz: [], gear: [], pyl: S.pyl || [], pz: S.pz || 96, wt, props: S.props || [], gear2: S.gear2 || null, rotor: null } };
+}
+/* dark glass windows set into a fuselage side at stations [x, z] (z above the centre line) */
+function cabinWindows(B, S, L, xs, dz, w, h, both = true) {
+  const m = vm('#1a2028');
+  for (const x of xs) {
+    const [ry, rzT, , cz] = jAt(S.st, x / L), k = Math.max(0, 1 - (dz / rzT) ** 2), y = ry * Math.sqrt(k) + 0.6;
+    for (const s of both ? [-1, 1] : [1]) B.poly([[x - w / 2, s * y, cz + dz - h / 2], [x + w / 2, s * y, cz + dz - h / 2], [x + w / 2, s * y, cz + dz + h / 2], [x - w / 2, s * y, cz + dz + h / 2]], m, [x, 0, cz + dz]);
+  }
+}
+/* a small flight deck: two seats, a panel of screens and dials, two yokes or sticks */
+function flightDeck(B, x, ez, hw, o = {}) {
+  const iz = ez - 95, I = (h) => vm(h, { t: 'int' }), dash = I('#26282c'), seat = I('#3a3c44');
+  B.box(x + 40, -hw, iz + 40, x + 70, hw, iz + 74, dash);
+  for (const s of [-1, 1]) {
+    const y = s * hw * 0.48;
+    B.box(x - 40, y - 22, iz, x + 4, y + 22, iz + 18, seat); B.obox(x - 44, y, iz + 50, 6, 21, 32, -0.18, 0, seat);
+    if (o.stick) B.cyl([x + 10, y, iz + 4], [x + 14, y, iz + 40], 1.8, I('#18181a'), 6);
+    else { B.cyl([x + 40, y, iz + 54], [x + 22, y, iz + 54], 2, I('#18181a'), 6); B.box(x + 18, y - 12, iz + 50, x + 22, y + 12, iz + 60, I('#18181a')); }
+    for (const [dy, m] of [[-10, VM.screen], [10, VM.screenA]]) B.obox(x + 39.6, y + dy, iz + 60, 0.4, 8, 8, 0, 0, m);
+  }
+  for (const y of [-6, 6]) B.disc([x + 39.5, y, iz + 66], [-1, 0, 0], 3.5, VM.gauge, 10);
+  B.box(x + 20, -8, iz, x + 50, 8, iz + 36, dash);
+}
+
+/* ---------- the aircraft ---------- */
+const PLANES = {
+  lightplane: {
+    name: 'Club Monoplane', L: 830, W: 1100, H: 272, col: '#f2f2ee', maxSp: 5000, vTO: 2000, acc: 680, brake: 700, turn: 0.95, colW: 230, mass: 1.2, prop: true, procs: 'none', light: true,
+    plane: {
+      st: [[0.5, 2, 2, 2, 124, 0], [0.476, 34, 30, 30, 122, 0.3], [0.398, 50, 42, 40, 122, 0.5], [0.349, 54, 52, 46, 126, 0.6], [0.301, 56, 70, 50, 130, 0.7], [0.217, 58, 74, 54, 132, 0.8], [0.072, 56, 66, 54, 134, 0.8], [-0.12, 40, 40, 34, 142, 0.7], [-0.3, 24, 26, 20, 150, 0.6], [-0.458, 12, 16, 10, 156, 0.5], [-0.5, 5, 8, 5, 158, 0.4]],
+      panels: [
+        { main: true, q: [[0.247, 40], [0.235, 550], [0.09, 550], [0.054, 40]], z0: 207, z1: 220, t0: 18, t1: 12 },
+        { q: [[-0.35, 18], [-0.4, 175], [-0.47, 175], [-0.49, 18]], z0: 156, z1: 158, t0: 8, t1: 5, nv: 2 },
+      ],
+      fins: [{ z: 160, q: [[-0.31, 0], [-0.43, 112], [-0.475, 112], [-0.5, 0]], t0: 8, t1: 5 }],
+      paint(p, side, L) {
+        const x = p[0], z = p[2], cz = jAt(this.st, x / L)[3];
+        if (x > 205 && x < 252 && z > 156) return VM.glass;
+        if (x > 60 && x <= 205 && z > 150 && z < 197 && Math.abs(p[1]) > 26) return VM.glass;
+        if (x > -40 && x <= 60 && z > 152 && z < 190 && Math.abs(p[1]) > 26) return VM.glass;
+        if (z > cz - 12 && z < cz - 4 && x < 300) return vm('#1d4fa0');
+        if (z > cz - 4 && z < cz - 1 && x < 300) return vm('#c8102e');
+        return null;
+      },
+      extra(B, L) {
+        const dark = vm('#1a1b1d'), white = VM.paint;
+        for (const s of [-1, 1]) {
+          /* wing struts, main legs with wheel spats, the door outline */
+          B.cyl([118, s * 52, 96], [140, s * 300, 210], 3.2, white, 8);
+          B.cyl([110, s * 50, 78], [100, s * 122, 26], 3, white, 6);
+          B.cyl([100, s * 128, 24], [100, s * 116, 24], 22, dark, 14); B.loft([elRing(140, 9, 26, 28, 12, s * 122), elRing(100, 11, 30, 26, 12, s * 122), elRing(60, 6, 18, 30, 12, s * 122)], () => white, white, white);
+          B.box(80, s * 57 - 0.5, 92, 82, s * 57 + 0.5, 196, dark); B.box(200, s * 57 - 0.5, 92, 202, s * 57 + 0.5, 196, dark);
+          B.box(160, s * 58, 150, 168, s * (58 + 2), 154, VM.chrome);
+        }
+        B.cyl([340, 0, 92], [348, 0, 28], 3, VM.chrome, 6); B.cyl([348, 8, 22], [348, -8, 22], 20, dark, 14);
+        /* the exhaust stub and the air inlets either side of the spinner */
+        B.cyl([360, 18, 86], [380, 22, 78], 3.5, vm('#6a6460'), 8);
+        for (const s of [-1, 1]) B.disc([400, s * 18, 114], [1, 0, 0], 9, dark, 10);
+        B.cyl([400, 0, 124], [420, 0, 124], 18, vm('#d8d8d4'), 14, null, null, 2);
+      },
+      cockpit(B) { flightDeck(B, 150, 178, 46); B.box(60, -40, 98, 100, 40, 112, vm('#3a3c44', { t: 'int' })); },
+      eye: [150, -24, 178],
+      props: [[421, 0, 124, 94, 2]],
+    },
+  },
+  airliner: {
+    name: 'Narrow-Body Airliner', L: 3760, W: 3580, H: 1250, col: '#f6f6f4', maxSp: 7200, vTO: 3300, acc: 520, brake: 700, turn: 0.42, colW: 400, mass: 40, procs: 'none', big: true,
+    plane: {
+      step: 0.012, ring: 24,
+      st: [[0.5, 4, 4, 4, 300, 0], [0.487, 70, 72, 60, 296, 0], [0.468, 120, 118, 100, 292, 0], [0.441, 160, 165, 140, 292, 0], [0.404, 184, 188, 172, 294, 0], [0.372, 188, 190, 186, 296, 0], [-0.266, 188, 190, 186, 296, 0],
+        [-0.372, 160, 160, 110, 330, 0], [-0.452, 100, 100, 60, 380, 0], [-0.495, 40, 50, 30, 420, 0], [-0.5, 14, 18, 14, 430, 0]],
+      panels: [
+        { main: true, q: [[0.096, 150], [-0.149, 1790], [-0.207, 1790], [-0.101, 150]], z0: 180, z1: 330, t0: 70, t1: 20, nu: 7, nv: 6 },
+        { q: [[-0.346, 60], [-0.415, 700], [-0.463, 700], [-0.447, 60]], z0: 420, z1: 470, t0: 30, t1: 10 },
+      ],
+      fins: [{ z: 440, q: [[-0.319, 0], [-0.431, 720], [-0.468, 720], [-0.489, 0]], t0: 40, t1: 15 }],
+      nac: [{ y: 580, z: 140, jet: true, prof: [[540, 86], [520, 96], [440, 100], [300, 94], [190, 78], [140, 56], [100, 30]], pylon: [330, 70, 210] }],
+      paint(p, side, L) {
+        const x = p[0], z = p[2], f = x / L, [ry, , , cz] = jAt(this.st, f);
+        if (x > 1650 && x < 1772 && z > cz + 60 && z < cz + 128 && Math.abs(p[1]) > 18) return VM.glass;
+        if (z > 520 && Math.abs(p[1]) < 40 && x < -1150) return vm('#1d4fa0');
+        if (side < 0 && z < cz - 120 && Math.abs(p[1]) < ry + 8) return vm('#b8bec4');
+        if (z > cz - 30 && z < cz - 10 && x < 1600 && x > -1450 && Math.abs(p[1]) < ry + 8) return vm('#1d4fa0');
+        return null;
+      },
+      extra(B, L) {
+        const S = this;
+        const xs = []; for (let x = 1360; x > -1150; x -= 52) if (!(x < 300 && x > 160)) xs.push(x);
+        cabinWindows(B, S, L, xs, 48, 22, 30);
+        /* doors: outlines on both sides, front and back */
+        for (const x of [1440, -1260]) for (const s of [-1, 1]) { const [ry] = jAt(S.st, x / L); for (const [a, b] of [[-45, -43], [43, 45]]) B.box(x + a, s * ry - 1, 180, x + b, s * ry + 1, 400, VM.dark); }
+        /* winglets at the tips */
+        for (const s of [-1, 1]) jPanel(B, [[-0.149 * L, 0], [-0.19 * L, 230], [-0.212 * L, 230], [-0.207 * L, 0]].map(([x, h]) => [x, h]), { t0: 16, t1: 6, nu: 3, nv: 2, mat: () => vm('#1d4fa0'), flat: 1 }, jFinT(s, 1790, 330, -0.2, false));
+        /* the wing-to-body fairing and the APU exhaust */
+        B.loft([elRing(400, 160, 70, 150, 16), elRing(-200, 190, 90, 140, 16), elRing(-520, 150, 60, 160, 16)], () => vm('#b8bec4'), null, null);
+        B.cyl([-1870, 0, 430], [-1890, 0, 430], 10, vm('#2a2622'), 10);
+        B.obox(1700, 0, 300, 70, 1, 60, 0, 0, vm('#1a1b1d', { t: 'int' }));
+      },
+      cockpit(B) { flightDeck(B, 1640, 380, 110); },
+      eye: [1660, -52, 384],
+      gear2: [[1500, 0, 230, 38, 2], [-150, 290, 190, 57, 2], [-150, -290, 190, 57, 2]],
+    },
+  },
+  airlifter: {
+    name: 'Four-Engine Airlifter', L: 2980, W: 4040, H: 1170, col: '#7d868c', maxSp: 6000, vTO: 2600, acc: 620, brake: 800, turn: 0.5, colW: 450, mass: 30, prop: true, military: true, procs: 'none', big: true,
+    plane: {
+      step: 0.014, ring: 24,
+      st: [[0.5, 6, 6, 6, 380, 0.3], [0.483, 110, 90, 80, 360, 0.4], [0.456, 180, 170, 160, 350, 0.5], [0.419, 215, 225, 215, 340, 0.6], [0.369, 222, 232, 232, 338, 0.7], [-0.235, 222, 232, 232, 338, 0.7],
+        [-0.336, 205, 225, 150, 400, 0.6], [-0.419, 150, 190, 80, 470, 0.5], [-0.483, 70, 110, 30, 520, 0.4], [-0.5, 20, 30, 20, 540, 0.3]],
+      panels: [
+        { main: true, q: [[0.141, 100], [0.094, 2020], [-0.007, 2020], [-0.034, 100]], z0: 600, z1: 585, t0: 80, t1: 30, nu: 6, nv: 6 },
+        { q: [[-0.386, 60], [-0.436, 800], [-0.483, 800], [-0.477, 60]], z0: 600, z1: 600, t0: 30, t1: 12 },
+      ],
+      fins: [{ z: 560, q: [[-0.352, 0], [-0.446, 560], [-0.483, 560], [-0.5, 0]], t0: 40, t1: 15 }],
+      nac: [{ y: 620, z: 560, prof: [[700, 30], [670, 52], [560, 58], [300, 56], [100, 40], [20, 16]], sy: 0.85 }, { y: 1240, z: 556, prof: [[690, 30], [660, 52], [550, 58], [300, 56], [100, 40], [20, 16]], sy: 0.85 }],
+      paint(p, side, L) {
+        const x = p[0], z = p[2], [, , , cz] = jAt(this.st, x / L);
+        if (x > 1250 && x < 1440 && z > cz + 70 && Math.abs(p[1]) > 30) return VM.glass;
+        if (side < 0 && z < cz - 150) return vm('#6a7278');
+        return null;
+      },
+      extra(B, L) {
+        const S = this, grey = VM.paint, dark = vm('#24272a');
+        cabinWindows(B, S, L, [900, 600, 200, -200, -500], 60, 22, 22);
+        /* the main gear sponsons and the paratroop doors */
+        for (const s of [-1, 1]) { B.loft([elRing(300, 50, 70, 170, 14, s * 210), elRing(200, 60, 80, 170, 14, s * 210), elRing(-300, 60, 80, 170, 14, s * 210), elRing(-420, 40, 50, 175, 14, s * 210)], () => grey, grey, grey); B.box(-640, s * 222 - 1, 160, -560, s * 222 + 1, 360, dark); }
+        /* the rear ramp's hinge line and the radome */
+        B.box(-1030, -200, 230, -1020, 200, 240, dark);
+        B.loft([elRing(1490, 4, 4, 350, 14), elRing(1460, 80, 70, 340, 14), elRing(1420, 110, 100, 330, 14)], () => vm('#4a5056'), null, null);
+        for (const [y, z] of [[620, 560], [1240, 556]]) for (const s of [-1, 1]) B.cyl([720, s * y, z], [700, s * y, z], 22, vm('#4a5056'), 12, vm('#4a5056'), null, 4);
+      },
+      cockpit(B) { flightDeck(B, 1290, 520, 120); },
+      eye: [1300, -60, 524],
+      props: [[722, 620, 560, 205, 4], [722, -620, 560, 205, 4], [712, 1240, 556, 205, 4], [712, -1240, 556, 205, 4]],
+      gear2: [[1250, 0, 200, 40, 2], [50, 200, 130, 56, 1], [-150, 200, 130, 56, 1], [50, -200, 130, 56, 1], [-150, -200, 130, 56, 1]],
+    },
+  },
+  warbird: {
+    name: 'Wartime Fighter', L: 940, W: 1130, H: 370, col: '#5a6a3c', maxSp: 7000, vTO: 2400, acc: 1100, brake: 700, turn: 1.15, colW: 170, mass: 4, prop: true, cannon: true, military: true, procs: 'none', tailDragger: 0.2, gunG: { dmg: 16, rate: 0.06, spread: 0.02, pellets: 2, range: 30000, snd: 'shotRifle', sever: 1.1, tracer: true },
+    plane: {
+      st: [[0.5, 3, 3, 3, 205, 0], [0.468, 40, 40, 40, 205, 0.2], [0.404, 52, 55, 55, 205, 0.3], [0.266, 55, 60, 60, 205, 0.4], [0.16, 52, 62, 58, 208, 0.5], [0.064, 48, 58, 55, 210, 0.5], [-0.106, 38, 45, 45, 214, 0.5], [-0.319, 22, 30, 25, 220, 0.4], [-0.468, 8, 22, 8, 226, 0.3], [-0.5, 4, 14, 4, 228, 0.2]],
+      panels: [
+        { main: true, q: [[0.213, 50], [0.128, 565], [0.01, 565], [-0.064, 50]], z0: 165, z1: 205, t0: 32, t1: 12, nu: 5, nv: 4 },
+        { q: [[-0.351, 20], [-0.404, 200], [-0.452, 200], [-0.468, 20]], z0: 226, z1: 228, t0: 10, t1: 5, nv: 2 },
+      ],
+      fins: [{ z: 240, q: [[-0.33, 0], [-0.42, 128], [-0.465, 128], [-0.5, 0]], t0: 10, t1: 5 }],
+      paint(p, side, L) {
+        const z = p[2], x = p[0];
+        if (side < 0) return vm('#a8b0b4');
+        if (x > 380 && x < 440) return vm('#e8c020');
+        const n = camoN(x / 260, p[1] / 260, z / 260, 3); return n < 0.42 ? vm('#4a3c2a') : null;
+      },
+      extra(B, L, { wing }) {
+        const dark = vm('#1a1b1d'), glass = VM.glass, frame = vm('#3a3c40');
+        /* the canopy: a bubble with a frame, the windscreen at the front */
+        const cv = (x, k) => elRing(x, 34 * k, 34 * k, 262 - 34 * (1 - k), 14);
+        B.loft([cv(130, 0.25), cv(110, 0.8), cv(60, 1), cv(0, 0.95), cv(-50, 0.6), cv(-80, 0.2)], () => glass, null, null);
+        for (const x of [110, 60, 0]) { const r = cv(x, x === 110 ? 0.82 : x === 60 ? 1.02 : 0.97); for (let k = 0; k < 7; k++) B.cyl(r[k], r[k + 1], 1.2, frame, 4); }
+        /* the radiator under the belly, exhaust stubs along the nose, guns in the wings */
+        B.loft([rrRing2(40, 34, 110, 150, 6, 12, 3), rrRing2(-40, 38, 100, 150, 6, 14, 3), rrRing2(-130, 30, 128, 154, 6, 10, 3)], () => VM.paint, dark, dark);
+        for (const s of [-1, 1]) { for (let k = 0; k < 6; k++) B.cyl([350 - k * 20, s * 52, 220], [346 - k * 20, s * 60, 218], 3.5, vm('#5a4a3a'), 6); for (const y of [230, 260, 290]) B.cyl([wing[s] ? 150 : 150, s * y, 180], [196, s * y, 182], 2, dark, 6); }
+        /* national markings: blue, white and red roundels */
+        for (const s of [-1, 1]) { roundel(B, 60, s * 400, 204, 42); roundel(B, -200, s * 31, 217, 28, [0, s, 0]); }
+        /* gear: legs to the wheels, the tail wheel */
+        for (const s of [-1, 1]) { B.cyl([170, s * 150, 165], [160, s * 160, 32], 4, vm('#8a8e92'), 8); B.cyl([160, s * 168, 32], [160, s * 152, 32], 31, dark, 16); B.cyl([160, s * 169, 32], [160, s * 166, 32], 18, vm('#7a7e82'), 12); B.obox(168, s * 154, 100, 34, 2, 40, -0.08, 0, VM.paint); }
+        B.cyl([-410, 0, 200], [-430, 0, 98], 3, vm('#8a8e92'), 6); B.cyl([-430, 6, 97], [-430, -6, 97], 12, dark, 10);
+        B.cyl([440, 0, 205], [474, 0, 205], 32, vm('#e8c020'), 14, null, null, 3);
+      },
+      cockpit(B) { const I = (h) => vm(h, { t: 'int' }); B.box(70, -30, 238, 86, 30, 256, I('#202226')); for (const y of [-14, 0, 14]) B.disc([69.5, y, 248], [-1, 0, 0], 4, VM.gauge, 10); B.box(-10, -18, 170, 30, 18, 200, I('#3a3c44')); B.obox(-14, 0, 220, 5, 18, 26, -0.15, 0, I('#3a3c44')); B.cyl([40, 0, 172], [44, 0, 212], 1.8, I('#18181a'), 6); },
+      eye: [30, 0, 262],
+      props: [[476, 0, 205, 158, 3]],
+    },
+  },
+};
+for (const [k, D] of Object.entries(PLANES)) CAR_TYPES[k] = Object.assign({ kind: 'jet', R: 30, cl: 0, bodyH: 120, cab: [0, 0, 0], wb: D.L * 0.4, seat: D.plane.eye }, D, { spec: null });
+
+/* ---------- helicopters: a pod and boom from stations, glass where the crew look out, rotors drawn live ---------- */
+function buildHeli(type, T) {
+  const B = new VB(), S = T.heli, L = T.L;
+  const paint = (p, side) => (S.paint && S.paint(p, side, L)) || VM.paint;
+  const fs = new Set(S.st.map((q) => q[0])); for (let f = -0.5; f < 0.5; f += 0.02) fs.add(Math.round(f * 1000) / 1000);
+  const F = [...fs].filter((f) => f >= -0.5 && f <= 0.5).sort((a, b) => a - b);
+  B.loft(F.map((f) => { const [ry, rzT, rzB, cz, ch] = jAt(S.st, f); return jRing(f * L, Math.max(ry, 1.5), Math.max(rzT, 1.5), Math.max(rzB, 1.5), cz, ch, 20); }), (i, j, fc) => { const cz = jAt(S.st, fc[0] / L)[3]; return paint(fc, fc[2] < cz - 4 ? -1 : 1); }, VM.paint, VM.paint);
+  for (const p of S.panels || []) for (const s of [-1, 1]) { const q = p.q.map(([x, y]) => [x, y]); jPanel(B, q, { t0: p.t0, t1: p.t1, nu: 3, nv: 2, mat: (c) => paint(c, 1), flat: p.flat ?? 1 }, jWingT(s, p.z0, q[0][1], q[1][1], p.z1 ?? p.z0)); }
+  for (const fn of S.fins || []) jPanel(B, fn.q, { t0: fn.t0 || 10, t1: fn.t1 || 5, nu: 3, nv: 2, mat: (c) => paint(c, 1), flat: 1 }, jFinT(1, fn.y || 0, fn.z, fn.cant || 0, fn.down));
+  const R = S.rotor;
+  /* mast and hub fairing */
+  B.cyl([R.x, 0, R.z - 40], [R.x, 0, R.z - 4], 9, vm('#3a3c40'), 10); B.cyl([R.x, 0, R.z - 6], [R.x, 0, R.z + 6], 22, vm('#2a2c30'), 12);
+  if (S.skids) for (const s of [-1, 1]) {
+    const [x0, x1, y] = S.skids, sk = vm('#3a3c40');
+    B.cyl([x0, s * y, 6], [x1, s * y, 6], 3.4, sk, 8); B.cyl([x1, s * y, 6], [x1 + 26, s * y, 20], 3.4, sk, 8);
+    for (const x of [x0 + (x1 - x0) * 0.22, x0 + (x1 - x0) * 0.72]) { const cz = jAt(S.st, x / L)[3] - jAt(S.st, x / L)[2]; B.cyl([x, s * y, 6], [x, s * y * 0.55, cz + 12], 3, sk, 8); }
+  }
+  if (S.extra) S.extra(B, L, { paint });
+  if (S.cockpit) S.cockpit(B, L);
+  return { B, meta: { eye: S.eye, noz: [], gear: [], pyl: S.pyl || [], pz: S.pz || 96, wt: S.wt || [0, 0, 0], props: [], rotor: R, tail: S.tail, gear2: null } };
+}
+const HELIS = {
+  policeheli: {
+    name: 'Police Helicopter', L: 1000, W: 260, H: 340, col: '#1c2b4a', maxSp: 6500, acc: 900, turn: 1.3, colW: 200, mass: 2.6, police: true, siren: true, searchlight: true,
+    heli: {
+      st: [[0.5, 10, 20, 20, 120, 0], [0.47, 60, 70, 60, 125, 0.2], [0.4, 85, 100, 70, 130, 0.3], [0.25, 92, 115, 72, 135, 0.4], [0.05, 88, 118, 70, 138, 0.4], [-0.08, 60, 110, 40, 150, 0.4], [-0.15, 30, 50, 22, 200, 0.3], [-0.48, 14, 18, 12, 210, 0.3], [-0.5, 10, 14, 10, 212, 0.3]],
+      paint(p, side, L) {
+        const x = p[0], z = p[2], cz = jAt(this.st, x / L)[3];
+        if (x > 330 && z > cz - 25 && !(x > 470)) return VM.glass;
+        if (x > 120 && x < 320 && z > cz + 5 && z < cz + 90 && Math.abs(p[1]) > 40) return VM.glass;
+        if (z < cz - 12 && z > cz - 50 && x > -60 && x < 330) return ((Math.floor(x / 30) + (z < cz - 31 ? 1 : 0)) % 2) ? vm('#f2d21b') : vm('#1f4fd0');
+        return null;
+      },
+      fins: [{ y: 0, z: 205, q: [[-430, 0], [-480, 110], [-505, 110], [-500, 0]], t0: 10, t1: 5 }],
+      panels: [{ q: [[-380, 12], [-395, 80], [-420, 80], [-420, 12]], z0: 210, t0: 8, t1: 5 }],
+      extra(B) {
+        const dark = vm('#202226');
+        rbox(B, -80, 200, 46, 238, 278, 14, VM.paint);
+        for (const s of [-1, 1]) B.box(-40, s * 46 - (s > 0 ? 0 : 1), 248, 20, s * 46 + (s > 0 ? 1 : 0), 262, dark);
+        B.cyl([-60, 0, 250], [-110, 0, 246], 14, vm('#4a4440'), 10);
+        /* the camera ball and the searchlight under the nose, a winch-free belly, the tail rotor guard */
+        B.cyl([400, 0, 60], [400, 0, 72], 6, dark, 8);
+        for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; B.cyl([400 + Math.cos(a) * 18, Math.sin(a) * 18, 40], [400 + Math.cos(a + 1) * 18, Math.sin(a + 1) * 18, 40], 6, dark, 6); }
+        B.cyl([300, -40, 62], [330, -40, 56], 12, vm('#c8ccd0'), 12, null, VM.head);
+        B.cyl([-470, -18, 255], [-470, -8, 255], 46, dark, 16, null, null, 44);
+        for (const s of [-1, 1]) B.box(-20, s * 80, 100, 160, s * 80 + s * 0.8, 125, vm('#f4f4ee'));
+      },
+      cockpit(B) { flightDeck(B, 330, 196, 70, { stick: true }); },
+      eye: [330, -32, 196],
+      rotor: { x: 120, z: 300, r: 510, n: 4, col: '#2a2c30' }, tail: { x: -478, y: -20, z: 255, r: 44, n: 8, side: -1 },
+      skids: [-150, 260, 108], wt: [-400, 80, 212],
+    },
+  },
+  armyheli: {
+    name: 'Army Utility Helicopter', L: 1700, W: 340, H: 450, col: '#4a5240', maxSp: 7200, acc: 800, turn: 1.0, colW: 280, mass: 9, military: true,
+    heli: {
+      st: [[0.5, 20, 40, 30, 170, 0], [0.47, 90, 110, 80, 170, 0.3], [0.41, 130, 150, 110, 175, 0.5], [0.294, 150, 170, 120, 180, 0.6], [0, 150, 175, 120, 180, 0.6], [-0.147, 110, 160, 60, 200, 0.5], [-0.235, 50, 70, 40, 260, 0.4], [-0.47, 25, 30, 20, 300, 0.3], [-0.5, 20, 26, 18, 305, 0.3]],
+      paint(p, side, L) {
+        const x = p[0], z = p[2], cz = jAt(this.st, x / L)[3];
+        if (x > 640 && z > cz - 10 && x < 830) return VM.glass;
+        if (x > 520 && x <= 640 && z > cz + 40 && Math.abs(p[1]) > 60) return VM.glass;
+        if (side < 0) return vm('#3c4334');
+        return null;
+      },
+      fins: [{ y: 0, z: 290, q: [[-700, 0], [-800, 220], [-850, 220], [-850, 0]], t0: 16, t1: 8 }],
+      panels: [{ q: [[-680, 20], [-700, 170], [-740, 170], [-740, 20]], z0: 300, t0: 10, t1: 6 }],
+      extra(B) {
+        const dark = vm('#22251c'), P = VM.paint;
+        for (const s of [-1, 1]) { rbox(B, -200, 260, 50, 340, 392, 18, P, s * 55); B.disc([262, s * 55, 366], [1, 0, 0], 22, dark, 14); B.cyl([-200, s * 55, 366], [-240, s * 70, 370], 18, vm('#3a3632'), 10); }
+        /* sliding cabin doors with windows, the wheels on short sponsons, a nose probe */
+        for (const s of [-1, 1]) {
+          const y = s * 151; B.box(-150, y - 1, 90, 230, y + 1, 92, dark); B.box(-150, y - 1, 280, 230, y + 1, 282, dark); B.box(-150, y - 1, 90, -148, y + 1, 282, dark); B.box(228, y - 1, 90, 230, y + 1, 282, dark);
+          B.box(60, y - 0.6, 210, 180, y + 0.6, 260, vm('#1a2028'));
+          B.loft([elRing(60, 40, 30, 80, 12, s * 170), elRing(-20, 46, 34, 80, 12, s * 170), elRing(-120, 30, 22, 84, 12, s * 170)], () => P, P, P);
+          B.cyl([-20, s * 180, 70], [-20, s * 186, 34], 5, dark, 8); B.cyl([-20, s * 196, 34], [-20, s * 172, 34], 34, dark, 14);
+        }
+        B.cyl([560, 0, 90], [560, 0, 40], 5, dark, 8); B.cyl([560, 12, 28], [560, -12, 28], 26, dark, 14);
+        B.cyl([-850, 20, 380], [-850, 6, 380], 26, dark, 12);
+      },
+      cockpit(B) { flightDeck(B, 600, 270, 100, { stick: true }); },
+      eye: [610, 50, 272],
+      rotor: { x: 80, z: 430, r: 820, n: 4, col: '#2a2c26' }, tail: { x: -850, y: 22, z: 380, r: 150, n: 4, side: 1 }, wt: [-700, 170, 300],
+    },
+  },
+  attackheli: {
+    name: 'Attack Helicopter', L: 1750, W: 520, H: 450, col: '#3f4636', maxSp: 7600, acc: 1000, turn: 1.4, colW: 220, mass: 8, military: true, cannon: true, gunG: { dmg: 40, rate: 0.1, spread: 0.01, pellets: 1, range: 40000, explosive: 220, snd: 'shotCannon', sever: 2, tracer: true },
+    heli: {
+      st: [[0.5, 10, 30, 20, 180, 0], [0.469, 45, 60, 45, 185, 0.3], [0.4, 55, 95, 60, 190, 0.4], [0.257, 60, 130, 65, 200, 0.4], [0.114, 80, 120, 70, 210, 0.5], [-0.057, 70, 100, 50, 220, 0.5], [-0.2, 35, 45, 30, 240, 0.4], [-0.469, 22, 26, 18, 255, 0.3], [-0.5, 18, 22, 15, 258, 0.3]],
+      paint(p, side, L) {
+        const x = p[0], z = p[2], cz = jAt(this.st, x / L)[3];
+        if (x > 380 && x < 800 && z > cz + 30) return VM.glass;
+        if (side < 0) return vm('#343a2c');
+        return null;
+      },
+      panels: [{ q: [[200, 60], [190, 270], [110, 270], [100, 60]], z0: 205, z1: 195, t0: 22, t1: 14 }, { q: [[-760, 18], [-780, 150], [-810, 150], [-810, 18]], z0: 255, t0: 10, t1: 6 }],
+      fins: [{ y: 0, z: 250, q: [[-720, 0], [-830, 210], [-875, 210], [-875, 0]], t0: 14, t1: 7 }],
+      extra(B) {
+        const dark = vm('#1e2119'), P = VM.paint;
+        /* engines either side of the rotor mast, the chin gun, rocket pods and missile rails under the stubs */
+        for (const s of [-1, 1]) { B.loft([elRing(260, 20, 20, 290, 12, s * 82), elRing(220, 38, 38, 290, 12, s * 82), elRing(40, 38, 38, 290, 12, s * 82), elRing(-20, 24, 24, 292, 12, s * 82)], () => P, dark, dark); }
+        B.loft([elRing(780, 4, 4, 112, 12), elRing(760, 26, 26, 112, 12), elRing(700, 26, 26, 112, 12), elRing(690, 14, 14, 112, 12)], () => dark, dark, dark);
+        B.cyl([770, 0, 104], [900, 0, 104], 4, dark, 8);
+        for (const s of [-1, 1]) {
+          for (const y of [140, 230]) { B.box(140, s * y - 4, 160, 170, s * y + 4, 200, dark); B.cyl([240, s * y, 140], [60, s * y, 140], 22, P, 14, dark, dark); }
+          B.box(160, s * 268 - 6, 186, 200, s * 268 + 6, 200, dark);
+          /* the main gear and the tail wheel */
+          B.cyl([330, s * 70, 120], [320, s * 118, 36], 5, dark, 8); B.cyl([320, s * 126, 34], [320, s * 110, 34], 32, dark, 14);
+        }
+        B.cyl([-720, 0, 230], [-730, 0, 22], 4, dark, 8); B.cyl([-730, 8, 20], [-730, -8, 20], 18, dark, 12);
+        B.cyl([-860, -24, 330], [-860, -10, 330], 22, dark, 10);
+      },
+      cockpit(B) { flightDeck(B, 520, 300, 50, { stick: true }); },
+      eye: [520, 0, 302],
+      rotor: { x: 140, z: 420, r: 730, n: 4, col: '#262a20' }, tail: { x: -860, y: -26, z: 330, r: 140, n: 4, side: -1 }, wt: [150, 270, 200],
+      pyl: [[150, 230], [150, -230], [150, 140], [150, -140]], pz: 160,
+    },
+  },
+};
+HELIS.airambulance = Object.assign({}, HELIS.policeheli, { name: 'Air Ambulance', col: '#f2d21b', police: false, amb: true, searchlight: false,
+  heli: Object.assign({}, HELIS.policeheli.heli, { paint(p, side, L) { const x = p[0], z = p[2], cz = jAt(this.st, x / L)[3]; if (x > 330 && z > cz - 25 && !(x > 470)) return VM.glass; if (x > 120 && x < 320 && z > cz + 5 && z < cz + 90 && Math.abs(p[1]) > 40) return VM.glass; if (z < cz - 12 && z > cz - 50 && x > -60 && x < 330) return ((Math.floor(x / 30) + (z < cz - 31 ? 1 : 0)) % 2) ? vm('#f2d21b') : vm('#2a8a3a'); return null; } }) });
+for (const [k, D] of Object.entries(HELIS)) CAR_TYPES[k] = Object.assign({ kind: 'jet', R: 30, cl: 0, bodyH: 120, cab: [0, 0, 0], wb: D.L * 0.4, seat: D.heli.eye, vTO: 1e9, brake: 900, procs: 'none' }, D, { spec: null });
+{
+  const _get = Models.get;
+  Models.get = function (type) {
+    const T = CAR_TYPES[type];
+    if (!T || !(T.plane || T.heli) || this.B[type] !== undefined) return _get.call(this, type);
+    if (!GLX.gl) return null;
+    let r; try { r = T.plane ? buildPlane(type, T) : buildHeli(type, T); } catch (e) { console.error('model ' + type, e); this.B[type] = null; return null; }
+    const o = this.make(r.B, 12, false); o.meta = r.meta; this.B[type] = o; return o;
+  };
+}
+
+/* ---------- helicopter flight: the rotor spins up, the collective lifts, tilting the disc pushes you along ---------- */
+const Heli = {
+  /* the highest thing under a point: ground, or a roof you can set down on */
+  floor(x, y) {
+    let z = World.height(x, y);
+    World.near(x, y, 50, (b) => { if (b.circle) { if ((x - b.x) ** 2 + (y - b.y) ** 2 < b.r * b.r) z = Math.max(z, b.z1); } else if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) z = Math.max(z, b.z1); });
+    return z;
+  },
+  physics(c, h) {
+    const T = c.T, pl = c.player;
+    if (c.throttle === undefined) { c.throttle = 0; c.spd = 0; c.air = false; c.vz = 0; c.rpm = 0; }
+    const D = Input.drive, ctl = pl ? { yaw: Input.flight.yaw, fwd: D.thr, lift: D.lift || 0, fire: Input.flight.fire } : (c.ctl || (c.ctl = { yaw: c.yaw, fwd: 0, lift: 0, fire: false }));
+    const running = c.alive && (pl || c.mode === 'aiheli');
+    c.rpm = clamp((c.rpm || 0) + (running ? 0.3 : -0.1) * h, 0, 1); c.throttle = c.rpm;
+    c.rot = ((c.rot || 0) + c.rpm * 30 * h) % (TAU * 100); c.trot = ((c.trot || 0) + c.rpm * 140 * h) % (TAU * 100);
+    const fl = this.floor(c.x, c.y), wl = World.water(c.x, c.y), lifts = c.rpm > 0.86 && c.alive;
+    /* the collective: climb or sink at up to 8 m/s; let go and it holds its height */
+    let vzT = lifts ? ctl.lift * 800 : c.air ? -1200 * (1 - c.rpm) - 200 : 0;
+    if (!c.air && vzT < 0) vzT = 0;
+    /* close to the ground the pilot eases the descent, so a full-down collective still lands you gently */
+    const agl0 = c.z - JET_Z - fl; if (c.air && lifts && vzT < 0 && agl0 < 600) vzT = Math.max(vzT, -180 - agl0 * 0.7);
+    c.vz += (vzT - c.vz) * Math.min(1, h * 2.4);
+    if (!c.air && c.vz > 60 && lifts) { c.air = true; if (pl && !c.toldUp) { c.toldUp = true; UI.toast('Lifting. W/S to tilt forward and back, mouse to turn, Shift up and Ctrl down.', 3.5); } }
+    /* the disc tilts: nose down pushes you forward, and the drag of the air holds your top speed */
+    const fx = Math.cos(c.yaw), fy = Math.sin(c.yaw), rx = -fy, ry = fx;
+    let vf = c.vx * fx + c.vy * fy, vl = c.vx * rx + c.vy * ry;
+    const tilt = c.air ? -clamp(ctl.fwd, -0.6, 1) * 0.3 : 0;
+    c.pitch += (tilt - c.pitch) * Math.min(1, h * 2.2);
+    const push = c.air ? 981 * Math.tan(-c.pitch) * (lifts ? 1 : 0.3) : 0, k = 981 * Math.tan(0.3) / (T.maxSp * T.maxSp);
+    vf += (push - Math.sign(vf) * k * vf * vf - vf * 0.05) * h;
+    vl -= vl * Math.min(1, h * 1.8);
+    if (!c.air) { vf *= Math.exp(-h * 5); vl = 0; }
+    const yawErr = angDiff(ctl.yaw, c.yaw), rate = c.air ? T.turn : c.rpm > 0.6 ? 0.4 : 0;
+    c.w = clamp(yawErr * 2.2, -rate, rate); c.yaw = angNorm(c.yaw + c.w * h);
+    const rollT = c.air ? clamp(-c.w * clamp(Math.abs(vf) / 2500, 0.15, 1) * 0.45, -0.55, 0.55) : 0;
+    c.roll += (rollT - c.roll) * Math.min(1, h * 3);
+    c.vx = fx * vf + rx * vl; c.vy = fy * vf + ry * vl; c.spd = vf;
+    c.x += c.vx * h; c.y += c.vy * h; c.z += c.vz * h;
+    /* the ground, roofs and the sea */
+    const fl2 = this.floor(c.x, c.y);
+    if (c.z < fl2 + JET_Z) {
+      if (c.air) {
+        const hard = c.vz < -700 || Math.abs(c.roll) > 0.45 || Math.abs(vf) > 1800 || (wl > fl2 && !T.floats);
+        if (hard) { Jet.crash(c); return; }
+        c.air = false; c.vz = 0; if (pl) { UI.toast(fl2 > World.height(c.x, c.y) + 200 ? 'Down on the roof.' : 'Down safely.', 1.8); Cam.shake(0.15); }
+      }
+      c.z = fl2 + JET_Z; c.pitch *= 0.8;
+    }
+    if (c.air) {
+      /* hit the side of a building (or a tree, or a crane) */
+      let hit = null; const bz = c.z - JET_Z;
+      World.near(c.x, c.y, 300, (b) => { if (hit || bz > b.z1 - 30 || bz + T.H < (b.z0 || 0)) return; if (b.circle) { if ((c.x - b.x) ** 2 + (c.y - b.y) ** 2 < (b.r + 120) ** 2) hit = b; } else if (c.x > b.x0 - 120 && c.x < b.x1 + 120 && c.y > b.y0 - 120 && c.y < b.y1 + 120) hit = b; });
+      if (hit) { if (Math.hypot(vf, c.vz) > 900) { Jet.crash(c); return; } c.x -= c.vx * h * 3; c.y -= c.vy * h * 3; c.vx *= -0.3; c.vy *= -0.3; c.damage(6, null); Cam.shake(0.3); sfx('hitBlunt', { vol: 0.8, rate: 0.6 }); }
+      if (c.z > 60000) { c.z = 60000; c.vz = Math.min(0, c.vz); }
+      const X = c.x / MPC, Y = c.y / MPC; if (X < -600 || X > MAP.W + 600 || Y < -600 || Y > MAP.H + 500) { const back = Math.atan2(MAP.H * MPC / 2 - c.y, MAP.W * MPC / 2 - c.x); if (pl) { Input.flight.yaw = back; if (!c.outT || Game.realTime > c.outT) { c.outT = Game.realTime + 6; UI.toast('Turning back: you’re leaving Muddleton airspace.', 2.5); } } else ctl.yaw = back; }
+    }
+    c.thr = c.rpm; c.brk = 0; c.steer = 0; c.wheel = 0;
+    /* downwash: dust or spray when low */
+    const agl = c.z - JET_Z - fl2;
+    if (c.rpm > 0.7 && agl < 1200 && nearCam(c.x, c.y, 9000) && chance(h * 20)) { const a = rand(0, TAU), r = rand(200, T.heli.rotor.r * 1.1); if (wl > fl2) FX.water(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, wl, 2); else FX.dust(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, fl2 + 20, 2); }
+    /* the gun */
+    if (ctl.fire && T.cannon && c.alive && Game.realTime > (c.gunT || 0) && c.rpm > 0.5) {
+      const G = T.gunG || Guns.CANNON; c.gunT = Game.realTime + (G.rate || 0.08);
+      const nx = c.x + fx * T.L * 0.5, ny = c.y + fy * T.L * 0.5, nz = c.z - JET_Z + 100;
+      const ax = pl ? Math.cos(Input.flight.pitch) * Math.cos(Input.flight.yaw) : fx, ay = pl ? Math.cos(Input.flight.pitch) * Math.sin(Input.flight.yaw) : fy, az = pl ? Math.sin(Input.flight.pitch) : -0.1;
+      Guns.fire(pl ? Game.player : c.pilot || null, nx, ny, nz, ax, ay, az, G, { car: c, flashAt: [nx, ny, nz] });
+    }
+  },
+};
+{
+  const _jp = Jet.physics;
+  Jet.physics = function (c, h, thr) {
+    const T = c.T;
+    if (T.heli) return Heli.physics(c, h);
+    const r = _jp.call(this, c, h, thr);
+    if (T.plane) {
+      c.propA = ((c.propA || 0) + (c.alive ? 6 + 55 * (c.throttle || 0) : 0) * (c.player || c.air ? 1 : 0) * h) % (TAU * 100);
+      /* big aircraft lower their wheels for the approach */
+      if (T.plane.gear2) c.gearDown = !c.air || (c.z - World.height(c.x, c.y) < 3500 && c.spd < T.vTO * 1.6);
+    }
+    return r;
+  };
+  /* gun stats for the wartime fighter's machine guns */
+  const _fire = Guns.fire;
+  Guns.fire = function (shooter, ox, oy, oz, dx, dy, dz, G, opt = {}) { if (G === Guns.CANNON && opt.car && opt.car.T.gunG) { G = opt.car.T.gunG; } return _fire.call(this, shooter, ox, oy, oz, dx, dy, dz, G, opt); };
+}
+/* the controls: W/S tilt the disc, Shift/Ctrl (or the gas and brake buttons) work the collective */
+{
+  const _bd = Input.buildDrive;
+  Input.buildDrive = function (p, dt) {
+    const car = p.inCar;
+    _bd.call(this, p, dt);
+    if (!car || !car.T.heli) return;
+    const K = this.keys, D = this.drive, L = this.sticks.L;
+    D.thr = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0);
+    D.lift = (K.ShiftLeft || K.ShiftRight ? 1 : 0) - (K.ControlLeft || K.ControlRight || K.KeyC ? 1 : 0);
+    if (this.touch) { D.lift = (this.tGas ? 1 : 0) - (this.tBrake ? 1 : 0); if (L.id !== null) D.thr = clamp(-L.y * 1.3, -1, 1); }
+  };
+}
+/* no start-up checklist for these */
+{ const _def = Procs.defOf.bind(Procs); Procs.defOf = function (c) { if (c && c.T.procs === 'none') return null; return _def(c); }; }
+
+/* ---------- drawing the moving parts: propellers, rotors, retractable gear, the police searchlight ---------- */
+function drawAirExtras(c, inside) {
+  const M = Models.get(c.type); if (!M || !M.meta) return;
+  const T = c.T, m = M.meta, { F, R, U, P, cyl } = vehBox(c), add = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+  const blade = (hub, d, up, len, wid, th, col) => { const ctr = add(hub, d, len / 2); INST.obox(ctr[0], ctr[1], ctr[2], d[0], d[1], d[2], up[0], up[1], up[2], len, wid, th, col, 0xff); };
+  for (const [x, y, z, r, n] of m.props || []) {
+    const hub = P(x, y, z), a0 = c.propA || 0;
+    for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, d = vmix(R, Math.cos(a), U, Math.sin(a)); blade(hub, d, F, r, r * 0.14, 3, hexc('#26282a')); }
+  }
+  if (m.rotor) {
+    const Rt = m.rotor, hub = P(Rt.x, 0, Rt.z + 6), a0 = c.rot || 0, col = hexc(Rt.col || '#2a2c30'), droop = (c.rpm || 0) < 0.5 ? -0.04 * (1 - (c.rpm || 0) * 2) : 0.01;
+    for (let k = 0; k < Rt.n; k++) { const a = a0 + k / Rt.n * TAU, d0 = vmix(F, Math.cos(a), R, Math.sin(a)), d = add(d0, U, droop); blade(hub, d, U, Rt.r, Rt.r * 0.065, 5, col); }
+    const Tr = m.tail;
+    if (Tr) { const th = P(Tr.x, Tr.y, Tr.z), b0 = c.trot || 0; for (let k = 0; k < Tr.n; k++) { const a = b0 + k / Tr.n * TAU, d = vmix(F, Math.cos(a), U, Math.sin(a)); blade(th, d, R, Tr.r, Tr.r * 0.16, 2, col); } }
+  }
+  if (m.gear2 && (c.gearDown || !c.air)) {
+    const dark = hexc('#1a1b1d'), leg = hexc('#b8bcc0');
+    for (const [x, y, len, wr, n] of m.gear2) {
+      cyl([x, y, wr], [x, y, wr + len], Math.max(5, wr * 0.16), leg);
+      for (let k = 0; k < n; k++) { const off = (k - (n - 1) / 2) * wr * 0.9; cyl([x, y + off - wr * 0.22, wr], [x, y + off + wr * 0.22, wr], wr, dark); cyl([x, y + off - wr * 0.24, wr], [x, y + off + wr * 0.24, wr], wr * 0.5, leg); }
+    }
+  }
+  /* the police helicopter's searchlight sweeps the ground at night */
+  if (T.searchlight && !c.burnt && Sky.night > 0.3 && c.air && (c.player || c.mode === 'aiheli')) {
+    const L0 = P(320, -40, 56), tgt = c.lightAt || [c.x + F[0] * 1500, c.y + F[1] * 1500];
+    const gz = World.height(tgt[0], tgt[1]), dx = tgt[0] - L0[0], dy = tgt[1] - L0[1], dz = gz - L0[2], dl = Math.hypot(dx, dy, dz) || 1;
+    for (let k = 1; k <= 8; k++) { const t = k / 9, q = [L0[0] + dx * t, L0[1] + dy * t, L0[2] + dz * t]; PQ.part(q[0], q[1], q[2], 40 + dl * 0.06 * t, 0, 0, 0, 0, rgba(255, 250, 220, 26), TEX.L.glow, 1); }
+    PQ.decal(tgt[0], tgt[1], gz + 3, 0, 700, 700, TEX.L.glow, 1, rgba(255, 250, 225, 150));
+  }
+}
+{
+  const _draw = Cars.draw;
+  Cars.draw = function (c, inside) {
+    const T = c.T;
+    if (!(T.plane || T.heli)) return _draw.call(this, c, inside);
+    /* a tail-dragger sits nose-up on its wheels until the tail lifts in the take-off run */
+    const gp = T.tailDragger && !c.air ? T.tailDragger * clamp(1 - (c.spd || 0) / (T.vTO * 0.75), 0, 1) : 0, dz = 160 * Math.sin(gp);
+    c.pitch += gp; c.z -= dz;
+    try { _draw.call(this, c, inside); if (!c.burnt) { c.z -= JET_Z; try { drawAirExtras(c, inside); } finally { c.z += JET_Z; } } }
+    finally { c.pitch -= gp; c.z += dz; }
+  };
+  const _add = Cars.add;
+  Cars.add = function (type, x, y, yaw, opt) {
+    const c = _add.call(this, type, x, y, yaw, opt), T = c.T;
+    if (T.heli || T.plane) { c.missiles = type === 'attackheli' ? 8 : 0; c.circ = [-T.L * 0.3, 0, T.L * 0.3]; }
+    return c;
+  };
+}
+
+Object.assign(ENG_OF, { lightplane: 'f6', warbird: 'v12', airliner: 'jet', airlifter: 'tprop', policeheli: 'heli', airambulance: 'heli', armyheli: 'heli', attackheli: 'heli' });
+/* the right words when you take one */
+{
+  const _enter = Game.enterCar;
+  Game.enterCar = function (c) {
+    const was = c && c.stolen, r = _enter.call(this, c);
+    if (c && this.player && this.player.inCar === c && (c.T.heli || c.T.plane)) {
+      const T = c.T;
+      if (c.military && !was) UI.banner('Military property', T.heli ? (T.cannon ? 'You’ve nicked an attack helicopter. Shift/Ctrl up and down, W/S tilt, mouse to turn, Space for the gun, right-click for rockets.' : 'You’ve nicked an army helicopter. Shift/Ctrl up and down, W/S tilt forward and back, mouse to turn.') : T.cannon ? 'You’ve nicked a wartime fighter. W/S throttle, point the camera to fly, Space for the guns.' : 'You’ve nicked an airlifter. W/S throttle, point the camera to fly. It turns like a block of flats.', 3.6);
+      else if (!c.military) UI.toast(T.heli ? 'Shift up, Ctrl (or C) down, W/S tilt forward and back, mouse to turn.' : 'W/S throttle, point the camera to fly: pull up once you’re past take-off speed.', 3.5);
+      if (T.police && !was) { c.stolen = true; this.setWanted(Math.max(this.wanted, 3)); }
+    }
+    return r;
+  };
+}
+
+/* ---------- other people flying: the police helicopter that hangs over a wanted man, and airliners and club
+   monoplanes passing over the town ---------- */
+const AirAI = {
+  heliT: 25, overT: 90,
+  manage(dt) {
+    const g = Game, p = g.player; if (!p || g.mode !== 'play') return;
+    const px = p.inCar ? p.inCar.x : p.x, py = p.inCar ? p.inCar.y : p.y;
+    /* three stars and up: the police helicopter comes */
+    const heli = Cars.list.find((c) => c.mode === 'aiheli');
+    if (g.wanted >= 3 && !heli) { this.heliT -= dt; if (this.heliT <= 0) { this.heliT = 40; this.spawnHeli(px, py); } }
+    else if (g.wanted < 3) this.heliT = 25;
+    /* now and then something crosses the sky */
+    this.overT -= dt;
+    if (this.overT <= 0) { this.overT = rand(120, 240); if (Cars.list.filter((c) => c.mode === 'overfly').length < 1) this.spawnOver(px, py); }
+  },
+  spawnHeli(px, py) {
+    const a = rand(0, TAU), x = px + Math.cos(a) * 45000, y = py + Math.sin(a) * 45000;
+    const c = Cars.add('policeheli', x, y, a + Math.PI, { mode: 'aiheli' });
+    c.air = true; c.rpm = 1; c.z = World.height(x, y) + 9000; c.persist = true; c.ctl = { yaw: c.yaw, fwd: 1, lift: 0, fire: false }; c.ai = { t: 0, orbit: rand(0, TAU) };
+    UI.toast('India 99, the police helicopter, is on its way.', 3);
+    return c;
+  },
+  spawnOver(px, py) {
+    const type = chance(0.6) ? 'airliner' : 'lightplane', a = rand(0, TAU), d = 70000, x = MAP.W * MPC / 2 + Math.cos(a) * d, y = MAP.H * MPC / 2 + Math.sin(a) * d;
+    const c = Cars.add(type, x, y, a + Math.PI + rand(-0.4, 0.4), { mode: 'overfly' });
+    const alt = type === 'airliner' ? rand(35000, 55000) : rand(15000, 25000);
+    c.air = true; c.z = alt; c.spd = c.T.maxSp * 0.7; c.throttle = 0.7; c.pitch = 0; c.persist = true; c.ctl = { yaw: c.yaw, pitch: 0, fire: false }; c.ai = { alt, t: 0 };
+    return c;
+  },
+  drive(c, h) {
+    const ai = c.ai; ai.t += h;
+    if (c.mode === 'overfly') {
+      c.ctl.pitch = clamp((ai.alt - c.z) / 8000, -0.2, 0.2);
+      Jet.physics(c, h, c.throttle < 0.7 ? 1 : 0);
+      const X = c.x / MPC, Y = c.y / MPC; if (ai.t > 20 && (X < -800 || X > MAP.W + 800 || Y < -800 || Y > MAP.H + 800)) Cars.remove(c);
+      if (!c.alive && ai.t > 30) Cars.remove(c);
+      return;
+    }
+    /* the helicopter: hold 70 m over the ground, circle the target slowly, light him up */
+    const p = Game.player, ctl = c.ctl;
+    if (!p || !c.alive) { ctl.lift = -1; ctl.fwd = 0; Heli.physics(c, h); return; }
+    const tx = p.inCar ? p.inCar.x : p.x, ty = p.inCar ? p.inCar.y : p.y;
+    if (Game.wanted < 2) {
+      /* stood down: fly off and go */
+      const a = Math.atan2(c.y - ty, c.x - tx); ctl.yaw = a; ctl.fwd = 1; ctl.lift = 0.4;
+      Heli.physics(c, h); if (len2(c.x - tx, c.y - ty) > 60000) Cars.remove(c); return;
+    }
+    ai.orbit += h * 0.12;
+    const ox = tx + Math.cos(ai.orbit) * 3500, oy = ty + Math.sin(ai.orbit) * 3500, dx = ox - c.x, dy = oy - c.y, d = Math.hypot(dx, dy);
+    ctl.yaw = d > 1500 ? Math.atan2(dy, dx) : Math.atan2(ty - c.y, tx - c.x);
+    ctl.fwd = clamp(d / 6000, -0.3, 1) * (d > 1500 ? 1 : 0.3);
+    const want = Heli.floor(c.x, c.y) + 7000 + JET_Z; ctl.lift = clamp((want - c.z) / 1500, -1, 1);
+    c.lightAt = [tx, ty];
+    Heli.physics(c, h);
+  },
+};
+{
+  const _pd = Police.dispatch;
+  Police.dispatch = function (dt) { _pd.call(this, dt); try { AirAI.manage(dt); } catch (e) { console.error('air ai', e); } };
+}
+
+/* ---- 24zo_sea.js ---- */
+/* ================= More boats: a fishing trawler, an all-weather lifeboat, a sailing yacht, a canal narrowboat, a swan pedalo,
+   a rowing boat, a hovercraft and a car ferry =================
+   Real sizes for each kind of boat; generic designs. A boat's model has its keel at -draft and floats with the water at 0.35 x draft. */
+
+/* a hull from stations: [x, half beam, keel z, chine z, sheer z, deadrise 0..1, flare] from stern to bow */
+function hullFrom(B, st, mfn, transom = true, wl = null) {
+  /* points up the right side, with two at the waterline so the boot stripe follows it; mirrored down the left */
+  const ring = ([x, w, kz, cz, sz, dr, fl]) => {
+    w = Math.max(w, 1.5); const f = fl || 0, wc = w * (0.9 - f * 0.1), side = (z) => { const t = clamp((z - cz) / Math.max(1, sz - cz), 0, 1); return wc + (w - wc) * Math.sqrt(t); };
+    const za = wl === null ? cz + (sz - cz) * 0.25 : clamp(wl - 4, cz, sz), zb = wl === null ? cz + (sz - cz) * 0.45 : clamp(wl + 6, cz, sz), zm = (Math.max(zb, cz) + sz) / 2;
+    const half = [[w * 0.45, kz + (cz - kz) * (dr ?? 0.4) * 0.5], [wc, cz], [side(za), za], [side(zb), zb], [side(zm), zm], [w, sz]];
+    return [[x, 0, kz], ...half.map(([y, z]) => [x, y, z]), ...half.slice().reverse().map(([y, z]) => [x, -y, z])];
+  };
+  const R = st.map(ring);
+  B.loft(R, mfn, transom ? VM.paint : null, null);
+  /* the deck: a flat polygon over the sheer, shown from above */
+  return R;
+}
+/* fill the deck inside the sheer line at each station */
+function hullDeck(B, st, m, dz = 0) {
+  for (let i = 0; i < st.length - 1; i++) {
+    const a = st[i], b = st[i + 1];
+    B.poly([[a[0], -a[1] + 1, a[4] + dz], [b[0], -b[1] + 1, b[4] + dz], [b[0], b[1] - 1, b[4] + dz], [a[0], a[1] - 1, a[4] + dz]], m, [(a[0] + b[0]) / 2, 0, a[4] - 100]);
+  }
+}
+/* smooth the station list: interpolate n stations between each given one */
+function hullSt(key, n = 3) {
+  const out = [];
+  for (let i = 0; i < key.length - 1; i++) for (let k = 0; k < n; k++) { const t = k / n, a = key[i], b = key[i + 1]; out.push(a.map((v, j) => v + ((b[j] ?? 0) - v) * (j === 1 && i === key.length - 2 ? Math.sqrt(t) * t : t))); }
+  out.push(key[key.length - 1].slice());
+  return out;
+}
+/* paint a hull by height: antifouling under the water, a boot stripe, topsides above */
+const hullPaint = (wl, anti, boot, top, rub) => (i, j, fc) => (fc[2] < wl - 4 ? anti : fc[2] < wl + 6 ? boot : rub && j === 3 ? rub : top);
+/* a round porthole or a square window on a flat side */
+function port(B, x, y, z, r, s) { B.disc([x, y + s * 0.8, z], [0, s, 0], r + 1.5, VM.chrome, 12); B.disc([x, y + s * 1.2, z], [0, s, 0], r, vm('#1a2028'), 12); }
+
+/* ---------- a fishing trawler: high bow, wheelhouse forward, a gantry and net drum aft ---------- */
+function buildTrawler(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, dr = T.draft, wl = dr * 0.35, white = vm('#f2f2ee'), red = vm('#8a2a24'), dark = vm('#1c1d20'), orange = vm('#ff7a1a'), G = VM.glass;
+  const st = hullSt([[-L2, hw * 0.86, -dr * 0.6, 40, 290, 0.5], [-L2 * 0.6, hw, -dr, 20, 280, 0.45], [0, hw, -dr, 20, 290, 0.45], [L2 * 0.5, hw * 0.92, -dr * 0.95, 40, 340, 0.6, 0.6], [L2 * 0.85, hw * 0.55, -dr * 0.6, 120, 400, 0.8, 1], [L2, 6, 80, 300, 420, 1, 1]]);
+  hullFrom(B, st, hullPaint(wl, red, white, VM.paint, null), true, wl);
+  hullDeck(B, st, vm('#5a5a56'), -40);
+  /* bulwarks with freeing ports, a whaleback over the bow */
+  for (const s of [-1, 1]) for (const a of st) if (a[0] < L2 * 0.7) B.box(a[0] - 2, s * a[1] - 6, a[4] - 40, a[0] + 2, s * a[1] + 6, a[4], VM.paint);
+  B.loft([rrRing2(L2 * 0.55, hw * 0.8, 300, 400, 60, 4, 4), rrRing2(L2 * 0.88, hw * 0.4, 320, 420, 40, 4, 4)], () => VM.paint, VM.paint, VM.paint);
+  /* the wheelhouse with windows all round, the accommodation block under it */
+  const wx0 = 250, wx1 = 620;
+  B.box(wx0 - 60, -hw * 0.7, 250, wx1, hw * 0.7, 470, white);
+  shell(B, { x0: wx0, x1: wx1, hw: hw * 0.62, z0: 470, z1: 640, r: 20, rr: 12, rake: -30, m: white, holes: { F: [[-hw * 0.5, hw * 0.5, 520, 615, G]], L: [[wx0 + 30, wx1 - 40, 525, 610, G]], R: [[wx0 + 30, wx1 - 40, 525, 610, G]], B: [[-hw * 0.4, hw * 0.4, 525, 610, G]] } });
+  for (const s of [-1, 1]) for (let x = wx0; x < wx1; x += 70) port(B, x, s * hw * 0.7, 390, 14, s);
+  B.box(wx0 + 220, -80, 471, wx0 + 340, 80, 560, vm('#26282c', { t: 'int' })); B.box(wx0 + 300, -60, 560, wx0 + 302, 60, 600, VM.screen);
+  /* mast, radar, lights; the gantry and net drum at the stern; outrigger booms */
+  B.cyl([wx0 + 120, 0, 640], [wx0 + 120, 0, 980], 8, white, 8); B.box(wx0 + 60, -110, 930, wx0 + 80, 110, 942, dark);
+  B.box(wx0 + 115, -5, 820, wx0 + 125, 5, 840, vm('#ffffff', { em: 255, grp: 6 }));
+  for (const s of [-1, 1]) { B.cyl([-L2 + 120, s * hw * 0.85, 280], [-L2 + 60, s * hw * 0.5, 800], 12, orange, 8); B.cyl([-L2 + 300, s * hw * 0.8, 280], [-L2 + 60, s * hw * 0.5, 800], 8, orange, 8); }
+  B.cyl([-L2 + 60, -hw * 0.5, 800], [-L2 + 60, hw * 0.5, 800], 12, orange, 8);
+  B.cyl([-L2 + 260, -hw * 0.6, 340], [-L2 + 260, hw * 0.6, 340], 70, vm('#2a6a3a'), 18); B.cyl([-L2 + 260, -hw * 0.64, 340], [-L2 + 260, -hw * 0.6, 340], 90, dark, 18); B.cyl([-L2 + 260, hw * 0.6, 340], [-L2 + 260, hw * 0.64, 340], 90, dark, 18);
+  for (const s of [-1, 1]) { B.cyl([wx0 - 40, s * hw * 0.6, 470], [wx0 - 120, s * (hw + 600), 700], 6, white, 6); }
+  /* the fish hold hatch, life rings, liferaft canisters, fenders */
+  B.box(-100, -80, 250, 100, 80, 270, vm('#3a4a5a'));
+  for (const s of [-1, 1]) { B.cyl([wx1 - 40, s * hw * 0.71, 330], [wx1 - 40, s * hw * 0.75, 330], 28, orange, 14, orange, orange, 18); B.cyl([wx0 - 50, s * hw * 0.55, 480], [wx0 - 130, s * hw * 0.55, 480], 30, white, 12); }
+  for (const x of [-500, -100, 300]) for (const s of [-1, 1]) B.cyl([x, s * (hw + 8), 220], [x, s * (hw + 8), 150], 14, dark, 8);
+  return { B, meta: { eye: [wx1 - 70, -60, 590] } };
+}
+
+/* ---------- an all-weather lifeboat: deep-V planing hull, a big wheelhouse, a flying bridge, a lattice mast ---------- */
+function buildLifeboat(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, dr = T.draft, wl = dr * 0.35, white = vm('#f4f4f0'), orange = vm('#ff6a1a'), dark = vm('#1c1d20'), G = VM.glass;
+  const st = hullSt([[-L2, hw * 0.92, -dr * 0.7, 60, 210, 0.7], [-L2 * 0.5, hw, -dr, 40, 210, 0.75], [L2 * 0.3, hw * 0.95, -dr, 50, 230, 0.8, 0.6], [L2 * 0.8, hw * 0.55, -dr * 0.6, 110, 270, 0.9, 1], [L2, 6, 60, 200, 290, 1, 1]]);
+  hullFrom(B, st, hullPaint(wl, dark, white, orange, null), true, wl);
+  hullDeck(B, st, vm('#4a4e52'), -8);
+  /* the fendering round the gunwale */
+  for (const s of [-1, 1]) for (let i = 0; i < st.length - 1; i++) B.cyl([st[i][0], s * (st[i][1] + 4), st[i][4] - 14], [st[i + 1][0], s * (st[i + 1][1] + 4), st[i + 1][4] - 14], 9, dark, 8);
+  /* wheelhouse: rounded, windows all round, the flying bridge with a screen on top */
+  const wx0 = -260, wx1 = 380;
+  shell(B, { x0: wx0, x1: wx1, hw: hw * 0.8, z0: 210, z1: 450, r: 50, rr: 30, rake: 40, m: white, holes: { F: [[-hw * 0.62, hw * 0.62, 330, 430, G]], L: [[wx0 + 60, wx1 - 80, 330, 425, G]], R: [[wx0 + 60, wx1 - 80, 330, 425, G]], B: [[-hw * 0.4, hw * 0.4, 330, 425, G]] } });
+  B.box(wx0 + 40, -hw * 0.6, 450, wx1 - 120, hw * 0.6, 470, white);
+  B.poly([[wx1 - 120, -hw * 0.55, 470], [wx1 - 120, hw * 0.55, 470], [wx1 - 150, hw * 0.5, 540], [wx1 - 150, -hw * 0.5, 540]], G, [0, 0, 400]);
+  for (const s of [-1, 1]) B.cyl([wx0 + 40, s * hw * 0.6, 470], [wx1 - 120, s * hw * 0.6, 470], 3, VM.chrome, 6);
+  B.box(wx1 - 200, -60, 211, wx1 - 120, 60, 300, vm('#26282c', { t: 'int' })); B.box(wx1 - 122, -50, 290, wx1 - 120, 50, 320, VM.screen);
+  /* a lattice mast with radar and lights, a searchlight, the tow post and aft deck */
+  for (const y of [-40, 40]) B.cyl([wx0 + 120, y, 470], [wx0 + 160, y * 0.3, 800], 4, white, 6);
+  for (let z = 520; z < 800; z += 70) B.cyl([wx0 + 125 + (z - 470) * 0.12, -36 + (z - 470) * 0.08, z], [wx0 + 125 + (z - 470) * 0.12, 36 - (z - 470) * 0.08, z], 2, white, 4);
+  B.box(wx0 + 100, -90, 700, wx0 + 120, 90, 712, dark); B.cyl([wx0 + 160, 0, 800], [wx0 + 160, 0, 830], 6, vm('#f0a020', { em: 255, grp: 3 }), 8);
+  B.cyl([wx1 - 140, 0, 470], [wx1 - 110, 0, 490], 12, VM.chrome, 10, null, VM.head);
+  B.cyl([-L2 + 160, 0, 210], [-L2 + 160, 0, 290], 12, dark, 10);
+  for (const s of [-1, 1]) B.box(-L2 + 40, s * hw * 0.6 - 40, 210, -L2 + 140, s * hw * 0.6 + 40, 250, vm('#ff9a30'));
+  return { B, meta: { eye: [wx1 - 130, -50, 395] } };
+}
+
+/* ---------- a cruising yacht: white hull, coachroof, a cockpit with a wheel; mast and sails drawn live ---------- */
+function buildYacht(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, dr = T.draft, wl = dr * 0.35, white = vm('#f6f6f2'), teak = vm('#a07040'), navy = vm('#1d2f5a'), dark = vm('#1c1d20'), G = VM.tint;
+  const st = hullSt([[-L2, hw * 0.82, 30, 60, 120, 0.3], [-L2 * 0.5, hw, 0, 40, 118, 0.3], [L2 * 0.2, hw * 0.96, 0, 40, 124, 0.35], [L2 * 0.75, hw * 0.5, 20, 70, 140, 0.6, 0.6], [L2, 4, 90, 120, 150, 1, 1]]);
+  hullFrom(B, st, (i, j, fc) => (fc[2] < wl + 2 ? navy : white), true, wl);
+  hullDeck(B, st, teak, -2);
+  for (const s of [-1, 1]) B.box(-L2 + 20, s * hw * 0.99 - 0.5, 92, L2 * 0.6, s * hw * 0.99 + 0.5, 100, navy);
+  /* the keel fin and rudder under the water */
+  B.box(-30, -6, -dr, 110, 6, 10, dark); B.loft([elRing(-20, 14, 14, -dr + 10, 10), elRing(100, 14, 14, -dr + 10, 10)], () => dark, dark, dark);
+  B.box(-L2 + 70, -3, -dr * 0.7, -L2 + 120, 3, 20, dark);
+  /* coachroof with long windows, the cockpit well, the wheel, guard rails and pulpit */
+  shell(B, { x0: -120, x1: 260, hw: hw * 0.62, z0: 118, z1: 170, r: 20, rr: 10, rake: 20, m: white, holes: { L: [[-60, 180, 135, 155, G]], R: [[-60, 180, 135, 155, G]] } });
+  B.box(-L2 + 40, -hw * 0.55, 80, -125, hw * 0.55, 119, dark); B.box(-L2 + 40, -hw * 0.55, 80, -125, hw * 0.55, 82, teak);
+  B.cyl([-L2 + 120, 0, 130], [-L2 + 120, 0, 165], 2, VM.chrome, 6);
+  for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, b = (k + 1) / 8 * TAU; B.cyl([-L2 + 120, Math.cos(a) * 38, 165 + Math.sin(a) * 38], [-L2 + 120, Math.cos(b) * 38, 165 + Math.sin(b) * 38], 1.6, VM.chrome, 4); }
+  for (const s of [-1, 1]) { B.cyl([-L2 + 10, s * hw * 0.85, 175], [L2 * 0.85, s * hw * 0.3, 185], 0.8, VM.chrome, 4); for (let x = -L2 + 10; x < L2 * 0.8; x += 120) B.cyl([x, s * hw * 0.9, 118], [x, s * hw * 0.9, 178], 1.2, VM.chrome, 4); }
+  /* the mast foot, shrouds to the chainplates, the forestay */
+  B.cyl([150, 0, 170], [150, 0, 1520], 7, vm('#c8ccd0'), 8);
+  for (const s of [-1, 1]) B.cyl([140, s * hw * 0.92, 120], [150, 0, 1400], 0.6, VM.chrome, 4);
+  B.cyl([L2 - 10, 0, 150], [150, 0, 1480], 0.8, VM.chrome, 4); B.cyl([-L2 + 10, 0, 140], [150, 0, 1500], 0.6, VM.chrome, 4);
+  return { B, meta: { eye: [-L2 + 90, -10, 250] } };
+}
+/* the sails as one model hinged at the mast: the boom and mainsail behind it, the jib ahead */
+function buildSails() {
+  const B = new VB(), cloth = vm('#f2efe6'), boom = vm('#c8ccd0'), m = { ...cloth, t: 'ext' };
+  B.cyl([0, 0, 210], [-440, 0, 210], 6, boom, 8);
+  const main = [[0, 0, 218], [-430, 0, 218], [-40, 0, 1450]], jib = [[30, 0, 200], [390, 0, 160], [10, 0, 1380]];
+  for (const P of [main, jib]) { const c = P.reduce((a, p) => [a[0] + p[0] / 3, a[1] + 10, a[2] + p[2] / 3], [0, 0, 0]); B.poly(P, m, c, m); }
+  for (let k = 1; k < 4; k++) { const z = 218 + k * 300, x = -430 * (1 - k * 0.25); B.cyl([-2, 0, z], [x + 30, 0, z - 20], 0.6, vm('#c8c4b8'), 3); }
+  return B;
+}
+
+/* ---------- a canal narrowboat: 57 feet by 6 feet 10, a painted cabin, portholes, a tiller and a chimney ---------- */
+function buildNarrowboat(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, dr = T.draft, green = vm('#1e4a2a'), red = vm('#a01c1c'), black = vm('#141414'), cream = vm('#efe4c4'), brass = vm('#c8a040'), roof = vm('#6a5a3a');
+  const st = hullSt([[-L2, hw * 0.92, -dr * 0.8, 10, 60, 0.2], [-L2 + 150, hw, -dr, 0, 55, 0.1], [L2 - 220, hw, -dr, 0, 60, 0.1], [L2 - 60, hw * 0.6, -dr * 0.8, 20, 85, 0.3, 0.4], [L2, 4, 0, 40, 95, 1, 1]]);
+  hullFrom(B, st, (i, j, fc) => (fc[2] < 40 ? black : red));
+  hullDeck(B, st, black, -4);
+  /* the cabin: green sides with a red panel and cream lining, portholes and windows, a curved roof */
+  const cx0 = -L2 + 120, cx1 = L2 - 230, ch = hw - 6;
+  B.loft([rrRing2(cx0, ch, 55, 180, 24, 1, 4), rrRing2(cx1, ch, 55, 180, 24, 1, 4)], (i, j, fc) => (fc[2] > 168 ? roof : fc[2] > 160 ? cream : green), green, green);
+  for (const s of [-1, 1]) {
+    B.box(cx0 + 20, s * ch - (s > 0 ? 0 : 0.6), 80, cx1 - 20, s * ch + (s > 0 ? 0.6 : 0), 150, red);
+    B.box(cx0 + 24, s * ch - (s > 0 ? 0 : 0.8), 84, cx1 - 24, s * ch + (s > 0 ? 0.8 : 0), 146, green);
+    for (let x = cx0 + 80; x < cx1 - 60; x += 130) { if ((x | 0) % 3 === 0) { B.box(x - 30, s * ch - (s > 0 ? 0 : 1), 100, x + 30, s * ch + (s > 0 ? 1 : 0), 140, cream); B.box(x - 26, s * ch - (s > 0 ? 0 : 1.4), 104, x + 26, s * ch + (s > 0 ? 1.4 : 0), 136, vm('#1a2028')); } else port(B, x, s * ch, 120, 12, s); }
+    B.box(-L2 + 2, s * hw - 1, 46, L2 - 60, s * hw + 1, 52, black);
+  }
+  /* roof clutter: the chimney with brass bands, a gangplank, a pole, plant pots */
+  B.cyl([cx1 - 80, 0, 180], [cx1 - 80, 0, 230], 7, black, 10); for (const z of [195, 220]) B.cyl([cx1 - 80, 0, z], [cx1 - 80, 0, z + 4], 7.6, brass, 10);
+  B.box(cx0 + 200, -30, 181, cx0 + 600, -10, 185, vm('#8a6a3a')); B.cyl([cx0 + 150, 18, 183], [cx0 + 900, 18, 183], 2, vm('#c8a060'), 6);
+  for (let k = 0; k < 3; k++) { const x = cx0 + 1100 + k * 60; B.cyl([x, 0, 181], [x, 0, 200], 10, vm('#b05030'), 10); B.cyl([x, 0, 200], [x, 0, 214], 12, vm('#3a7a2a'), 8); }
+  /* the stern: tiller and swan-neck, the rudder; the cratch board at the bow */
+  B.cyl([-L2 + 30, 0, 60], [-L2 + 30, 0, 110], 3, black, 6); B.cyl([-L2 + 30, 0, 110], [-L2 + 140, 0, 120], 2.4, brass, 6);
+  B.box(-L2 - 30, -3, -dr * 0.6, -L2, 3, 50, black);
+  B.poly([[cx1 + 4, -ch, 60], [cx1 + 4, ch, 60], [cx1 + 4, 0, 175]], cream, [cx1 - 50, 0, 100], cream);
+  B.cyl([-L2 + 10, -hw, 48], [-L2 + 10, hw, 48], 6, vm('#a0763a'), 8);
+  return { B, meta: { eye: [-L2 + 40, 0, 230] } };
+}
+
+/* ---------- a swan pedalo for the boating lake ---------- */
+function buildPedalo(T) {
+  const B = new VB(), white = vm('#f6f6f2'), orange = vm('#f08a1a'), black = vm('#141414'), blue = vm('#2a7ad0'), L2 = T.L / 2;
+  B.loft([elRing(-L2, 50, 26, 22, 14), elRing(-L2 * 0.5, 72, 34, 28, 14), elRing(L2 * 0.3, 70, 34, 28, 14), elRing(L2 * 0.85, 40, 26, 30, 14)], () => white, white, white);
+  /* wings folded along the sides */
+  for (const s of [-1, 1]) B.loft([elRing(-L2 * 0.95, 2, 3, 74, 10, s * 50), elRing(-L2 * 0.7, 10, 18, 66, 10, s * 60), elRing(-L2 * 0.2, 14, 30, 64, 10, s * 66), elRing(L2 * 0.35, 10, 18, 56, 10, s * 62), elRing(L2 * 0.6, 2, 3, 50, 10, s * 56)], () => white, white, white);
+  /* the neck and head */
+  const neck = [[L2 * 0.75, 0, 50], [L2 * 0.95, 0, 100], [L2 * 0.92, 0, 150], [L2 * 0.82, 0, 180], [L2 * 0.9, 0, 196]];
+  for (let k = 0; k < neck.length - 1; k++) B.cyl(neck[k], neck[k + 1], 13 - k * 1.5, white, 10);
+  B.loft([elRing(L2 * 0.82, 10, 9, 196, 10), elRing(L2 * 0.95, 9, 8, 198, 10), elRing(L2 * 1.02, 4, 3, 192, 10)], () => white, white, orange);
+  B.cyl([L2 * 1.0, 0, 192], [L2 * 1.12, 0, 186], 3.5, orange, 8, null, orange, 1.2); B.disc([L2 * 0.95, 8.5, 200], [0, 1, 0], 2.2, black, 8); B.disc([L2 * 0.95, -8.5, 200], [0, -1, 0], 2.2, black, 8);
+  /* a seat for two, the pedals in the well */
+  B.box(-60, -55, 40, 10, 55, 62, blue); B.obox(-66, 0, 92, 6, 54, 30, -0.2, 0, blue);
+  for (const s of [-1, 1]) B.cyl([60, s * 25, 40], [60, s * 25, 52], 8, black, 10);
+  return { B, meta: { eye: [-30, -25, 150] } };
+}
+
+/* ---------- a clinker rowing boat with two oars ---------- */
+function buildRowboat(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, wood = vm('#8a5a30'), wood2 = vm('#6a4422'), white = vm('#efe8d8'), seat = vm('#a07040');
+  const st = hullSt([[-L2, hw * 0.7, -10, 10, 50, 0.6], [-L2 * 0.4, hw, -18, 5, 48, 0.5], [L2 * 0.4, hw * 0.9, -16, 8, 52, 0.6, 0.6], [L2, 3, 10, 30, 64, 1, 1]], 4);
+  hullFrom(B, st, (i, j, fc) => (fc[2] < 6 ? wood2 : Math.floor(fc[2] / 9) % 2 ? wood : wood2));
+  for (const s of [-1, 1]) for (let i = 0; i < st.length - 1; i++) B.cyl([st[i][0], s * st[i][1], st[i][4]], [st[i + 1][0], s * st[i + 1][1], st[i + 1][4]], 3, white, 6);
+  for (let i = 0; i < st.length - 1; i++) { const a = st[i], b = st[i + 1]; B.poly([[a[0], -a[1] * 0.8, a[2] + 8], [b[0], -b[1] * 0.8, b[2] + 8], [b[0], b[1] * 0.8, b[2] + 8], [a[0], a[1] * 0.8, a[2] + 8]], wood2, [0, 0, 100]); }
+  for (const x of [-L2 * 0.55, -10, L2 * 0.45]) B.box(x - 12, -hw * 0.85, 30, x + 12, hw * 0.85, 34, seat);
+  for (const s of [-1, 1]) B.cyl([-20, s * hw, 52], [-20, s * hw, 60], 1.6, vm('#9a9ea2'), 6);
+  return { B, meta: { eye: [-30, 0, 120] } };
+}
+
+/* ---------- a passenger hovercraft: black skirt, a cabin with a long window band, two ducted fans aft ---------- */
+function buildHovercraft(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, black = vm('#121314'), white = vm('#f2f2ee'), G = VM.tint, blue = vm('#1d4fa0'), red = vm('#c8102e');
+  /* the skirt: a fat rounded rim; the buoyancy deck on top */
+  const sk = (x, k) => rrRing2(x, hw * (1 - k * 0.25), 0, 90, 45, 30, 4);
+  B.loft([sk(-L2, 0.05), sk(-L2 + 30, 0), sk(L2 - 80, 0), sk(L2 - 20, 0.12), sk(L2, 0.35)], () => black, black, black);
+  B.box(-L2 + 10, -hw + 12, 88, L2 - 40, hw - 12, 104, vm('#c8ccd0'));
+  /* the cabin: a long rounded box with windows down both sides and a raked front */
+  const x0 = -L2 + 280, x1 = L2 - 90;
+  shell(B, { x0, x1, hw: hw - 40, z0: 104, z1: 330, r: 40, rr: 40, rake: 70, m: white, holes: { L: [[x0 + 60, x1 - 120, 200, 285, G]], R: [[x0 + 60, x1 - 120, 200, 285, G]], F: [[-hw + 90, hw - 90, 210, 300, VM.glass]] } });
+  for (const s of [-1, 1]) { B.box(x0, s * (hw - 40) - (s > 0 ? 0 : 1), 150, x1 - 40, s * (hw - 40) + (s > 0 ? 1 : 0), 170, blue); B.box(x0, s * (hw - 40) - (s > 0 ? 0 : 1), 140, x1 - 40, s * (hw - 40) + (s > 0 ? 1 : 0), 146, red); }
+  /* two ducted propellers with rudders behind them, a pylon between */
+  for (const s of [-1, 1]) {
+    const y = s * hw * 0.45, z = 260, r = 120, cx = -L2 + 150;
+    for (let k = 0; k < 20; k++) { const a = k / 20 * TAU, b = (k + 1) / 20 * TAU; B.loft([[[cx - 25, y + Math.cos(a) * r, z + Math.sin(a) * r], [cx - 25, y + Math.cos(b) * r, z + Math.sin(b) * r], [cx - 25, y + Math.cos(b) * (r + 14), z + Math.sin(b) * (r + 14)], [cx - 25, y + Math.cos(a) * (r + 14), z + Math.sin(a) * (r + 14)]], [[cx + 25, y + Math.cos(a) * r, z + Math.sin(a) * r], [cx + 25, y + Math.cos(b) * r, z + Math.sin(b) * r], [cx + 25, y + Math.cos(b) * (r + 14), z + Math.sin(b) * (r + 14)], [cx + 25, y + Math.cos(a) * (r + 14), z + Math.sin(a) * (r + 14)]]], () => white, white, white); }
+    B.box(cx - 10, y - 20, 104, cx + 10, y + 20, z - r, white);
+    for (const dy of [-50, 0, 50]) B.box(cx - 70, y + dy - 2, z - 100, cx - 30, y + dy + 2, z + 100, blue);
+    B.cyl([cx + 10, y, z], [cx + 30, y, z], 22, vm('#2a2c30'), 12, null, null, 6);
+  }
+  return { B, meta: { eye: [x1 - 110, -40, 270], fans: [[-L2 + 160, hw * 0.45, 260, 116], [-L2 + 160, -hw * 0.45, 260, 116]] } };
+}
+
+/* ---------- a small car ferry: blunt bow with a visor, a car deck, superstructure, funnel, lifeboats ---------- */
+function buildFerry(T) {
+  const B = new VB(), L2 = T.L / 2, hw = T.W / 2, dr = T.draft, wl = dr * 0.35, white = vm('#f2f2ee'), blue = vm('#1d3f8f'), red = vm('#8a2a24'), dark = vm('#1c1d20'), G = VM.tint, orange = vm('#ff7a1a');
+  const st = hullSt([[-L2, hw * 0.96, -dr * 0.5, 0, 500, 0.4], [-L2 * 0.7, hw, -dr, -dr * 0.4, 500, 0.3], [L2 * 0.6, hw, -dr, -dr * 0.4, 520, 0.3], [L2 * 0.88, hw * 0.7, -dr * 0.8, 0, 560, 0.6, 0.6], [L2, hw * 0.25, 0, 200, 580, 1, 0.8]], 4);
+  hullFrom(B, st, (i, j, fc) => (fc[2] < wl - 4 ? red : fc[2] < wl + 20 ? dark : fc[2] < 300 ? blue : white), true, wl);
+  hullDeck(B, st, vm('#5a5e62'), -2);
+  /* the bow visor line and the stern ramp */
+  B.box(L2 * 0.88 - 2, -hw * 0.7, 200, L2 * 0.88 + 2, hw * 0.7, 210, dark);
+  B.box(-L2 - 6, -hw * 0.6, 150, -L2 + 2, hw * 0.6, 480, dark);
+  /* superstructure: two decks of windows, the bridge across the top with wings */
+  const sx0 = -L2 * 0.55, sx1 = L2 * 0.55;
+  const winRow = (z0, z1, step) => { const H = []; for (let x = sx0 + 60; x < sx1 - 100; x += step) H.push([x, x + step * 0.7, z0, z1, G]); return H; };
+  shell(B, { x0: sx0, x1: sx1, hw: hw * 0.92, z0: 500, z1: 1000, r: 40, rr: 20, rake: 60, m: white, holes: { L: [...winRow(560, 640, 160), ...winRow(780, 860, 160)], R: [...winRow(560, 640, 160), ...winRow(780, 860, 160)], F: [[-hw * 0.7, hw * 0.7, 580, 660, G], [-hw * 0.7, hw * 0.7, 800, 880, G]] } });
+  const bx0 = sx1 - 700, bx1 = sx1 - 80;
+  shell(B, { x0: bx0, x1: bx1, hw: hw * 0.7, z0: 1000, z1: 1240, r: 20, rr: 10, rake: 30, m: white, holes: { F: [[-hw * 0.6, hw * 0.6, 1100, 1210, VM.glass]], L: [[bx0 + 60, bx1 - 80, 1100, 1210, VM.glass]], R: [[bx0 + 60, bx1 - 80, 1100, 1210, VM.glass]] } });
+  for (const s of [-1, 1]) B.box(bx1 - 200, s * hw * 0.7, 1150, bx1 - 40, s * hw * 1.02, 1170, white);
+  B.box(bx1 - 160, -hw * 0.5, 1001, bx1 - 110, hw * 0.5, 1110, vm('#26282c', { t: 'int' })); B.box(bx1 - 112, -hw * 0.45, 1090, bx1 - 110, hw * 0.45, 1110, VM.screen);
+  /* the funnel, a radar mast, lifeboats in davits, the company stripe */
+  rbox(B, sx0 + 200, sx0 + 600, 160, 1000, 1500, 60, white); B.box(sx0 + 200, -161, 1360, sx0 + 600, 161, 1440, blue); B.box(sx0 + 230, -120, 1500, sx0 + 570, 120, 1510, dark);
+  B.cyl([bx0 + 200, 0, 1240], [bx0 + 200, 0, 1600], 12, white, 8); B.box(bx0 + 150, -180, 1560, bx0 + 170, 180, 1574, dark);
+  for (const s of [-1, 1]) for (const x of [sx0 + 200, sx0 + 700, sx0 + 1200, sx0 + 1700]) { B.loft([elRing(x - 300, 50, 60, 940, 12, s * (hw * 0.92 + 60)), elRing(x, 90, 80, 940, 12, s * (hw * 0.92 + 60)), elRing(x + 300, 50, 60, 940, 12, s * (hw * 0.92 + 60))], () => orange, orange, orange); }
+  for (const s of [-1, 1]) B.box(-L2 + 40, s * hw - (s > 0 ? 0 : 1), 380, L2 * 0.85, s * hw + (s > 0 ? 1 : 0), 420, white);
+  return { B, meta: { eye: [bx1 - 130, -60, 1180] } };
+}
+
+/* ---------- the boat types ---------- */
+Object.assign(CAR_TYPES, {
+  trawler: { kind: 'boat', name: 'Fishing Trawler', L: 2200, W: 640, H: 1000, R: 1, cl: 0, bodyH: 300, cab: [0, 0, 0], wb: 1200, mass: 25, maxSp: 950, acc: 150, brake: 200, grip: 1, steer: 0.45, draft: 300, col: '#1f3a6a', spin: 0.06, seat: [550, -60, 590], ship2: true },
+  lifeboat: { kind: 'boat', name: 'All-Weather Lifeboat', L: 1700, W: 560, H: 840, R: 1, cl: 0, bodyH: 210, cab: [0, 0, 0], wb: 900, mass: 14, maxSp: 2100, acc: 420, brake: 400, grip: 1.4, steer: 0.8, draft: 120, col: '#ff6a1a', spin: 0.1, seat: [250, -50, 395], amb: true },
+  yacht: { kind: 'boat', name: 'Sailing Yacht', L: 1100, W: 360, H: 1520, R: 1, cl: 0, bodyH: 120, cab: [0, 0, 0], wb: 600, mass: 6, maxSp: 1300, acc: 260, brake: 150, grip: 1.6, steer: 0.6, draft: 180, col: '#f6f6f2', spin: 0.05, seat: [-460, -10, 250], sail: true, open: true, grips: [[-430, 30, 165], [-430, -30, 165]] },
+  narrowboat: { kind: 'boat', name: 'Canal Narrowboat', L: 1740, W: 208, H: 230, R: 1, cl: 0, bodyH: 120, cab: [0, 0, 0], wb: 1000, mass: 12, maxSp: 420, acc: 80, brake: 80, grip: 1.8, steer: 0.4, draft: 60, col: '#1e4a2a', spin: 0.12, seat: [-830, 0, 230], open: true, grips: [[-760, 20, 118], [-760, 10, 118]] },
+  pedalo: { kind: 'boat', name: 'Swan Pedalo', L: 280, W: 150, H: 200, R: 1, cl: 0, bodyH: 60, cab: [0, 0, 0], wb: 150, mass: 0.4, maxSp: 260, acc: 120, brake: 120, grip: 2.5, steer: 1.2, draft: 22, col: '#f6f6f2', spin: 0.4, seat: [-30, -25, 150], open: true, grips: [[20, -10, 80], [20, -40, 80]] },
+  rowboat: { kind: 'boat', name: 'Rowing Boat', L: 400, W: 140, H: 70, R: 1, cl: 0, bodyH: 50, cab: [0, 0, 0], wb: 200, mass: 0.4, maxSp: 320, acc: 120, brake: 140, grip: 2.4, steer: 1.0, draft: 20, col: '#8a5a30', spin: 0.4, seat: [-10, 0, 130], open: true, grips: [[30, 50, 62], [30, -50, 62]], oars: true },
+  hovercraft: { kind: 'boat', name: 'Hovercraft', L: 1200, W: 600, H: 400, R: 1, cl: 0, bodyH: 300, cab: [0, 0, 0], wb: 700, mass: 8, maxSp: 2400, acc: 620, brake: 260, grip: 0.5, steer: 0.75, draft: 10, col: '#f2f2ee', spin: 0.25, seat: [400, -40, 270], hover: true },
+  ferry: { kind: 'boat', name: 'Island Car Ferry', L: 6400, W: 1500, H: 1600, R: 1, cl: 0, bodyH: 500, cab: [0, 0, 0], wb: 3000, mass: 70, maxSp: 900, acc: 70, brake: 90, grip: 0.7, steer: 0.25, draft: 280, col: '#1d3f8f', spin: 0.03, seat: [2900, -60, 1180] },
+});
+const SEA_BUILD = { trawler: buildTrawler, lifeboat: buildLifeboat, yacht: buildYacht, narrowboat: buildNarrowboat, pedalo: buildPedalo, rowboat: buildRowboat, hovercraft: buildHovercraft, ferry: buildFerry };
+{
+  const _get = Models.get;
+  Models.get = function (type) {
+    const fn = SEA_BUILD[type];
+    if (!fn || this.B[type] !== undefined) return _get.call(this, type);
+    if (!GLX.gl) return null;
+    const T = CAR_TYPES[type];
+    let r; try { r = fn(T); } catch (e) { console.error('model ' + type, e); this.B[type] = null; return null; }
+    const o = this.make(r.B, 16, false); o.meta = r.meta; this.B[type] = o; return o;
+  };
+}
+
+/* ---------- sailing: the wind does the work. Head into it and you stop; reach across it and you fly ---------- */
+const Sail = {
+  /* how much drive the sails give at angle th off the wind (0 = head to wind, PI = dead downwind) */
+  polar(th) { return th < 0.62 ? 0 : th < 1.6 ? Math.sin((th - 0.62) / 0.98 * Math.PI / 2) : 1 - (th - 1.6) / (Math.PI - 1.6) * 0.38; },
+  state(c) {
+    const W = Disaster.wind, from = W.a + Math.PI, rel = angDiff(from, c.yaw), th = Math.abs(rel), k = clamp(W.s / 6, 0.35, 1.7);
+    return { rel, th, k, f: this.polar(th) };
+  },
+};
+/* ---------- a hovercraft rides on its skirt over sea, sand and grass alike, and slides like a puck ---------- */
+const Hover = {
+  physics(c, h, thr, steer) {
+    const T = c.T;
+    if (!c.alive) { thr = 0; steer = 0; }
+    const fx = Math.cos(c.yaw), fy = Math.sin(c.yaw), rx = -fy, ry = fx;
+    let vf = c.vx * fx + c.vy * fy, vl = c.vx * rx + c.vy * ry;
+    vf += T.acc * thr * h * (thr > 0 ? Math.max(0, 1 - vf / T.maxSp) : 0.6);
+    const sp = Math.hypot(vf, vl), k = 0.25 + sp * 0.00008;
+    vf -= vf * k * h; vl -= vl * (T.grip * 0.9 + k) * h;
+    c.w += (steer * T.steer * (0.35 + Math.min(1, sp / 900)) - c.w) * Math.min(1, h * 1.8);
+    c.yaw = angNorm(c.yaw + c.w * h);
+    c.vx = fx * vf + rx * vl; c.vy = fy * vf + ry * vl;
+    const nx = c.x + c.vx * h, ny = c.y + c.vy * h, base = (x, y) => Math.max(World.height(x, y), World.water(x, y) > -9000 ? World.water(x, y) : -1e9);
+    const here = base(c.x, c.y), b0 = base(nx + fx * T.L * 0.45, ny + fy * T.L * 0.45), wall = World.solidAt && World.solidAt(nx + fx * T.L * 0.45, ny + fy * T.L * 0.45, here + 80);
+    if ((b0 - here) / (T.L * 0.45) > 0.3 || wall) { if (sp > 500) Cars.impact(c, sp * 0.5, nx, ny, 'stone'); c.vx *= -0.3; c.vy *= -0.3; c.w *= 0.5; }
+    else { c.x = nx; c.y = ny; }
+    const t = R3.time, z = base(c.x, c.y) + 18 + Math.sin(t * 7 + c.id) * 2.5;
+    c.z += (z - c.z) * Math.min(1, h * 8);
+    c.pitch += (clamp(-vf / T.maxSp * 0.05, -0.05, 0.05) - c.pitch) * Math.min(1, h * 3);
+    c.roll += (clamp(c.w * vf * 0.00004, -0.12, 0.12) - c.roll) * Math.min(1, h * 3);
+    c.thr = thr; c.brk = 0; c.wheel = 0; c.fanA = ((c.fanA || 0) + (0.3 + Math.abs(thr)) * 40 * h * (c.player ? 1 : 0)) % (TAU * 100);
+    if (c.player && sp > 200 && chance(h * 30)) { const wl = World.water(c.x, c.y); if (wl > World.height(c.x, c.y)) FX.water(c.x - fx * T.L * 0.5, c.y - fy * T.L * 0.5, wl, 2); else FX.dust(c.x - fx * T.L * 0.5, c.y - fy * T.L * 0.5, c.z, 2); }
+    if (!c.alive) { c.sinkT = (c.sinkT || 0) + h; }
+  },
+};
+{
+  const _bp = Boat.physics;
+  Boat.physics = function (c, h, thr, steer) {
+    const T = c.T;
+    if (T.hover) return Hover.physics(c, h, thr, steer);
+    if (T.sail) {
+      /* W trims the sails in; with no wind on them the little engine gives you a quarter of the speed */
+      const S = Sail.state(c);
+      c.sailK = S.f * S.k;
+      if (thr > 0) thr = thr * Math.max(0.25, Math.min(1.3, c.sailK));
+      c.roll -= c.heel || 0;
+      const r = _bp.call(this, c, h, thr, steer);
+      c.boom = Math.sign(S.rel || 1) * clamp((S.th - 0.3) * 0.55, 0.12, 1.35);
+      /* the wind on the sails heels her over to leeward */
+      const heelT = Math.sign(S.rel || 1) * 0.24 * c.sailK * (c.player && Input.drive.thr > 0 ? 1 : 0.35);
+      c.heel = (c.heel || 0) + (heelT - (c.heel || 0)) * Math.min(1, h * 1.5); c.roll += c.heel;
+      return r;
+    }
+    const r = _bp.call(this, c, h, thr, steer);
+    if (T.oars || T.name === 'Swan Pedalo') c.rowA = ((c.rowA || 0) + Math.abs(c.speed) * 0.012 * h + (c.player && Math.abs(thr) > 0 ? 3 * h : 0)) % (TAU * 100);
+    return r;
+  };
+  const _draw = Cars.draw;
+  Cars.draw = function (c, inside) {
+    _draw.call(this, c, inside);
+    const T = c.T; if (c.burnt || (!T.sail && !T.hover && !T.oars)) return;
+    const { F, R, U, P, cyl } = vehBox(c);
+    if (T.sail) {
+      /* the boom and sails swing about the mast to leeward */
+      const SL = Models.shared('sails', buildSails, 8), ga = c.boom ?? 0.2, Fg = vmix(F, Math.cos(ga), R, Math.sin(ga)), Rg = vmix(R, Math.cos(ga), F, -Math.sin(ga)), p = P(150, 0, 0);
+      SL.put(Fg, Rg, U, p[0], p[1], p[2], hexc('#ffffff'), 0);
+    }
+    if (T.hover) { const M = Models.get(c.type); if (M && M.meta) for (const [x, y, z, r] of M.meta.fans) { const hub = P(x, y, z); for (let k = 0; k < 5; k++) { const a = (c.fanA || 0) + k / 5 * TAU, d = vmix(R, Math.cos(a), U, Math.sin(a)), ctr = [hub[0] + d[0] * r / 2, hub[1] + d[1] * r / 2, hub[2] + d[2] * r / 2]; INST.obox(ctr[0], ctr[1], ctr[2], d[0], d[1], d[2], F[0], F[1], F[2], r, 22, 3, hexc('#2a2c30'), 0xff); } } }
+    if (T.oars) for (const s of [-1, 1]) {
+      /* oars in the rowlocks: they sweep back through the water and lift forward */
+      const a = c.rowA || 0, sw = Math.sin(a) * 0.5, lift = Math.max(0, Math.cos(a)) * 0.25;
+      const lock = [-20, s * 70, 60], dir = [-Math.sin(sw) * 0.9, s * Math.cos(sw), -0.18 + lift], hand = [lock[0] - dir[0] * 70, lock[1] - dir[1] * 70, lock[2] - dir[2] * 70 + 6], tip = [lock[0] + dir[0] * 150, lock[1] + dir[1] * 150, lock[2] + dir[2] * 150];
+      cyl(hand, tip, 2.4, hexc('#c8a060')); const bl = [tip[0] + dir[0] * 40, tip[1] + dir[1] * 40, tip[2] + dir[2] * 40]; const q = P(...tip), q2 = P(...bl), dl = Math.hypot(q2[0] - q[0], q2[1] - q[1], q2[2] - q[2]) || 1; INST.obox((q[0] + q2[0]) / 2, (q[1] + q2[1]) / 2, (q[2] + q2[2]) / 2, (q2[0] - q[0]) / dl, (q2[1] - q[1]) / dl, (q2[2] - q[2]) / dl, U[0], U[1], U[2], 44, 14, 2, hexc('#c8a060'), 0xff);
+    }
+  };
+}
+
+/* ---- 24zp_weapons2.js ---- */
+/* ================= More weapons: pistols, shotguns, rifles, a machine gun, a grenade launcher, a flare gun, a crossbow,
+   a longbow, a stun gun, a nail gun, a flamethrower, a speargun; and a machete, a fire axe, a sledgehammer, a crowbar,
+   a baseball bat, a chainsaw, a hockey stick and a pickaxe =================
+   Every part list is in centimetres at the real size of that kind of weapon. Generic designs, no maker's model. */
+Object.assign(WEAPONS, {
+  pistol: { name: 'Service Pistol', L: 19, m: 0.8, r: 2.5, dmg: 8, kb: 0.5, draw: 'gun', price: 300, gun: { dmg: 26, rate: 0.16, auto: false, spread: 0.012, pellets: 1, range: 14000, mag: 17, reload: 1.6, recoil: 0.04, snd: 'shotPistol', sever: 0.9 } },
+  pump: { name: 'Pump-Action Shotgun', L: 102, m: 3.4, r: 3, dmg: 15, kb: 1.3, draw: 'gun', price: 550, gun: { dmg: 13, rate: 0.75, auto: false, spread: 0.05, pellets: 9, range: 5000, mag: 7, reload: 3.2, recoil: 0.12, snd: 'shotShotgun', sever: 1.8 } },
+  sawnoff: { name: 'Sawn-Off Shotgun', L: 55, m: 2.2, r: 3, dmg: 12, kb: 1.1, draw: 'gun', price: 350, gun: { dmg: 12, rate: 0.3, auto: false, spread: 0.11, pellets: 10, range: 2600, mag: 2, reload: 2.2, recoil: 0.16, snd: 'shotShotgun', sever: 2 } },
+  lmg: { name: 'Light Machine Gun', L: 101, m: 7.5, r: 3.5, dmg: 15, kb: 1.2, draw: 'gun', price: 2500, gun: { dmg: 24, rate: 0.075, auto: true, spread: 0.028, pellets: 1, range: 25000, mag: 100, reload: 5.5, recoil: 0.025, snd: 'shotRifle', sever: 1.4 } },
+  boltrifle: { name: 'Old Bolt-Action Rifle', L: 113, m: 4, r: 3, dmg: 14, kb: 1.1, draw: 'gun', price: 600, gun: { dmg: 70, rate: 1.1, auto: false, spread: 0.003, pellets: 1, range: 45000, mag: 10, reload: 3.5, recoil: 0.11, snd: 'shotRifle', sever: 2 } },
+  lever: { name: 'Lever-Action Rifle', L: 96, m: 3.4, r: 3, dmg: 13, kb: 1, draw: 'gun', price: 500, gun: { dmg: 40, rate: 0.55, auto: false, spread: 0.006, pellets: 1, range: 30000, mag: 10, reload: 4, recoil: 0.08, snd: 'shotRifle', sever: 1.5 } },
+  gl: { name: 'Grenade Launcher', L: 73, m: 2.7, r: 4, dmg: 12, kb: 1, draw: 'gun', price: 1800, gun: { dmg: 0, rate: 1.0, auto: false, spread: 0.004, pellets: 1, range: 40000, mag: 1, reload: 2.2, recoil: 0.14, snd: 'shotShotgun', sever: 0, proj: 'grenade', speed: 7600, loud: true } },
+  flaregun: { name: 'Flare Gun', L: 22, m: 0.5, r: 3, dmg: 4, kb: 0.3, draw: 'gun', price: 60, gun: { dmg: 0, rate: 1.0, auto: false, spread: 0.008, pellets: 1, range: 30000, mag: 1, reload: 1.8, recoil: 0.06, snd: 'shotPistol', sever: 0, proj: 'flare', speed: 6500 } },
+  crossbow: { name: 'Crossbow', L: 90, m: 3.2, r: 3, dmg: 12, kb: 1, draw: 'gun', price: 450, gun: { dmg: 70, rate: 1.0, auto: false, spread: 0.002, pellets: 1, range: 30000, mag: 1, reload: 2.6, recoil: 0.05, sever: 0.5, proj: 'bolt', speed: 9000 } },
+  longbow: { name: 'Longbow', L: 80, m: 0.9, r: 3, dmg: 8, kb: 0.6, draw: 'gun', price: 200, gun: { dmg: 55, rate: 1.1, auto: false, spread: 0.006, pellets: 1, range: 25000, mag: 1, reload: 1.1, recoil: 0.03, sever: 0.4, proj: 'arrow', speed: 6000 } },
+  taser: { name: 'Police Stun Gun', L: 20, m: 0.4, r: 2.5, dmg: 4, kb: 0.4, draw: 'gun', price: 400, gun: { dmg: 3, rate: 0.9, auto: false, spread: 0.004, pellets: 1, range: 760, mag: 2, reload: 2.5, recoil: 0.02, sever: 0, taser: true } },
+  nailgun: { name: 'Nail Gun', L: 42, m: 3.6, r: 3, dmg: 10, kb: 0.8, draw: 'gun', price: 250, gun: { dmg: 14, rate: 0.2, auto: false, spread: 0.01, pellets: 1, range: 3000, mag: 40, reload: 2.4, recoil: 0.03, sever: 0.2, proj: 'nail', speed: 4500 } },
+  flamer: { name: 'Flamethrower', L: 80, m: 9, r: 4, dmg: 10, kb: 0.8, draw: 'gun', price: 3000, gun: { dmg: 3, rate: 0.05, auto: true, spread: 0.07, pellets: 1, range: 1400, mag: 200, reload: 4, recoil: 0.004, sever: 0, proj: 'flame', speed: 1700 } },
+  speargun: { name: 'Speargun', L: 110, m: 2, r: 3, dmg: 12, kb: 0.8, draw: 'gun', price: 300, gun: { dmg: 80, rate: 1.0, auto: false, spread: 0.003, pellets: 1, range: 12000, mag: 1, reload: 3, recoil: 0.05, sever: 0.6, proj: 'spear', speed: 3500 } },
+  machete: { name: 'Machete', L: 60, m: 0.6, r: 3, dmg: 26, cut: 1.35, stab: 0.6, kb: 0.7, price: 25 },
+  fireaxe: { name: 'Fire Axe', L: 90, m: 2.7, r: 6, dmg: 40, cut: 1.3, kb: 1.6, big: true, price: 45 },
+  sledge: { name: 'Sledgehammer', L: 90, m: 4.5, r: 8, dmg: 44, stun: 2.4, kb: 2.6, big: true, price: 35 },
+  crowbar: { name: 'Crowbar', L: 75, m: 1.6, r: 3, dmg: 26, stun: 1.6, stab: 0.6, kb: 1.2, price: 15 },
+  bat: { name: 'Baseball Bat', L: 84, m: 0.9, r: 5, dmg: 26, stun: 1.4, kb: 1.6, price: 30 },
+  chainsaw: { name: 'Chainsaw', L: 80, m: 5, r: 7, dmg: 30, cut: 1.8, kb: 1, big: true, price: 180, saw: true },
+  hockey: { name: 'Hockey Stick', L: 92, m: 0.6, r: 4, dmg: 18, kb: 1, trip: 1, price: 25 },
+  pickaxe: { name: 'Pickaxe', L: 90, m: 2.8, r: 6, dmg: 38, stab: 1.6, kb: 1.4, big: true, price: 35 },
+});
+for (const k of ['pistol', 'pump', 'sawnoff', 'lmg', 'boltrifle', 'lever', 'gl', 'flaregun', 'crossbow', 'longbow', 'taser', 'nailgun', 'flamer', 'speargun', 'machete', 'fireaxe', 'sledge', 'crowbar', 'bat', 'chainsaw', 'hockey', 'pickaxe']) {
+  const w = WEAPONS[k]; w.id = k; w.cut = w.cut || 0; w.stab = w.stab || 0; w.stun = w.stun || 1;
+}
+{
+  const C = hexc, steel = C('#bfc6cc'), blued = C('#33383e'), blk = C('#18191b'), dk = C('#2a2c30'), wood = C('#7a4a26'), wood2 = C('#5e3a1e'), olive = C('#3c4430'), od = C('#4a4f3a'), bore = C('#050505'), brass = C('#d8b060');
+  const orange = C('#ff6a12'), yellow = C('#f2d21b'), red = C('#c8102e'), alu = C('#a8aeb4'), grey = C('#6a6e72');
+  /* a semi-automatic 9 mm: slide, frame, a grip with its magazine, three-dot sights */
+  WP.pistol = [
+    ['b', -2, 17, 3.0, 2.6, blk, 2.7], ['b', -1, 15, 1.6, 2.3, dk, 0.5], ['c', 16.9, 17.05, 0.48, bore, 2.4],
+    ['bb', 1.2, -0.2, -2.2, -11, 3.2, 2.8, dk], ['b', -3.4, -0.6, 0.6, 2.8, blk, -11.3],
+    ['tg', 1.0, -3.2, 4.2, blk], ['tr', 2.2, -2.8, blk],
+    ['b', 2, 4, 0.3, 2.62, dk, 3.4], ['b', 5, 7, 0.3, 2.62, dk, 3.4], ['b', 8, 10, 0.3, 2.62, dk, 3.4],
+    ['b', -1.6, -0.4, 0.5, 0.36, blk, 4.45, 0.46], ['b', -1.6, -0.4, 0.5, 0.36, blk, 4.45, -0.46], ['b', 15.4, 16.2, 0.6, 0.32, blk, 4.45],
+    ['dot', 15.8, 0.1, C('#f0f0f0'), 4.8], ['b', 4, 7, 1.2, 0.3, steel, 2.6, -1.32],
+  ];
+  /* a pump-action: receiver, barrel over the magazine tube, the sliding fore-end, a stock with a recoil pad */
+  WP.pump = [
+    ['b', -6, 18, 5.0, 3.0, blk, 1.6], ['c', 18, 100, 1.05, blk, 2.6], ['c', 99.9, 100.02, 0.85, bore, 2.6], ['c', 18, 80, 1.1, dk, 0.2], ['c', 80, 81.5, 1.3, blk, 0.2],
+    ['b', 30, 52, 3.4, 4.2, dk, 0.4], ['b', 30, 52, 0.5, 4.3, blk, 2.2],
+    ['bb', -6, 0.8, -26, -3.0, 4.2, 3.4, blk], ['bb', -26, -3.0, -40, -5.0, 7.6, 3.6, blk], ['b', -41.4, -40, 8.2, 3.8, C('#101010'), -5.2],
+    ['tg', -1, -3.4, 4.4, blk], ['tr', 0.2, -3.0, blk], ['s', 99.2, 0.42, brass, 3.75], ['b', 0, 8, 1.1, 0.4, steel, 1.6, -1.52],
+  ];
+  /* a sawn-off side-by-side: short barrels, a cut-down pistol grip */
+  WP.sawnoff = [
+    ['c', 8, 38, 1.3, blued, 1.1, -1.3], ['c', 8, 38, 1.3, blued, 1.1, 1.3], ['c', 37.95, 38.02, 1.0, bore, 1.1, -1.3], ['c', 37.95, 38.02, 1.0, bore, 1.1, 1.3], ['b', 37, 38, 1.2, 5.2, C('#8a8e92'), 1.1],
+    ['b', 8, 37.6, 0.6, 1.1, blued, 2.55], ['s', 37.2, 0.42, brass, 3.05],
+    ['b', -6, 8, 4.4, 4.0, C('#6a6058'), 0.4], ['b', 12, 26, 2.4, 3.8, wood, -0.9],
+    ['bb', -6, 0.4, -16, -8, 4.2, 3.6, wood], ['b', -17.5, -15.6, 4.6, 3.6, wood2, -8.4],
+    ['tg', -2, -3.4, 4.4, blued], ['tr', -1.2, -3.0, blk], ['tr', 0.6, -3.0, blk], ['b', -8, -6.6, 1.0, 0.8, blued, 2.6],
+  ];
+  /* a belt-fed light machine gun: box receiver, a carry handle, a heavy barrel with a bipod, a belt box */
+  WP.lmg = [
+    ['b', -8, 26, 7.0, 4.2, blk, 2.4], ['b', -6, 20, 1.4, 4.4, dk, 6.6], ['c', 26, 92, 1.05, blk, 3.0], ['c', 30, 76, 0.55, dk, 1.0], ['c', 92, 101, 1.35, blk, 3.0], ['c', 100.9, 101.02, 0.6, bore, 3.0],
+    ['b', 34, 44, 1.6, 1.6, blk, 6.0], ['b', 4, 18, 1.0, 1.4, blk, 9.4], ['b', 4, 5.4, 3.0, 1.2, blk, 8.0], ['b', 16.6, 18, 3.0, 1.2, blk, 8.0],
+    ['b', 2, 16, 10, 6.4, olive, -6, 2.2], ['b', 3, 15, 0.6, 6.6, od, -1.2, 2.2],
+    ['bb', 1, -1, -1.8, -11, 3.0, 2.6, blk], ['tg', -1, -1.8, 4.6, blk], ['tr', 0.4, -1.4, blk],
+    ['b', -38, -8, 4.2, 3.8, blk, 2.0], ['b', -40, -38, 7.6, 4.0, blk, 0.6],
+    ['seg', [62, 1.8, 1.4], [86, 1.0, 1.2], 0.45, blk], ['seg', [62, 1.8, -1.4], [86, 1.0, -1.2], 0.45, blk],
+    ['seg', [6, 1, -2.4], [9, -3, -4.2], 0.9, brass], ['seg', [9, -3, -4.2], [12, -6, -3.6], 0.9, brass],
+    ['b', -7, -4.6, 1.2, 0.6, blk, 8.0], ['b', -6.4, -5.4, 1.2, 0.26, blk, 8.9], ['b', 89, 90.4, 2.2, 0.34, blk, 5.2],
+  ];
+  /* an old bolt-action service rifle: a full-length wooden stock, the bolt handle, a ladder rear sight */
+  WP.boltrifle = [
+    ['c', -2, 113, 0.9, blued, 2.6], ['c', 112.9, 113.02, 0.42, bore, 2.6], ['b', -10, 14, 3.0, 2.8, blued, 2.6],
+    ['b', -6, 72, 3.6, 3.8, wood, 1.2], ['b', 20, 70, 1.4, 3.0, wood, 3.9],
+    ['bb', -6, 1, -26, -2.5, 4.2, 3.6, wood], ['bb', -26, -2.5, -43, -4.2, 8.2, 3.8, wood], ['b', -44, -43, 8.6, 3.9, blued, -4.4],
+    ['cz', -3, 2.6, 0, -4.8, 0.42, steel], ['s', -3, 0.95, steel, 2.6, -5.2],
+    ['b', 2, 12, 2.6, 2.4, blued, -1.6], ['tg', -2, -3.6, 4.6, blued], ['tr', -0.8, -3.2, blk],
+    ['c', 30, 31.5, 1.6, blued, 1.8], ['c', 60, 61.5, 1.6, blued, 1.8], ['c', 70, 72, 1.5, blued, 1.8],
+    ['b', 16, 22, 1.4, 2.0, blued, 3.8], ['b', 17, 19, 1.2, 0.3, blued, 4.6, 0.7], ['b', 17, 19, 1.2, 0.3, blued, 4.6, -0.7], ['b', 109, 110.6, 1.6, 0.36, blued, 4.0], ['b', 108.6, 111, 1.8, 0.3, blued, 4.2, 0.8], ['b', 108.6, 111, 1.8, 0.3, blued, 4.2, -0.8],
+  ];
+  /* a lever-action carbine: brass-bright receiver, the loop lever, a tube magazine under the barrel */
+  WP.lever = [
+    ['b', -6, 12, 4.4, 2.6, C('#a08048'), 1.6], ['c', 12, 96, 0.85, blued, 2.7], ['c', 95.9, 96.02, 0.4, bore, 2.7], ['c', 12, 86, 0.8, blued, 1.0], ['c', 86, 87, 0.9, steel, 1.0],
+    ['b', 14, 46, 2.6, 3.0, wood, 1.0], ['c', 44, 45.5, 1.2, blued, 1.8],
+    ['bb', -6, 0.6, -24, -2.6, 4.0, 3.4, wood], ['bb', -24, -2.6, -40, -4.4, 8.0, 3.6, wood], ['b', -41, -40, 8.4, 3.6, C('#2a2420'), -4.6],
+    ['tg', -2, -4.6, 9.0, blued], ['tr', 1.0, -2.8, blk], ['b', 20, 23, 1.4, 1.6, blued, 3.9], ['s', 94, 0.35, brass, 3.75],
+  ];
+  /* a 40 mm single-shot launcher: a fat break-open barrel, a ladder sight, a wooden stock */
+  WP.gl = [
+    ['c', 2, 36, 2.4, olive, 2.4], ['c', 35.9, 36.02, 2.05, bore, 2.4], ['b', -5, 4, 4.4, 3.6, blk, 1.6], ['b', 8, 30, 2.6, 4.6, wood, -0.4],
+    ['bb', -4, 0.6, -24, -3, 5.0, 3.8, wood], ['bb', -24, -3, -38, -4.4, 9, 3.9, wood], ['b', -39.4, -38, 9.4, 4.0, C('#202020'), -4.8],
+    ['tg', -2, -3.4, 4.8, blk], ['tr', -0.6, -3.0, blk], ['b', 12, 18, 3.6, 2.2, blk, 5.4], ['b', 13, 17, 0.4, 2.0, blk, 7.2], ['b', 33, 34, 1.2, 0.4, blk, 5.2],
+  ];
+  /* an orange flare pistol: fat barrel, a big hammer */
+  WP.flaregun = [
+    ['c', 3, 21, 1.75, orange, 2.4], ['c', 20.9, 21.02, 1.35, bore, 2.4], ['b', -3, 4, 3.6, 2.8, orange, 1.8], ['b', -4, -2, 1.8, 1.2, blk, 4.2],
+    ['bb', 1, 0, -3, -10, 3.6, 2.8, orange], ['tg', 0.4, -3, 4.0, orange], ['tr', 1.6, -2.6, blk], ['b', 18, 19, 0.8, 0.4, blk, 4.3],
+  ];
+  /* a crossbow: a stock rail, a short prod across the front, the string and a bolt on the rail */
+  WP.crossbow = [
+    ['b', -6, 62, 2.6, 3.0, blk, 2.0], ['b', 44, 62, 1.0, 3.4, dk, 3.6], ['b', 10, 30, 4.2, 3.4, dk, 1.4],
+    ['bb', -6, 1, -26, -3, 4.2, 3.4, blk], ['bb', -26, -3, -36, -4, 7.6, 3.6, blk], ['bb', 0, 0, -3, -10, 3.0, 2.6, blk], ['tg', -1, -2.6, 4.4, blk], ['tr', 0.2, -2.2, blk],
+    ['seg', [58, 2.4, 0], [56, 2.4, 18], 1.1, blk, 0.8], ['seg', [56, 2.4, 18], [52, 2.4, 33], 0.8, blk, 0.5], ['seg', [58, 2.4, 0], [56, 2.4, -18], 1.1, blk, 0.8], ['seg', [56, 2.4, -18], [52, 2.4, -33], 0.8, blk, 0.5],
+    ['seg', [52, 2.6, 33], [14, 3.6, 0], 0.18, C('#d8d0c0')], ['seg', [52, 2.6, -33], [14, 3.6, 0], 0.18, C('#d8d0c0')],
+    ['c', 14, 54, 0.42, alu, 3.8], ['k', 54, 58, 1.0, 1.0, steel, 3.8], ['b', 14, 18, 1.4, 0.1, red, 3.8, 0.6], ['b', 14, 18, 1.4, 0.1, red, 3.8, -0.6],
+    ['seg', [62, 0, -4], [66, -2, 0], 0.5, blk], ['seg', [66, -2, 0], [62, 0, 4], 0.5, blk],
+    ['tube', 4, 12, 1.6, 1.4, blk, 6.4], ['b', 5, 11, 1.6, 1.4, blk, 5.0], ['dot', 11.2, 0.12, C('#ff2020'), 6.4],
+  ];
+  /* a longbow held like you'd aim it: the stave bends either side of your hand, the string drawn back to the arrow's nock */
+  { const pts = []; for (let k = 0; k <= 10; k++) { const t = -1 + k / 5, y = t * 90, x = 8 - Math.abs(t) ** 2 * 10; pts.push([x, y, 0]); }
+    WP.longbow = [];
+    for (let k = 0; k < 10; k++) WP.longbow.push(['seg', pts[k], pts[k + 1], 1.4 - Math.abs(k - 4.5) * 0.14, wood, 1.4 - Math.abs(k + 1 - 4.5) * 0.14]);
+    WP.longbow.push(['seg', pts[0], [-58, 0, 0], 0.15, C('#e8e0d0')], ['seg', pts[10], [-58, 0, 0], 0.15, C('#e8e0d0')], ['c', -60, 18, 0.4, C('#c8a060'), 0, 1.2], ['k', 18, 23, 1.0, 1.0, steel, 0, 1.2], ['b', 4, 12, 3.6, 2.2, C('#3a2a1a'), 0], ['b', -58, -50, 2.4, 0.1, red, 1.0, 1.2], ['b', -58, -50, 2.4, 0.1, C('#f0f0f0'), -1.0, 1.2]);
+  }
+  /* a stun gun: yellow body, a black cartridge at the front, a laser */
+  WP.taser = [
+    ['b', -2, 14, 3.4, 2.6, yellow, 2.6], ['b', 12, 17, 3.2, 2.8, blk, 2.6], ['b', 16.9, 17.1, 0.8, 0.8, C('#20a0ff'), 3.2], ['b', 16.9, 17.1, 0.8, 0.8, C('#20a0ff'), 1.8],
+    ['bb', 1, 0, -2.5, -10, 3.2, 2.8, blk], ['tg', 0.8, -2.8, 4.0, blk], ['tr', 2.0, -2.4, blk], ['dot', 14.8, 0.3, C('#ff2020'), 0.6], ['b', -1, 2, 0.4, 2.0, blk, 4.4],
+  ];
+  /* a framing nail gun: the motor housing, a long nose, a strip of nails, a yellow handle */
+  WP.nailgun = [
+    ['e', 8, 10, 5.0, 3.6, dk, 4.0], ['b', 16, 34, 2.6, 2.6, blk, -2.0], ['b', 30, 35, 4.0, 3.2, grey, -4.5],
+    ['bb', 30, -5.0, 4, -11, 2.6, 1.8, grey], ['bb', 30, -5.2, 4, -11.2, 0.4, 2.0, steel],
+    ['bb', 4, 2, -6, -2, 3.4, 3.2, yellow], ['bb', -6, -2, 4, -10.4, 3.0, 3.0, yellow], ['tg', 2, -1.6, 4.2, blk], ['tr', 3.2, -1.2, blk],
+  ];
+  /* a hand-held flamethrower: a steel wand with a pilot light, a fuel canister under it, two grips */
+  WP.flamer = [
+    ['c', -10, 74, 1.6, steel, 2.0], ['cc', 74, 80, 1.6, 2.2, dk, 2.0], ['c', 79.9, 80.02, 1.2, bore, 2.0], ['dot', 80.1, 0.6, C('#4080ff'), 3.4], ['c', 70, 80, 0.3, steel, 3.4],
+    ['c', -6, 42, 4.6, red, -6.2], ['cc', 42, 48, 4.6, 2.0, red, -6.2], ['c', 48, 51, 1.0, steel, -6.2],
+    ['bb', 0, 0.4, -3, -10, 3.2, 2.8, blk], ['tg', 0, -2.2, 4.4, blk], ['tr', 1.2, -1.8, blk], ['b', 38, 42, 9, 2.8, blk, -3.4],
+    ['b', -18, -10, 4.2, 3.6, blk, 2.0],
+  ];
+  /* a band-powered speargun: an alloy barrel, the rubbers stretched back to the spear's notch, a pistol grip */
+  WP.speargun = [
+    ['c', -8, 104, 1.3, alu, 2.0], ['b', 100, 108, 3.6, 3.4, blk, 2.6], ['c', -12, -8, 1.8, blk, 2.0],
+    ['c', -6, 122, 0.4, steel, 3.8], ['k', 122, 128, 0.9, 0.9, steel, 3.8], ['b', 118, 121, 1.8, 0.2, steel, 4.4],
+    ['seg', [104, 3.2, 2.2], [40, 4.0, 0.4], 0.55, C('#202020')], ['seg', [104, 3.2, -2.2], [40, 4.0, -0.4], 0.55, C('#202020')], ['c', 39, 41, 0.6, steel, 4.2],
+    ['bb', 0, 0.6, -4, -10.5, 3.4, 3.0, blk], ['tg', 0, -1.8, 4.4, blk], ['tr', 1.2, -1.4, blk],
+  ];
+  /* melee: x along the tool from the hand, y the edge direction, z the flat */
+  WP.machete = [['c', -12, 2, 1.6, blk], ['b', 2, 4, 3.6, 1.8, dk, 0.4], ['b', 4, 50, 5.2, 0.55, steel, 0.6], ['k', 50, 60, 5.2, 0.55, steel, 1.4], ['b', 4, 52, 0.6, 0.65, C('#e8ecf0'), 3.1]];
+  WP.fireaxe = [['c', -8, 82, 1.8, red], ['c', -8, 6, 1.9, blk], ['b', 76, 90, 14, 2.4, red, 7], ['b', 73, 93, 3.2, 0.9, steel, 15.2], ['bb', 83, -1, 81, -16, 3.2, 2.4, red], ['bb', 81, -15, 80.6, -18, 1.4, 1.2, steel]];
+  WP.sledge = [['c', -8, 82, 1.9, C('#a07040')], ['c', -8, 8, 2.0, blk], ['b', 78, 90, 22, 9, dk], ['b', 77.6, 90.4, 1, 9.2, steel, 10.8], ['b', 77.6, 90.4, 1, 9.2, steel, -10.8]];
+  WP.crowbar = [['c', -6, 66, 1.2, red], ['bb', 66, 0, 71, 3, 2.2, 2.2, red], ['bb', 71, 3, 72, 8, 2.2, 2.2, red], ['bb', 72, 8, 70, 11, 2.2, 1.6, red], ['b', -9, -6, 2.4, 0.9, red, 0.3], ['b', 69, 72, 0.6, 0.3, dk, 11.2]];
+  WP.bat = [['c', -4, -2, 2.2, wood], ['cc', -2, 30, 1.3, 1.7, C('#c8a070')], ['cc', 30, 80, 1.7, 3.3, C('#c8a070')], ['c', 80, 84, 3.2, C('#c8a070')], ['c', -2, 14, 1.42, blk]];
+  WP.chainsaw = [
+    ['b', -8, 26, 16, 13, orange, 3], ['b', -8, 4, 4, 13.2, dk, 12.5], ['e', 8, 8, 6, 5, C('#e8e8e8'), 6, -4],
+    ['seg', [-8, 6, 0], [-22, 6, 0], 1.6, blk], ['seg', [-22, 6, 0], [-20, 13, 0], 1.6, blk], ['seg', [-20, 13, 0], [-6, 13, 0], 1.6, blk],
+    ['seg', [6, -6, 8], [6, 14, 8], 1.4, blk], ['seg', [6, 14, 8], [6, 14, -8], 1.4, blk],
+    ['b', 26, 76, 6, 0.8, steel, 0], ['cz', 76, 0, -0.4, 0.4, 3.0, steel], ['b', 26, 78, 7.2, 0.5, dk, 0], ['b', 24, 28, 7.6, 2.4, dk, 0],
+  ];
+  WP.hockey = [['b', -2, 80, 3.0, 2.2, C('#203a6a')], ['b', -2, 20, 3.2, 2.4, blk], ['bb', 80, 0, 87, -3, 3.0, 2.2, C('#203a6a')], ['bb', 87, -3, 91, -9, 3.4, 2.2, C('#203a6a')], ['bb', 91, -9, 90, -13, 3.4, 2.2, yellow]];
+  WP.pickaxe = [['c', -6, 84, 1.9, C('#a07040')], ['c', -6, 6, 2.0, blk], ['b', 80, 88, 6, 4.2, dk], ['bb', 84, 2, 82, 26, 3.2, 3, steel], ['bb', 82, 26, 79, 30, 1.6, 2, steel], ['bb', 84, -2, 82, -20, 3.8, 3, steel], ['b', 80, 84, 1, 4.6, steel, -21]];
+}
+Object.assign(SIGHTS, {
+  pistol: { grip: [-0.8, -5], eye: [-36, 4.7], off: [-1.6, -7.2, 2.4], zoom: 0.82, time: 0.13, kind: 'iron' },
+  pump: { grip: [-8, -2.2], eye: [-38, 3.8], off: [40, -0.8, 0], zoom: 0.8, time: 0.22, kind: 'bead' },
+  sawnoff: { grip: [-9, -3.2], eye: [-34, 3.1], off: [18, -2.2, 0], zoom: 0.85, time: 0.15, kind: 'bead' },
+  lmg: { grip: [0.6, -5], eye: [-30, 9.1], off: [44, -0.6, 0], zoom: 0.7, time: 0.3, kind: 'iron' },
+  boltrifle: { grip: [-6, -2.4], eye: [-30, 4.7], off: [34, 0.2, 0], zoom: 0.62, time: 0.26, kind: 'iron' },
+  lever: { grip: [-5, -1.8], eye: [-32, 4.2], off: [30, -0.4, 0], zoom: 0.7, time: 0.2, kind: 'iron' },
+  gl: { grip: [-6, -2.6], eye: [-28, 7.4], off: [20, -1.8, 0], zoom: 0.75, time: 0.22, kind: 'iron' },
+  flaregun: { grip: [-1, -5], eye: [-36, 4.6], off: [-1.6, -7.2, 2.4], zoom: 0.85, time: 0.13, kind: 'iron' },
+  crossbow: { grip: [-1.4, -5], eye: [-28, 6.4], off: [22, -0.2, 0], zoom: 0.7, time: 0.25, kind: 'dot' },
+  longbow: { grip: [8, 0], eye: [-62, 2.4], off: [-58, 0, 0], zoom: 0.8, time: 0.4, kind: 'iron' },
+  taser: { grip: [-0.8, -5], eye: [-36, 4.7], off: [-1.6, -7.2, 2.4], zoom: 0.85, time: 0.13, kind: 'iron' },
+  nailgun: { grip: [-1, -6], eye: [-34, 8.4], off: [8, 6, 2], zoom: 0.85, time: 0.15, kind: 'iron' },
+  flamer: { grip: [-1.4, -5], eye: [-30, 6], off: [40, -5, 0], zoom: 0.85, time: 0.2, kind: 'iron' },
+  speargun: { grip: [-1.8, -5], eye: [-30, 5.4], off: [44, 0.4, 0], zoom: 0.8, time: 0.2, kind: 'iron' },
+});
+/* the same grip shift the built-in guns get (16b_guns.js) */
+for (const k of ['pistol', 'pump', 'sawnoff', 'lmg', 'boltrifle', 'lever', 'gl', 'flaregun', 'crossbow', 'longbow', 'taser', 'nailgun', 'flamer', 'speargun']) { const S = SIGHTS[k], [gx, gy] = S.grip; S.eye = [S.eye[0] - gx, S.eye[1] - gy]; S.off = [S.off[0] - gx, S.off[1] - gy, S.off[2]]; }
+
+/* ---------- things that fly: grenades, flares, bolts, arrows, nails, spears and gouts of flame ---------- */
+const Proj = {
+  list: [],
+  KIND: {
+    grenade: { g: 981, drag: 0.02, life: 9, r: 3.2 },
+    flare: { g: 260, drag: 0.25, life: 14, r: 2 },
+    bolt: { g: 400, drag: 0.01, life: 30, r: 0.6, len: 40, stick: true },
+    arrow: { g: 700, drag: 0.02, life: 30, r: 0.5, len: 76, stick: true },
+    spear: { g: 900, drag: 0.15, life: 30, r: 0.5, len: 130, stick: true },
+    nail: { g: 600, drag: 0.05, life: 20, r: 0.25, len: 9, stick: true },
+    flame: { g: -120, drag: 2.2, life: 0.75, r: 18 },
+  },
+  launch(owner, W, x, y, z, dx, dy, dz) {
+    const G = W.gun, K = this.KIND[G.proj], sp = G.speed || 5000;
+    const p = { kind: G.proj, K, W, owner, x, y, z, x0: x, y0: y, z0: z, vx: dx * sp, vy: dy * sp, vz: dz * sp, t: 0 };
+    if (G.proj === 'flame') { const v = sp * rand(0.8, 1.15); p.vx = dx * v + rand(-60, 60); p.vy = dy * v + rand(-60, 60); p.vz = dz * v + rand(-40, 60); }
+    if (owner && owner.inCar) { const c = owner.inCar; p.vx += c.vx; p.vy += c.vy; }
+    this.list.push(p);
+    if (this.list.length > 400) this.list.shift();
+    return p;
+  },
+  step(h) {
+    for (const p of this.list) {
+      p.t += h;
+      if (p.t > p.K.life) { if (p.kind === 'grenade' && !p.done) this.boom(p); p.dead = true; continue; }
+      if (p.stuck) { if (p.f) { const J = p.f.J; if (J && p.seg) { const a = p.seg.a * 3, b = p.seg.b * 3; p.x = J[a] + (J[b] - J[a]) * p.st; p.y = J[a + 1] + (J[b + 1] - J[a + 1]) * p.st; p.z = J[a + 2] + (J[b + 2] - J[a + 2]) * p.st; } } continue; }
+      const K = p.K;
+      p.vz -= K.g * h; const d = Math.exp(-K.drag * h); p.vx *= d; p.vy *= d; p.vz *= d;
+      const sp = Math.hypot(p.vx, p.vy, p.vz), stepL = sp * h;
+      if (stepL < 1e-3) { p.dead = true; continue; }
+      const dx = p.vx / sp, dy = p.vy / sp, dz = p.vz / sp;
+      let hit = Guns.trace(p.x, p.y, p.z, dx, dy, dz, stepL + 4, p.owner, p.owner && p.owner.inCar);
+      if (p.kind === 'flame' && hit.kind !== 'none') { this.burn(p, hit); continue; }
+      if (hit.kind === 'none' || hit.t > stepL) { p.x += p.vx * h; p.y += p.vy * h; p.z += p.vz * h; if (p.kind === 'flare' && chance(h * 30)) FX.smoke(p.x, p.y, p.z, 1, 0.1, 24); continue; }
+      p.x = hit.x - dx * 2; p.y = hit.y - dy * 2; p.z = hit.z - dz * 2;
+      this.impact(p, hit, dx, dy, dz, sp);
+    }
+    if (this.list.some((p) => p.dead)) this.list = this.list.filter((p) => !p.dead);
+  },
+  impact(p, hit, dx, dy, dz, sp) {
+    const W = p.W, G = W.gun, by = p.owner;
+    if (p.kind === 'grenade') { if (Math.hypot(p.x - p.x0, p.y - p.y0, p.z - p.z0) < 250 && hit.kind === 'world') { p.vx *= -0.3; p.vy *= -0.3; p.vz = Math.abs(p.vz) * 0.3; return; } this.boom(p); p.dead = true; return; }
+    if (p.kind === 'flare') {
+      if (hit.kind === 'fighter') { hit.f.burn = Math.max(hit.f.burn || 0, 3.5); hit.f.takeHit({ dmg: 8, type: 'blunt', part: hit.S.part, from: by, weapon: W, x: hit.x, y: hit.y, z: hit.z, dx, dy, dz, speed: sp, imp: 200, cause: 'fire' }); }
+      if (hit.kind === 'car') hit.c.damage(10, by);
+      if (hit.kind === 'world' && typeof Fire !== 'undefined') { const b = Fire.boxAt && Fire.boxAt(hit.x, hit.y); if (b && chance(0.6)) Fire.igniteBld(b, 0.12, 'a flare'); else Fire.ignite(hit.x, hit.y, 0.7); }
+      /* it lies there fizzing */
+      p.vx *= -0.15; p.vy *= -0.15; p.vz = 0; p.K = Object.assign({}, p.K, { g: 981, drag: 3 }); p.ground = true; return;
+    }
+    /* sharp things: hurt, then stick in whatever they hit */
+    if (hit.kind === 'fighter') {
+      const f = hit.f, part = hit.S.part, mul = part === 'head' ? 2.4 : part === 'torso' ? 1 : 0.65, dmg = G.dmg * mul * Math.min(1.2, sp / (G.speed || 5000) + 0.3);
+      const was = f.state !== 'dead';
+      f.takeHit({ dmg, type: 'stab', part, seg: hit.S.seg, t: hit.segT, from: by, weapon: W, x: hit.x, y: hit.y, z: hit.z, dx, dy, dz, speed: sp, imp: dmg * (p.kind === 'spear' ? 22 : 10), cause: 'stab' });
+      FX.blood(hit.x, hit.y, hit.z, dx * 0.6, dy * 0.6, 0.2, 4 + Math.round(dmg * 0.2), 1);
+      if (nearCam(hit.x, hit.y, 2500)) sfx('hitBlood', { vol: 0.5, gap: 0.04 });
+      if (was && by) Game.onHit(by, f, dmg, 'stab', part);
+      if (by && by.isPlayer && was && Settings.dmgNums) FX.text(hit.x, hit.y, hit.z + 25, String(Math.round(dmg)), part === 'head' ? '#ffd23f' : '#ffffff', 14 + Math.min(12, dmg * 0.2));
+      p.stuck = true; p.f = f; p.seg = SEGS.find((s) => s === hit.S) || hit.S; p.st = hit.segT ?? 0.5; p.dir = [dx, dy, dz];
+      if (p.kind === 'spear' && f.upright && was) f.knockDown(dx * 400, dy * 400);
+      return;
+    }
+    if (hit.kind === 'car') { hit.c.damage(G.dmg * 0.15, by); FX.spark(hit.x, hit.y, hit.z, 3); sfx('hitClang', { vol: 0.3, rate: 1.6, gap: 0.03 }); p.dead = true; return; }
+    if (hit.kind === 'world') { p.stuck = true; p.dir = [dx, dy, dz]; FX.dust(hit.x, hit.y, hit.z, 1); if (nearCam(hit.x, hit.y, 2000)) sfx('hitBlunt', { vol: 0.25, rate: 1.8, gap: 0.03 }); }
+  },
+  /* a 40 mm grenade: a small explosion with fragments */
+  boom(p) {
+    p.done = true;
+    if (typeof FX.explosion === 'function') FX.explosion(p.x, p.y, p.z, 0.6); else FX.spark(p.x, p.y, p.z, 20);
+    Guns.blast(p.x, p.y, p.z, 650, 85, p.owner, null, true); Cam.shake(Math.max(0, 0.6 - Cam.dist(p.x, p.y, p.z) / 6000));
+    rawSfx('boom', clamp(1.2 - Cam.dist(p.x, p.y, p.z) / 9000, 0.15, 1), 0.9);
+    if (p.owner && p.owner.isPlayer) Game.crime(p.owner, 2, p.x, p.y, true);
+  },
+  /* a gout of burning fuel sets alight whoever and whatever it touches */
+  burn(p, hit) {
+    p.dead = true;
+    if (hit.kind === 'fighter') { const f = hit.f; f.burn = Math.max(f.burn || 0, rand(3.5, 5)); f.burnT = f.burnT || 0; if (p.owner && p.owner.isPlayer && f.state !== 'dead' && !f._flamed) { f._flamed = true; Game.onHit(p.owner, f, 5, 'fire', 'torso'); } }
+    else if (hit.kind === 'car') { hit.c.damage(1.5, p.owner); if (chance(0.05)) hit.c.fireT = Math.max(hit.c.fireT || 0, 6); }
+    else if (hit.kind === 'world' && typeof Fire !== 'undefined') { const b = Fire.boxAt && Fire.boxAt(hit.x, hit.y); if (b && chance(0.12)) Fire.igniteBld(b, 0.05, 'a flamethrower'); else if (chance(0.3)) Fire.ignite(hit.x, hit.y, 0.55); }
+  },
+  /* a stun gun: two darts on wires; whoever they hit drops, twitching */
+  taser(owner, W, ox, oy, oz, dx, dy, dz) {
+    const hit = Guns.trace(ox, oy, oz, dx, dy, dz, W.gun.range, owner, owner && owner.inCar);
+    this.wires = { x0: ox, y0: oy, z0: oz - 10, x1: hit.x, y1: hit.y, z1: hit.z, t: 0.9 };
+    sfx('uiClick', { vol: 0.8, rate: 2.2 });
+    if (hit.kind === 'fighter') {
+      const f = hit.f; f.takeHit({ dmg: W.gun.dmg, type: 'blunt', part: hit.S.part, from: owner, weapon: W, x: hit.x, y: hit.y, z: hit.z, dx, dy, dz, speed: 100, imp: 0, cause: 'blunt' });
+      if (f.upright) f.knockDown(dx * 60, dy * 60); f.downDur = Math.max(f.downDur || 0, 5); f.t.dazed = 5; f.tased = 5;
+      if (nearCam(f.x, f.y, 3000)) { FX.text(f.x, f.y, f.bz + 150, pick(['TASED', 'ZAPPED', 'DOWN, TWITCHING']), '#9ad0ff', 16); sfx('hitSwoosh', { vol: 0.5, rate: 2.4 }); }
+      if (owner && owner.isPlayer) Game.crime(owner, 1, f.x, f.y);
+    }
+  },
+  gather() {
+    for (const p of this.list) {
+      if (!nearCam(p.x, p.y, 9000)) continue;
+      const v = p.stuck ? p.dir : (() => { const s = Math.hypot(p.vx, p.vy, p.vz) || 1; return [p.vx / s, p.vy / s, p.vz / s]; })();
+      if (p.K.len) {
+        const L = p.K.len, back = [p.x - v[0] * L, p.y - v[1] * L, p.z - v[2] * L], deep = p.stuck ? (p.kind === 'spear' ? 20 : 8) : 0, tip = [p.x + v[0] * deep * 0.1, p.y + v[1] * deep * 0.1, p.z + v[2] * deep * 0.1];
+        const col = p.kind === 'nail' ? hexc('#b8bcc0') : p.kind === 'spear' ? hexc('#c8ccd0') : p.kind === 'bolt' ? hexc('#a8aeb4') : hexc('#c8a060');
+        INST.cylAB(back[0] + v[0] * deep, back[1] + v[1] * deep, back[2] + v[2] * deep, tip[0], tip[1], tip[2], p.K.r, col);
+        if (p.kind === 'arrow' || p.kind === 'bolt') INST.cylAB(back[0] + v[0] * deep, back[1] + v[1] * deep, back[2] + v[2] * deep, back[0] + v[0] * (deep + 8), back[1] + v[1] * (deep + 8), back[2] + v[2] * (deep + 8), 1.6, hexc(p.kind === 'arrow' ? '#e8e0d0' : '#c8102e'));
+      } else if (p.kind === 'grenade') INST.sphere(p.x, p.y, p.z, 2.4, hexc('#4a5a3a'));
+      else if (p.kind === 'flare') { INST.sphere(p.x, p.y, p.z, 2, hexc('#ff4020'), EXT(255, 255)); PQ.part(p.x, p.y, p.z, 120 + Math.random() * 40, 0, 0, 0, 0, rgba(255, 60, 40, 220), TEX.L.glow, 1); }
+      else if (p.kind === 'flame') { const k = p.t / p.K.life, s = 20 + k * 120; PQ.part(p.x, p.y, p.z, s, p.vx * 0.02, p.vy * 0.02, p.vz * 0.02, 0, rgba(255, 140 - k * 80, 40, 230 * (1 - k * 0.6)), TEX.L.glow, 1); if (k > 0.5 && chance(0.2)) FX.smoke(p.x, p.y, p.z, 1, 0.1, 30); }
+    }
+    const w = this.wires; if (w && w.t > 0) { w.t -= 1 / 60; for (const o of [-3, 3]) INST.cylAB(w.x0, w.y0 + o, w.z0, w.x1, w.y1, w.z1 + o, 0.12, hexc('#d0d4d8')); }
+  },
+};
+{
+  /* the player's trigger: projectile weapons launch, the stun gun zaps; everything else is a bullet as before */
+  const _fire = Guns.fire;
+  Guns.fire = function (shooter, ox, oy, oz, dx, dy, dz, G, opt = {}) {
+    const W = opt.weapon;
+    if (W && W.gun && (W.gun.proj || W.gun.taser)) {
+      if (W.gun.taser) { Proj.taser(shooter, W, ox, oy, oz, dx, dy, dz); return; }
+      const sp = (G.spread || 0) + (opt.extraSpread || 0) * (W.gun.proj === 'flame' ? 0.3 : 1);
+      let ax = dx + rand(-sp, sp), ay = dy + rand(-sp, sp), az = dz + rand(-sp, sp) * 0.7; const al = Math.hypot(ax, ay, az) || 1; ax /= al; ay /= al; az /= al;
+      Proj.launch(shooter, W, ox + ax * 40, oy + ay * 40, oz + az * 40, ax, ay, az);
+      const pk = W.gun.proj;
+      if (pk === 'flame') { if (!Proj.roarT || Game.realTime > Proj.roarT) { Proj.roarT = Game.realTime + 0.25; sfx('hitSwoosh', { vol: 0.5, rate: 0.35 }); } }
+      else if (pk === 'arrow' || pk === 'bolt' || pk === 'spear') sfx('hitSwoosh', { vol: 0.7, rate: pk === 'bolt' ? 1.4 : 0.9 });
+      else if (pk === 'nail') sfx('hitClang', { vol: 0.5, rate: 2.4, gap: 0.02 });
+      else if (pk === 'flare') { sfx('hitGun', { vol: 0.6, rate: 1.6 }); Game.gunshot(shooter, ox, oy); }
+      else if (pk === 'grenade') { sfx('hitBlunt', { vol: 1, rate: 0.6 }); Game.gunshot(shooter, ox, oy); }
+      return;
+    }
+    return _fire.call(this, shooter, ox, oy, oz, dx, dy, dz, G, opt);
+  };
+  const _step = Game.step;
+  Game.step = function (h) { _step.call(this, h); if (Proj.list.length) Proj.step(h); };
+  const _gather = Scene.gather;
+  Scene.gather = function (dt) { _gather.call(this, dt); if (Game.mode !== 'menu') Proj.gather(dt); };
+  const _reset = Game.resetWorld;
+  Game.resetWorld = function (...a) { Proj.list.length = 0; return _reset.apply(this, a); };
+}
+/* tased people lie still and twitch until it wears off */
+{
+  const _think = Brain.prototype.think;
+  Brain.prototype.think = function (...a) { const f = this.f; if (f && f.tased > 0) { f.tased -= a[0] || 1 / 30; if (f.upright && f.tased > 0.5) f.knockDown(0, 0); } return _think.apply(this, a); };
+}
+/* the shops stock them */
+SHOP_ITEMS.pawn.push(['w:pistol', 'Service Pistol (serial number filed off)', 300], ['w:sawnoff', 'Sawn-Off Shotgun', 350], ['w:lever', 'Lever-Action Rifle (cowboy film prop, apparently)', 500], ['w:boltrifle', 'Old Bolt-Action Rifle (grandad’s)', 600]);
+SHOP_ITEMS.sports.push(['w:bat', 'Baseball bat', 30], ['w:hockey', 'Hockey stick', 25], ['w:longbow', 'Longbow (archery club)', 200], ['w:crossbow', 'Crossbow', 450], ['w:speargun', 'Speargun', 300]);
+SHOP_ITEMS.diy.push(['w:crowbar', 'Crowbar', 15], ['w:sledge', 'Sledgehammer', 35], ['w:machete', 'Machete (for brambles)', 25], ['w:pickaxe', 'Pickaxe', 35], ['w:fireaxe', 'Fire axe', 45], ['w:nailgun', 'Nail gun', 250], ['w:chainsaw', 'Chainsaw', 180]);
+SHOP_ITEMS.garage.push(['w:pump', 'Pump-Action Shotgun (for the foxes)', 550], ['w:flaregun', 'Flare gun', 60]);
+
+/* ---- 24zq_places.js ---- */
+/* ================= Where the new vehicles and weapons live =================
+   The airfield gets an airliner, an airlifter, a club monoplane, a wartime fighter and three helicopters; the army a
+   lorry and an 8x8; the pier a trawler, a lifeboat and a narrowboat; the bay a yacht and the island ferry; the beach a
+   hovercraft; the boating lake swan pedalos and rowing boats; the hospital an air ambulance; the farm a quad bike;
+   the prom a couple of mobility scooters. Weapons lie about where you'd expect to find them. */
+{
+  const _init = Fleet.init;
+  Fleet.init = function () {
+    _init.call(this);
+    const M = MPC, add = (type, x, y, yaw, col) => this.specs.push({ type, x: x * M, y: y * M, yaw, col, c: null });
+    /* RAF Muddleton: the apron and its helicopter line */
+    add('airliner', 1722, 330, 0); add('airlifter', 1722, 410, 0); add('lightplane', 1620, 582, 0); add('warbird', 1662, 590, 0);
+    add('attackheli', 1612, 262, 0); add('armyheli', 1612, 300, 0); add('policeheli', 1612, 340, 0);
+    add('armytruck', 1517, 300, Math.PI / 2); add('apc', 1517, 380, Math.PI / 2);
+    /* the pier and the bay */
+    add('trawler', 730, 1040, Math.PI / 2); add('lifeboat', 670, 1000, Math.PI / 2); add('narrowboat', 640, 1050, Math.PI / 2);
+    add('yacht', 850, 1080, 0.3); add('ferry', 1250, 1200, 0); add('hovercraft', 900, 936, Math.PI / 2);
+    /* the boating lake in the park */
+    add('pedalo', 172, 600, 0.2, '#f6f6f2'); add('pedalo', 178, 612, 0.5, '#f6f6f2'); add('pedalo', 186, 598, -0.3, '#f6f6f2');
+    add('rowboat', 236, 598, 2.6); add('rowboat', 244, 606, 2.9);
+    /* the hospital's helicopter, a quad at the farm, mobility scooters on the prom */
+    add('airambulance', 330, 862, 0); add('quad', 396, 80, 0.4); add('mobility', 520, 904, 0); add('mobility', 528, 904, 0, '#2a5ab0');
+  };
+}
+/* ---------- weapons left lying about ---------- */
+const STASH = [
+  ['flaregun', 699, 1004, 'the pier, by the lifeboat'], ['speargun', 699, 1016, 'the pier, by the trawler'], ['chainsaw', 322, 92, 'the farm'], ['pickaxe', 300, 100, 'the farm'],
+  ['fireaxe', 1648, 610, 'the airfield fire point'], ['lmg', 1520, 330, 'the army lorry'], ['gl', 1522, 392, 'the armoured vehicle'], ['flamer', 1600, 620, 'the airfield'],
+  ['crowbar', 795, 294, 'the scrapyard'], ['sledge', 800, 300, 'the scrapyard'], ['nailgun', 755, 255, 'the brewery yard'], ['bat', 316, 620, 'the park'], ['hockey', 300, 624, 'the park'],
+  ['longbow', 122, 500, 'the bandstand'], ['crossbow', 1150, 860, 'the caravan park'], ['taser', 446, 506, 'the police station steps'], ['machete', 864, 104, 'the allotments'],
+];
+const Stash = {
+  placed: false,
+  place() {
+    if (this.placed) return; this.placed = true;
+    for (const [id, x, y] of STASH) { if (!WEAPONS[id]) continue; const it = Items.place(id, x * MPC, y * MPC, rand(0, TAU), { keep: true, glint: true }); it.stash = id; }
+  },
+};
+{
+  const _reset = Game.resetWorld;
+  Game.resetWorld = function (...a) { Stash.placed = false; const r = _reset.apply(this, a); try { Stash.place(); } catch (e) { console.error('stash', e); } return r; };
 }
 
 /* ---- 25_main.js ---- */
