@@ -411,6 +411,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </section>
 <style>
+#arriveOv{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(30,52,90,.92),rgba(6,8,14,.97));pointer-events:all}#arriveOv.on{display:flex}#arriveOv .ao-box{width:min(420px,86vw);text-align:center;color:#eef2f8;font:600 15px/1.4 system-ui,sans-serif}#arriveOv .ao-t{font-size:26px;font-weight:800;margin-bottom:6px}#arriveOv .ao-s{opacity:.8;margin-bottom:14px}#arriveOv .ao-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}#arriveOv .ao-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fb2ff,#e8f0ff);transition:width .2s}
 #globeScreen{z-index:11;background:rgba(6,8,12,.96);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:12px;align-items:stretch}
 #globeScreen.on{display:flex}
 .globe-wrap{flex:1;position:relative;min-height:0}
@@ -2775,14 +2776,15 @@ const CURTAINS = ['rgba(200,180,140,0.7)', 'rgba(160,60,60,0.6)', 'rgba(220,220,
 /* ================= static mesh building (chunked) ================= */
 class MB {
   constructor() {
-    this.cap = 2048; this.buf = new ArrayBuffer(this.cap * 32); this.view();
-    this.nv = 0; this.icap = 4096; this.ib = new Uint32Array(this.icap); this.ni = 0;
+    this.cap = 256; this.buf = new ArrayBuffer(this.cap * 32); this.view();
+    this.nv = 0; this.icap = 512; this.ib = new Uint32Array(this.icap); this.ni = 0;
     this.bb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   }
   view() { this.f = new Float32Array(this.buf); this.i8 = new Int8Array(this.buf); this.u8 = new Uint8Array(this.buf); this.u32 = new Uint32Array(this.buf); }
   grow(nv, ni) {
-    if (this.nv + nv > this.cap) { while (this.nv + nv > this.cap) this.cap *= 2; const nb = new ArrayBuffer(this.cap * 32); new Uint8Array(nb).set(this.u8); this.buf = nb; this.view(); }
-    if (this.ni + ni > this.icap) { while (this.ni + ni > this.icap) this.icap *= 2; const n = new Uint32Array(this.icap); n.set(this.ib); this.ib = n; }
+    /* grow by half, not double: a 2.4 km window abroad holds hundreds of these at once */
+    if (this.nv + nv > this.cap) { while (this.nv + nv > this.cap) this.cap = Math.ceil(this.cap * 1.5); const nb = new ArrayBuffer(this.cap * 32); new Uint8Array(nb).set(this.u8); this.buf = nb; this.view(); }
+    if (this.ni + ni > this.icap) { while (this.ni + ni > this.icap) this.icap = Math.ceil(this.icap * 1.5); const n = new Uint32Array(this.icap); n.set(this.ib); this.ib = n; }
   }
   v(x, y, z, u, v, nx, ny, nz, col, layer, mat, seed) {
     const i = this.nv++, o = i * 8, f = this.f;
@@ -4419,24 +4421,29 @@ const World = {
     return best && bd < best.cw / 2 + best.pw + 400 ? best.name : null;
   },
   /* 1px = 1m map picture for the minimap and big map */
-  buildMapImage() {
+  buildMapImage() { const o = {}; const it = this.mapImageGen(o); while (!it.next().done); this.mapCanvas = o.cv; },
+  /* the same picture a few rows at a time, for windows built in the background */
+  *mapImageGen(o, rows = 1e9) {
     const W = MAP.W, H = MAP.H, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d'), img = g.createImageData(W, H), d = img.data;
     const C = [];
     C[G.GRASS] = [96, 132, 70]; C[G.ROAD] = [70, 72, 78]; C[G.PAVE] = [150, 148, 142]; C[G.PLAZA] = [176, 164, 146]; C[G.YARD] = [122, 118, 110]; C[G.DIRT] = [120, 98, 70]; C[G.TRACK] = [128, 108, 80];
     C[G.CARPARK] = [92, 94, 98]; C[G.FIELD] = [128, 140, 78]; C[G.PITCH] = [84, 140, 66]; C[G.GARDEN] = [104, 140, 76]; C[G.GRAVEL] = [158, 150, 132]; C[G.SAND] = [214, 196, 146]; C[G.SEA] = [52, 92, 112];
     C[G.DECK] = [130, 96, 64]; C[G.COBBLE] = [140, 130, 118]; C[G.POND] = [64, 104, 108]; C[G.NONE] = [180, 170, 150];
-    for (let i = 0; i < W * H; i++) {
-      const t = MAP.surf[i], o = MAP.occ[i], c = C[t] || C[G.GRASS], k = i * 4;
-      if (o & OCC.BUILDING) { d[k] = 58; d[k + 1] = 52; d[k + 2] = 50; }
-      else if (o & OCC.SOLID) { d[k] = 70; d[k + 1] = 70; d[k + 2] = 66; }
-      else { d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; }
-      d[k + 3] = 255;
+    for (let y = 0; y < H; y++) {
+      for (let i = y * W, e = i + W; i < e; i++) {
+        const t = MAP.surf[i], oc = MAP.occ[i], c = C[t] || C[G.GRASS], k = i * 4;
+        if (oc & OCC.BUILDING) { d[k] = 58; d[k + 1] = 52; d[k + 2] = 50; }
+        else if (oc & OCC.SOLID) { d[k] = 70; d[k + 1] = 70; d[k + 2] = 66; }
+        else { d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; }
+        d[k + 3] = 255;
+      }
+      if (y % rows === rows - 1) yield;
     }
     g.putImageData(img, 0, 0);
     g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1;
     for (const b of MAP.boxes) if (b.z1 > 250 && (b.x1 - b.x0) > 300 && (b.y1 - b.y0) > 300) g.strokeRect(b.x0 / MPC + 0.5, b.y0 / MPC + 0.5, (b.x1 - b.x0) / MPC - 1, (b.y1 - b.y0) / MPC - 1);
-    this.mapCanvas = cv;
+    o.cv = cv;
   },
 };
 
@@ -26895,8 +26902,12 @@ void main() {
   regional(lat, lon) {
     const R = this.reg;
     if (R && Math.abs(lat - R.cla) < R.dla * 0.22 && Math.abs(lon - R.clo) < R.dlo * 0.22) return;
-    /* at high time warp the camera crosses the box every frame: repaint at most every 1.5 s */
+    /* at high time warp you outrun the 220 km patch in a second: don't repaint (the whole-world mask covers it) until you slow down */
+    if (R && (Abroad.warpEff || 1) >= 64) return;
     const now = performance.now(); if (R && now - (this.regT || 0) < 1500) return; this.regT = now;
+    /* half the size on the faster settings: a quarter of the work each repaint */
+    const want = R3.quality === 'low' || Opt.far() !== 'on' ? 1024 : 2048;
+    if (this.regCv.width !== want) this.regCv.width = this.regCv.height = want;
     const km = 110, dla = km * 2 / 111.2, dlo = Math.min(359, km * 2 / (111.2 * Math.max(0.05, Math.cos(lat * DEG))));
     const la0 = clamp(lat - dla / 2, -90, 90 - dla), lo0 = lon - dlo / 2, cv = this.regCv, S = cv.width;
     const inBox = (r) => r.x1 >= lo0 && r.x0 <= lo0 + dlo && r.y1 >= la0 && r.y0 <= la0 + dla;
@@ -27120,7 +27131,9 @@ const AbroadGen = {
     Earth.fillRings(Earth.ringsIn('u', la0, lo0, la1, lo1), cw, chh, (x) => tX(x), (x, y) => tY(x, y), ug, 1);
     yield;
     /* distance to the sea (land cells) and to land (water cells), in 2 m steps */
-    const dS = this.dist(wk, cw, chh, (v) => v === 1), dL = this.dist(wk, cw, chh, (v) => v === 0);
+    const dS = this.dist(wk, cw, chh, (v) => v === 1);
+    yield;
+    const dL = this.dist(wk, cw, chh, (v) => v === 0);
     yield;
     /* --- what kind of place this is --- */
     let main = null, mainN = 0; { const cnt = new Map(); for (let i = 0; i < N2; i += 7) if (cg[i] && !wk[i]) cnt.set(cg[i], (cnt.get(cg[i]) || 0) + 1); for (const [k, v] of cnt) if (v > mainN) { mainN = v; main = pal[k]; } }
@@ -27128,6 +27141,7 @@ const AbroadGen = {
     const styleId = AbroadStyle.of(main), ST = ABROAD_STYLE[styleId], L = Lang.of(main);
     const biome = Earth.biome(win.cLat, win.cLon);
     const near = Earth.citiesNear(win.cLat, win.cLon, 60);
+    { let sea = 0; for (let i = 0; i < N2; i += 5) if (wk[i] === 1) sea++; J.seaFrac = sea / (N2 / 5); J.hasSea = J.seaFrac > 0.08; }
     J.country = main; J.style = styleId; J.lang = L; J.biome = biome; J.pal = pal; J.cg = cg; J.wk = wk; J.cw = cw;
     J.left = !main || LEFT_DRIVE.has(main.a3);
     J.place = near.length ? near[0] : null;
@@ -27142,6 +27156,7 @@ const AbroadGen = {
     /* --- ground, metre by metre: water, beach, then the land by its climate --- */
     const surf = MAP.surf, B8 = 8, gw8 = W / B8 + 1, gh8 = H / B8 + 1, wx = new Float32Array(gw8 * gh8), wy = new Float32Array(gw8 * gh8);
     for (let j = 0; j < gh8; j++) for (let i = 0; i < gw8; i++) { const gx = GX0 + i * B8, gy = GY0 + j * B8; wx[j * gw8 + i] = (vnoise(gx / 90, gy / 90, 11) - 0.5) * 22 + (vnoise(gx / 30, gy / 30, 12) - 0.5) * 6; wy[j * gw8 + i] = (vnoise(gx / 90, gy / 90, 13) - 0.5) * 22 + (vnoise(gx / 30, gy / 30, 14) - 0.5) * 6; }
+    yield;
     const beachy = !/ice|alpine/.test(biome), beachW = styleId === 'na' || styleId === 'oceania' || styleId === 'med' ? 40 : 26;
     const baseOf = (gx, gy) => {
       const k = hash3(Math.floor(gx / 170), Math.floor(gy / 170), 21), n = vnoise(gx / 60, gy / 60, 22);
@@ -27169,7 +27184,7 @@ const AbroadGen = {
         else t = baseOf(GX0 + x, GY0 + y);
         surf[y * W + x] = t;
       }
-      if ((y & 255) === 255) yield;
+      if ((y & 63) === 63) yield;
     }
     /* --- where people live: built-up areas, towns by population, villages in the country --- */
     const BS = ST.B, bi0 = Math.floor(GX0 / BS) - 1, bj0 = Math.floor(GY0 / BS) - 1, bi1 = Math.ceil((GX0 + W) / BS) + 1, bj1 = Math.ceil((GY0 + H) / BS) + 1;
@@ -27272,8 +27287,8 @@ const AbroadGen = {
         const X0 = bi * BS - GX0, Y0 = bj * BS - GY0, X1 = X0 + BS, Y1 = Y0 + BS;
         if (X0 < 6 || Y0 < 6 || X1 > W - 6 || Y1 > H - 6) continue;
         CITY.R = mulberry32((hash3(bi, bj, 61) * 4294967296) >>> 0);
-        this.block(J, ST, styleId, bi, bj, X0, Y0, X1, Y1, d, core[(bj - bj0) * NB + (bi - bi0)], shopSigns, specials, sign, L);
-        blocks++;
+        try { this.block(J, ST, styleId, bi, bj, X0, Y0, X1, Y1, d, core[(bj - bj0) * NB + (bi - bi0)], shopSigns, specials, sign, L); blocks++; }
+        catch (e) { if (!J.blockErr) { J.blockErr = String(e && e.stack || e); console.warn('abroad block skipped', e); } }
       }
       yield;
     }
@@ -27354,16 +27369,20 @@ const AbroadGen = {
       const b = MESH.get(x * MPC + 10, y * MPC + 10), h00 = hAt(x, y), h10 = hAt(x + 4, y), h11 = hAt(x + 4, y + 4), h01 = hAt(x, y + 4);
       const nx = (h00 - h10 + h01 - h11) / 2, ny = (h00 - h01 + h10 - h11) / 2, nl = Math.hypot(nx, ny, 800);
       MESH.quad(b, [x * MPC, y * MPC, h00, (x + 4) * MPC, y * MPC, h10, (x + 4) * MPC, (y + 4) * MPC, h11, x * MPC, (y + 4) * MPC, h01], [x * 0.25, y * 0.25, (x + 4) * 0.25, y * 0.25, (x + 4) * 0.25, (y + 4) * 0.25, x * 0.25, (y + 4) * 0.25], [nx / nl, ny / nl, 800 / nl], t === G.SAND ? sandM : bedM);
-      if ((y & 127) === 0 && x === 0) yield;
+      if ((y & 63) === 0 && x === 0) yield;
     }
     /* quay walls where land meets water without a beach */
     const wallM = MAT('stone', 0xffffffff);
     const solidLand = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return false; const t = surf[y * W + x]; return t !== G.SEA && t !== G.SAND && t !== G.NONE; };
     const wetC = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return false; const t = surf[y * W + x]; return t === G.SEA; };
     for (let y = 0; y < H; y += 2) { let run = null; for (let x = 0; x <= W; x += 2) { const e = x < W && solidLand(x, y) && wetC(x, y + 2); if (e && !run) run = x; if ((!e || x === W) && run !== null) { const b = MESH.get(run * MPC, y * MPC); MESH.wall(b, x * MPC, (y + 2) * MPC, run * MPC, (y + 2) * MPC, lev - 60, 0, wallM, 0, (x - run) / 2, 0, 0.4, 200); run = null; } } }
+    yield;
     for (let y = 0; y < H; y += 2) { let run = null; for (let x = 0; x <= W; x += 2) { const e = x < W && solidLand(x, y + 2) && wetC(x, y); if (e && !run) run = x; if ((!e || x === W) && run !== null) { const b = MESH.get(run * MPC, y * MPC); MESH.wall(b, run * MPC, (y + 2) * MPC, x * MPC, (y + 2) * MPC, lev - 60, 0, wallM, 0, (x - run) / 2, 0, 0.4, 200); run = null; } } }
+    yield;
     for (let x = 0; x < W; x += 2) { let run = null; for (let y = 0; y <= H; y += 2) { const e = y < H && solidLand(x, y) && wetC(x + 2, y); if (e && !run) run = y; if ((!e || y === H) && run !== null) { const b = MESH.get(x * MPC, run * MPC); MESH.wall(b, (x + 2) * MPC, run * MPC, (x + 2) * MPC, y * MPC, lev - 60, 0, wallM, 0, (y - run) / 2, 0, 0.4, 200); run = null; } } }
+    yield;
     for (let x = 0; x < W; x += 2) { let run = null; for (let y = 0; y <= H; y += 2) { const e = y < H && solidLand(x + 2, y) && wetC(x, y); if (e && !run) run = y; if ((!e || y === H) && run !== null) { const b = MESH.get(x * MPC, run * MPC); MESH.wall(b, (x + 2) * MPC, y * MPC, (x + 2) * MPC, run * MPC, lev - 60, 0, wallM, 0, (y - run) / 2, 0, 0.4, 200); run = null; } } }
+    yield;
     yield;
     /* --- paint and ground mesh, a row of 100 m chunks at a time --- */
     MAP.markings();
@@ -27375,6 +27394,8 @@ const AbroadGen = {
       if (g > r - 6) { MAP.gmat[G.GRASS].M = MAT('grass', tint([77, 122, 52])); MAP.gmat[G.GARDEN].M = MAT('grass', tint([70, 125, 55])); MAP.gmat[G.FIELD].M = MAT('field', tint([107, 100, 60])); } }
     const vis = new Uint8Array(W * H), CHM = MESH.CH / MPC;
     for (let cy0 = 0; cy0 < H; cy0 += CHM) { for (let cx0 = 0; cx0 < W; cx0 += CHM) MAP.meshGroundChunk(cx0, cy0, vis); yield; }
+    /* the minimap picture, a slice at a time */
+    { const o = {}, it = World.mapImageGen(o, 300); while (!it.next().done) yield; J.mapCanvas = o.cv; }
     /* --- districts, spawn points, a name for everywhere --- */
     const peds = Math.min(1.4, 0.15 + (J.towns.length ? 0.9 : 0.2) * (blocks / 120));
     MAP.districts = [{ name: placeName || (main ? main.name : 'Open water'), x0: 0, y0: 0, x1: W, y1: H, peds, kind: 'abroad' }];
@@ -27437,7 +27458,7 @@ const AbroadGen = {
         if (C.rc(0.15)) { this.treesIn(ix0 + a * lw + 4, iy0 + b * lh + 4, ix0 + (a + 1) * lw - 4, iy0 + (b + 1) * lh - 4, 3, ST.tree); continue; }
         const x0 = ix0 + a * lw + 3, y0 = iy0 + b * lh + 3, x1 = x0 + lw - 6, y1 = y0 + lh - 6, h = rr(hMax * 0.35, hMax);
         const face = b === ny - 1 && E.s > 0 ? 's' : b === 0 && E.n > 0 ? 'n' : a === 0 ? 'w' : 'e';
-        const fac = C.rc(0.7) ? ST.tower : 'office', S = shopSigns[(bi * 7 + bj * 3 + a + b * 2 + 100) % shopSigns.length];
+        const fac = C.rc(0.7) ? ST.tower : 'office', S = shopSigns[(((bi * 7 + bj * 3 + a + b * 2) % shopSigns.length) + shopSigns.length) % shopSigns.length];
         C.bld(x0, y0, x1, y1, { h, front: face, gnd: { l: C.rp(ST.gnd), h: 5 }, up: { l: fac, fh: 3.6, bays: 3 }, units: Math.max(1, Math.round((face === 'n' || face === 's' ? x1 - x0 : y1 - y0) / 12)), allFac: fac, allFacW: 10, facV: Math.round(h / 3.6 / 4), side: 'concrete', roof: 'flat', mat: 'stone', sign: { i: S.i, f0: 0.25, f1: 0.75 } }, 5 * MPC);
         this.shopAt(x0, y0, x1, y1, face, S);
       }
@@ -27695,6 +27716,7 @@ const Abroad = {
     if (!opts.alone) this.carry(this.win, HOME_WIN, (this.datum - 0) * MPC, L);
     if (this.cur) { this.freeGpu(this.cur); this.cur = null; }
     if (this.job) this.dropJob();
+    this.arriveUI(null);
     loadMap(H.map); R3.chunks = H.chunks; R3.sea = H.sea; R3.extra = H.extra; R3.flood = H.flood;
     Object.assign(SEA, H.SEA); Traffic.side = H.side;
     Cars.list = H.cars.concat(L.cars); Game.fighters = H.fighters.concat(L.fighters); Items.list = H.items; Items.proj = H.iproj; Props.list = H.props; World.mapCanvas = H.mapCanvas;
@@ -27714,7 +27736,28 @@ const Abroad = {
     const win = AbroadGen.makeWin(lat, lon);
     this.job = { win, chunks: new Map(), it: null, state: null, why, t0: performance.now() };
   },
-  dropJob() { const J = this.job; if (!J) return; if (J.gpu) for (const g of J.gpu) this.freeOne(g); this.job = null; },
+  dropJob() { const J = this.job; if (!J) return; if (J.gpu) for (const g of J.gpu) this.freeOne(g); this.job = null; if (J.arrive) this.arriveUI(null); },
+  /* tests and the odd emergency: build the waiting window right now */
+  finishNow(ms = 30000) { const t0 = performance.now(); while (this.job && performance.now() - t0 < ms) this.runJob(1000); },
+  arriveUI(J) {
+    let el = document.getElementById('arriveOv');
+    if (!J) { if (el) el.classList.remove('on'); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'arriveOv'; el.innerHTML = '<div class="ao-box"><div class="ao-t"></div><div class="ao-s"></div><div class="ao-bar"><i></i></div></div>'; document.body.appendChild(el); }
+    el.classList.add('on');
+    const k = J.built ? 0.85 + 0.15 * (J.upI || 0) / Math.max(1, (J.up || []).length) : Math.min(0.85, (J.n || 0) / 118 * 0.85);
+    el.querySelector('.ao-t').textContent = '✈ ' + J.arrive.name;
+    el.querySelector('.ao-s').textContent = J.built ? 'Taxiing to the gate…' : 'Coming in to land. Unpacking the streets…';
+    el.querySelector('i').style.width = Math.round(k * 100) + '%';
+  },
+  /* the ticket's window is up (or couldn't be built): off the plane, into the terminal */
+  arrived(J) {
+    this.arriveUI(null);
+    const p = Game.player, A = J.arrive; J.arrive = null; if (!p || !A) return;
+    if (this.cur === J && J.desks && J.desks.length) { const d = J.desks[0]; p.teleport(d.x, d.y + (J.runways && J.runways[0] && J.runways[0].ns ? 0 : 400), p.face); }
+    else if (this.cur === J) { const s = MAP.edges.length ? MAP.nodes[MAP.edges[0].a] : null; if (s) p.teleport(s.x + 300, s.y + 300, 0); }
+    else UI.toast('The streets here wouldn’t unpack, so it’s just the open ground for now.', 4);
+    UI.banner(`${Earth.flag(this.country)} ${A.name}`.trim(), `${Math.round(A.km).toLocaleString()} km, ${Math.round(A.hrs * 10) / 10} hours. £${A.price}. ${this.cur ? 'Language here: ' + this.cur.lang.name + '.' : ''}`, 4);
+  },
   runJob(budget) {
     const J = this.job; if (!J) return;
     const t0 = performance.now();
@@ -27724,10 +27767,10 @@ const Abroad = {
       MESH.chunks = J.chunks; SEA.level = -60;
       try {
         if (!J.it) J.it = AbroadGen.build(J);
-        while (performance.now() - t0 < budget) { const r = J.it.next(); if (r.done) { J.built = true; break; } }
+        while (performance.now() - t0 < budget) { const r = J.it.next(); J.n = (J.n || 0) + 1; if (r.done) { J.built = true; break; } }
       } catch (e) { console.error('abroad build', e); J.failed = String(e && e.stack || e); }
       finally { J.state = snapMap(); loadMap(active); MESH.chunks = ac; CITY.R = ar; SEA.level = aSea; }
-      if (J.failed) { window.__ABROAD_ERR = J.failed; this.job = null; return; }
+      if (J.failed) { window.__ABROAD_ERR = J.failed; this.job = null; this.failT = Game.realTime + 20; if (J.arrive) this.arrived(J); return; }
       if (!J.built) return;
     }
     /* upload to the GPU a few chunks at a time */
@@ -27738,8 +27781,10 @@ const Abroad = {
       c.main = null; c.deco = null;
     }
     if (J.upI < J.up.length) return;
-    if (J.sea && J.sea.ni) { const g = GLX.staticVAO(new Uint8Array(J.sea.buf, 0, J.sea.nv * 32), J.sea.ib.subarray(0, J.sea.ni)); J.seaGpu = { vao: g.vao, n: J.sea.ni }; J.gpu.push(g); }
+    if (!J.upDone && J.sea && J.sea.ni) { const g = GLX.staticVAO(new Uint8Array(J.sea.buf, 0, J.sea.nv * 32), J.sea.ib.subarray(0, J.sea.ni)); J.seaGpu = { vao: g.vao, n: J.sea.ni }; J.gpu.push(g); }
     J.sea = null;
+    /* swap it in on a frame of its own */
+    if (!J.upDone) { J.upDone = true; return; }
     this.job = null;
     this.install(J);
   },
@@ -27747,6 +27792,8 @@ const Abroad = {
   freeGpu(J) { if (J.gpu) for (const g of J.gpu) this.freeOne(g); J.gpu = null; },
   install(J) {
     const L = this.carried(), datum = J.hasSea ? 0 : Math.round(Earth.elevAt(J.win.cLat, J.win.cLon));
+    /* each window is level at its own height: keep wheels on the ground across the swap */
+    const onGround = L.cars.filter((c) => !c.air && c.T.kind !== 'boat').map((c) => [c, Math.max(0, c.z - World.height(c.x, c.y))]);
     this.carry(this.win, J.win, (this.datum - datum) * MPC, L);
     if (this.cur) this.freeGpu(this.cur);
     loadMap(J.state); J.state = null;
@@ -27758,11 +27805,19 @@ const Abroad = {
     FX.reset(); FX.decals.length = 0;
     for (const s of J.parked || []) { const c = Cars.add(s.type, s.x, s.y, s.yaw, { mode: 'parked' }); c.persist = true; if (CAR_TYPES[s.type].kind === 'jet') { c.air = false; c.spd = 0; c.throttle = 0; } }
     this.settle(L);
+    for (const [c, agl] of onGround) { c.z = World.height(c.x, c.y) + agl; if (c.vz !== undefined) c.vz = 0; }
+    /* a boat the new streets put ashore goes back to the nearest water */
+    for (const c of L.cars) if (c.T.kind === 'boat' && !(World.water(c.x, c.y) > World.height(c.x, c.y) + 40)) {
+      let best = null;
+      for (let r = 1000; r <= 60000 && !best; r += 1000) for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, x = c.x + Math.cos(a) * r, y = c.y + Math.sin(a) * r; if (World.water(x, y) > World.height(x, y) + 80) { best = [x, y]; break; } }
+      if (best) { c.x = best[0]; c.y = best[1]; c.vx = c.vy = 0; for (const f of L.fighters) if (f.inCar === c) { f.x = c.x; f.y = c.y; } }
+    }
     for (const s of J.signs) TEX.signs[s.i] = { text: s.text, bg: s.bg, fg: s.fg, style: s.style };
     if (J.signs.length) TEX.redrawSigns(J.signs.map((s) => s.i));
-    World.buildMapImage();
+    if (J.mapCanvas) { World.mapCanvas = J.mapCanvas; J.mapCanvas = null; } else World.buildMapImage();
     Peds.t = 0; if (Traffic.t !== undefined) Traffic.t = 0;
     this.announce(J);
+    if (J.arrive) this.arrived(J);
   },
   /* the welcome on arrival, and at borders */
   announce(J) {
@@ -27798,13 +27853,14 @@ const Abroad = {
       const curTarget = this.cur && !this.air ? Math.hypot(this.win.toX(tLon) - this.win.W * 50, this.win.toY(tLat) - this.win.H * 50) / MPC : 1e9;
       /* over an airport, keep the window on the airport; otherwise keep it round you */
       const need = this.air || !this.cur || (apt ? curTarget > 900 : off > 650 || curTarget > 900);
-      if (!this.job && need) this.startJob(tLat, tLon, airborne ? 'air' : 'ground');
+      if (!this.job && need && Game.realTime > (this.failT || 0)) this.startJob(tLat, tLon, airborne ? 'air' : 'ground');
     } else {
       if (this.job && !this.job.built) this.dropJob();
       if (!this.air && off > 2200) this.toAir(lat, lon);
       else if (this.air && off > 15000) this.toAir(lat, lon);
     }
-    if (this.job) this.runJob(Game.mode === 'play' ? (this.air && !airborne ? 30 : 7) : 30);
+    if (this.job) this.runJob(this.job.arrive ? 40 : Game.mode === 'play' ? (this.air && !airborne ? 30 : 7) : 30);
+    if (this.job && this.job.arrive) this.arriveUI(this.job);
     /* the locals look local; police wear caps, not custodian helmets */
     if (this.cur) {
       const ST = ABROAD_STYLE[this.cur.style] || ABROAD_STYLE.euro;
@@ -27817,7 +27873,7 @@ const Abroad = {
     }
     /* which country are we over */
     this.overT = (this.overT || 0) - dt;
-    if (this.overT <= 0) {
+    if (this.overT <= 0 && !(this.job && this.job.arrive)) {
       this.overT = 1.5;
       const C = Earth.countryAt(lat, lon);
       if (C && (!this.country || C.a3 !== this.country.a3)) {
@@ -27920,7 +27976,10 @@ const Abroad = {
       if (nz / MPC - gh < 400 || (this.ap && this.ap.mode === 'land')) { this.warpI = Math.max(0, this.warpI - 1); return; }
       c.x = nx; c.y = ny; c.z = nz;
     } else {
-      const ok = World.water(nx, ny) > World.height(nx, ny) + 60; if (!ok) { this.warpI = 0; UI.toast('Land ahead: time warp off.', 2); return; }
+      /* look along the whole step and a good way past it: the detailed coast is never quite where the world map's is */
+      const sp = Math.hypot(c.vx, c.vy) || 1, ux = c.vx / sp, uy = c.vy / sp, reach = Math.hypot(nx - c.x, ny - c.y) + 90000;
+      let ok = true; for (let d = 20000; d <= reach && ok; d += 20000) { const x = c.x + ux * d, y = c.y + uy * d; ok = World.water(x, y) > World.height(x, y) + 60; }
+      if (!ok) { this.warpI = 0; UI.toast('Land ahead: time warp off.', 2); return; }
       c.x = nx; c.y = ny;
     }
     Sky.t = (Sky.t + extra * Sky.rate) % 24;
@@ -27962,12 +28021,12 @@ const Abroad = {
     const win = AbroadGen.makeWin(dst.lat, dst.lon);
     this.toAir(dst.lat, dst.lon);
     p.teleport(this.win.toX(dst.lon), this.win.toY(dst.lat), p.face);
-    this.startJob(dst.lat, dst.lon, 'ticket'); this.job.win = win;
-    const t0 = performance.now(); while (this.job && performance.now() - t0 < 20000) this.runJob(200);
-    const J = this.cur;
-    if (J && J.desks && J.desks.length) { const d = J.desks[0]; p.teleport(d.x, d.y + (J.runways && J.runways[0] && J.runways[0].ns ? 0 : 400), p.face); }
-    else if (J) { const s = MAP.edges.length ? MAP.nodes[MAP.edges[0].a] : null; if (s) p.teleport(s.x + 300, s.y + 300, 0); }
-    UI.banner(`${Earth.flag(this.country)} ${dst.name}`.trim(), `${Math.round(km).toLocaleString()} km, ${Math.round(hrs * 10) / 10} hours. £${price}. ${this.cur ? 'Language here: ' + this.cur.lang.name + '.' : ''}`, 4);
+    /* the streets are built over the next few frames behind the arrivals screen, not in one long freeze */
+    if (this.job) this.dropJob();
+    this.failT = 0;
+    this.startJob(dst.lat, dst.lon, 'ticket'); this.job.win = win; this.job.arrive = { name: dst.name, km, hrs, price };
+    { const bn = document.getElementById('banner'); if (bn) { clearTimeout(UI.bannerT); bn.classList.remove('on'); } const ar = document.getElementById('areaName'); if (ar) ar.classList.remove('on'); }
+    this.arriveUI(this.job);
     return true;
   },
   placeAtHome() { Game.player.teleport(TRAVEL_KIOSK.x, TRAVEL_KIOSK.y + 220, Math.PI / 2); },
@@ -28063,7 +28122,8 @@ const TRAVEL_KIOSK = { x: 56000, y: 47000 };
   const _frame = Game.frame;
   Game.frame = function (dt) {
     _frame.call(this, dt);
-    if (Abroad.on && (this.mode === 'play' || this.mode === 'shop' || this.mode === 'talk')) { try { Abroad.manage(dt); } catch (e) { console.error('abroad', e); window.__ABROAD_ERR = String(e && e.stack || e); } }
+    if (Abroad.on && (this.mode === 'play' || this.mode === 'shop' || this.mode === 'talk' || (Abroad.job && Abroad.job.arrive))) { try { Abroad.manage(dt); } catch (e) { console.error('abroad', e); window.__ABROAD_ERR = String(e && e.stack || e); } }
+    if (Abroad.job && Abroad.job.arrive && this.player) { const p = this.player; p.vx = p.vy = 0; if (p.vz !== undefined) p.vz = 0; }
     if (Abroad.on && this.mode === 'play' && !this.paused) { const c = this.player && this.player.inCar; try { if (Abroad.ap) Abroad.autopilot(c, dt); Abroad.warpStep(dt); } catch (e) { console.error('ap', e); } }
     else if (!Abroad.on && Abroad.ap && this.mode === 'play') { const c = this.player && this.player.inCar; if (c && c.air) Abroad.autopilot(c, dt); }
     Abroad.hud(dt);
