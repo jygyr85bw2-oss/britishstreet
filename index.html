@@ -426,7 +426,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .globe-item{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;background:#1b1e24;font:700 14px/1.2 var(--ui);color:#e8e8e8}
 .globe-item:hover,.globe-item:focus-visible{background:#2a2f38;outline:2px solid var(--hivis)}
 @media (orientation:portrait){#globeScreen.on{flex-direction:column}.globe-side{width:auto;max-height:40vh}}
-#abroadHud{position:absolute;left:50%;top:max(54px,calc(env(safe-area-inset-top) + 48px));transform:translateX(-50%);display:none;gap:14px;align-items:center;padding:6px 14px;border-radius:12px;background:rgba(10,12,16,.62);color:#f4f4f0;font:700 14px/1.2 var(--ui);white-space:nowrap;pointer-events:auto;z-index:5}
+#abroadHud{position:fixed;left:50%;top:max(54px,calc(env(safe-area-inset-top) + 48px));transform:translateX(-50%);display:none;gap:14px;align-items:center;padding:6px 14px;border-radius:12px;background:rgba(10,12,16,.62);color:#f4f4f0;font:700 14px/1.2 var(--ui);white-space:nowrap;pointer-events:auto;z-index:7}
+#abroadHud .ab-info,#abroadHud .ab-btns{display:contents}body.touchmode #abroadHud kbd{display:none}@media (max-width:600px){#abroadHud{left:calc(8px + env(safe-area-inset-left));transform:none;max-width:calc(100vw - 140px);flex-wrap:wrap;white-space:normal;gap:5px 10px;padding:6px 10px;font-size:12px;top:max(60px,calc(env(safe-area-inset-top) + 54px))}#abroadHud b{font-size:13px}#abroadHud button{padding:6px 10px}}body.paused #abroadHud,body:not(.ingame) #abroadHud{display:none!important}
 #abroadHud.on{display:flex}
 #abroadHud b{font:800 16px/1 var(--ui);color:#fff}
 #abroadHud .ap{color:#7dff9a}#abroadHud .warp{color:#ffd23f}
@@ -27988,7 +27989,13 @@ const Abroad = {
   hud(dt) {
     this.hudT = (this.hudT || 0) - dt; if (this.hudT > 0) return; this.hudT = 0.25;
     const el = document.getElementById('abroadHud'); if (!el) return;
-    const p = Game.player, c = p && p.inCar, jet = c && c.T.kind === 'jet', show = Game.mode === 'play' && p && (this.on || (jet && c.air && c.z > 30000));
+    /* the buttons are made once and stay put: rebuilding them four times a second ate clicks */
+    if (!this.hudInfo) {
+      if (el.parentElement !== document.body) document.body.appendChild(el);
+      el.innerHTML = '<span class="ab-info"></span><span class="ab-btns"><button type="button" data-ab="ap">AP <kbd>U</kbd></button><button type="button" data-ab="slow" aria-label="Slower time warp">−</button><button type="button" data-ab="fast" aria-label="Faster time warp">+</button><button type="button" data-ab="map">Map <kbd>M</kbd></button></span>';
+      this.hudInfo = el.firstChild; this.hudBtns = el.lastChild;
+    }
+    const p = Game.player, c = p && p.inCar, jet = c && c.T.kind === 'jet', show = Game.mode === 'play' && p && (this.on || (jet && c.air));
     el.classList.toggle('on', !!show); if (!show) { this.hudKey = ''; return; }
     const C = this.country, parts = [];
     if (this.on) parts.push(`<span>${Earth.flag(C)} <b>${esc(this.placeName || (C ? C.name : 'Open sea'))}</b>${C && this.placeName && this.placeName !== C.name ? ', ' + esc(C.name) : ''}</span>`);
@@ -27998,10 +28005,10 @@ const Abroad = {
       parts.push(`<span>SPD <b>${spd}</b> km/h</span><span>HDG <b>${String(hdg).padStart(3, '0')}</b></span>`);
       if (this.ap) parts.push(`<span class="ap">AP ${esc(this.ap.name)}${this.ap.d ? ' · ' + Math.round(this.ap.d).toLocaleString() + ' km' : ''}</span>`);
       if (this.warp > 1) parts.push(`<span class="warp">×${this.warpEff && this.warpEff < this.warp ? this.warpEff + '/' : ''}${this.warp}</span>`);
-      parts.push('<button type="button" data-ab="ap">AP <kbd>U</kbd></button><button type="button" data-ab="slow">−</button><button type="button" data-ab="fast">+</button><button type="button" data-ab="map">Map</button>');
     }
+    this.hudBtns.style.display = jet || (c && c.T.kind === 'boat') ? '' : 'none';
     const html = parts.join('');
-    if (html !== this.hudKey) { this.hudKey = html; el.innerHTML = html; }
+    if (html !== this.hudKey) { this.hudKey = html; this.hudInfo.innerHTML = html; }
   },
   /* ---- fast travel: a ticket, a seat, a nap ---- */
   fly(dst) {
@@ -28481,10 +28488,27 @@ const VCtl = {
       if (s.leverSet) D.lift = s.lever;
     }
   },
+  /* ---------- keep the Map button clear of the wheel, stick and throttle ---------- */
+  clearMap() {
+    const m = document.getElementById('tbMap'); if (!m) return;
+    m.style.left = m.style.bottom = m.style.top = m.style.right = '';
+    if (!document.body.classList.contains('touchmode')) return;
+    const mr = m.getBoundingClientRect(); if (!mr.width) return;
+    const vis = (e) => e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none';
+    const block = [this.el && this.el.classList.contains('on') ? this.el : null, document.getElementById('procs')].filter(vis).map((e) => e.getBoundingClientRect());
+    const hit = (a, b, pad = 0) => a.x < b.right + pad && a.right > b.x - pad && a.y < b.bottom + pad && a.bottom > b.y - pad;
+    if (!block.some((r) => hit(mr, r))) return;
+    const others = [...document.querySelectorAll('.tb, #gearStick, #mini, #procsBtn')].filter((e) => e !== m && vis(e)).map((e) => e.getBoundingClientRect());
+    const W = window.innerWidth, w = mr.width, h = mr.height;
+    const free = (x, y) => { const r = { x, y, right: x + w, bottom: y + h }; return x >= 4 && y >= 60 && r.right <= W - 4 && !block.some((b) => hit(r, b, 8)) && !others.some((o) => hit(r, o, 4)); };
+    /* the nearest free spot: along the same row first, then a row higher, and so on */
+    for (let y = mr.y; y >= 60; y -= 12) for (let x = mr.x; x < W * 0.6; x += 12) if (free(x, y)) { m.style.left = Math.round(x) + 'px'; m.style.top = Math.round(y) + 'px'; m.style.bottom = 'auto'; return; }
+  },
   /* ---------- every frame: show the right set, and let it follow the vehicle ---------- */
   update(dt) {
     const p = Game.player, c = p && p.inCar, show = c && this.shown(), kind = show ? this.kindOf(c) : null;
     document.body.classList.toggle('vctlOn', !!kind);
+    this.mapT = (this.mapT || 0) - dt; if (this.mapT <= 0 || this.mapK !== kind) { this.mapT = 0.5; this.mapK = kind; this.clearMap(); }
     if (!kind) { if (this.el) this.el.classList.remove('on'); if (!c) { this.car = null; this.s = null; } return; }
     if (this.car !== c) { this.car = c; this.s = c.vctl || (c.vctl = this.fresh()); this.kind = null; }
     if (this.kind !== kind || this.touchMode !== Input.touch || this.big !== !!c.T.big) { this.touchMode = Input.touch; this.big = !!c.T.big; this.build(kind, c); }
