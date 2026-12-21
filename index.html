@@ -213,6 +213,7 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:5px;backgr
         <tr><td>Sailing</td><td>The yacht goes as fast as the wind lets it: across the wind is quickest, straight into it you only have the little engine. <kbd>W</kbd> sheets the sails in, and she heels over in a gust. The hovercraft rides over sea and sand alike and slides like a puck. Swan pedalos and rowing boats are on the park lake.</td></tr>
         <tr><td>The world</td><td>Fly anything past the edge of town (or sail out of the bay) and you're over the real Earth at its real size: real borders, coasts, lakes, rivers, towns and airports. Come down low or land and the ground around you is built as you go. <kbd>M</kbd> opens the globe; pick a place and press Autopilot. <kbd>U</kbd> autopilot (it lands at airports), <kbd>,</kbd> <kbd>.</kbd> time warp. The Flights Abroad kiosk in the Market Square, and the departures desk at any airport, sell tickets. Fly back over the Sussex coast to come home.</td></tr>
         <tr><td>Languages</td><td>Abroad, people talk in their own language (58 of them), with English subtitles under what they say. Shop signs, airports and welcome signs are in the local language and script.</td></tr>
+        <tr><td>Wheel, stick, throttle</td><td>In anything you drive, the controls sit bottom left: a steering wheel and pedals in cars, handlebars on bikes, a control stick (a yoke in the airliner) and throttle in aeroplanes, the cyclic and collective in helicopters, the helm and throttle on boats. Drag them with the mouse (<kbd>Q</kbd> frees the pointer) or a finger. The stick, yoke, throttle and collective move in the cockpit too. Hide them in Settings.</td></tr>
         <tr><td>New weapons</td><td>Pistol, pump-action and sawn-off shotguns, a light machine gun, bolt- and lever-action rifles, a grenade launcher (the grenade falls in an arc), a flare gun (sets things alight), a crossbow and longbow (silent; bolts and arrows drop and stick in what they hit), a police stun gun (short range, drops people), a nail gun, a flamethrower and a speargun. Melee: machete, fire axe, sledgehammer, crowbar, baseball bat, chainsaw, hockey stick, pickaxe. Shops stock some; others lie about the town, the farm, the pier and the airfield.</td></tr>
         <tr><td>Jets</td><td><kbd>W</kbd>/<kbd>S</kbd> throttle. Point the camera with the mouse (or <kbd>A</kbd>/<kbd>D</kbd> and arrow keys) and the jet follows. Full throttle down the runway, then pull up. <kbd>Space</kbd> or click fires the cannon. <kbd>F</kbd> in the air ejects you, with a parachute.</td></tr>
       </tbody></table>
@@ -275,6 +276,17 @@ select{min-height:44px;font:700 16px var(--ui);background:var(--sign);color:#111
       <label class="chk"><input type="checkbox" id="sNums"> Damage numbers</label>
       <label class="chk"><input type="checkbox" id="sTips"> Cheeky tips</label>
       <label class="chk"><input type="checkbox" id="sQuick"> Quick start for planes and boats (skip the checklists)</label>
+    </div>
+    <h3 class="set-h">Performance</h3>
+    <div class="set-grid">
+      <label>Performance <select id="sPerf"><option value="auto">Automatic</option><option value="best">Best looks</option><option value="balanced">Balanced</option><option value="fast">Fast</option><option value="fastest">Fastest (old phones)</option><option value="custom">Custom</option></select></label>
+      <label>Resolution <output id="oRes"></output><input type="range" id="sRes" min="40" max="100" step="5"></label>
+      <label>View distance <select id="sView"><option value="near">Short (faster)</option><option value="normal">Normal</option><option value="far">Long</option></select></label>
+      <label>The rest of the planet <select id="sFar"><option value="on">Full detail</option><option value="simple">Simple</option><option value="off">Off (fastest)</option></select></label>
+      <label>People and traffic <select id="sCrowd"><option value="busy">Busy</option><option value="normal">Fewer</option><option value="quiet">Quiet (faster)</option></select></label>
+      <label>Frame rate cap <select id="sFpsCap"><option value="0">None</option><option value="60">60 a second</option><option value="30">30 a second (saves battery)</option></select></label>
+      <label>Controls in vehicles <select id="sVctl"><option value="on">Wheel, stick and throttle on screen</option><option value="off">Hidden</option></select></label>
+      <label class="chk"><input type="checkbox" id="sFpsShow"> Show frames per second</label>
     </div>
     <button class="btn r" type="button" id="sReset">Delete my saved game</button>
     <div class="confirm" id="resetConfirm" hidden style="margin-top:10px"><span>Really delete your town, quests, quid and Fight Night record?</span><div class="row"><button class="btn r" type="button" id="sResetYes">Delete it</button><button class="btn" type="button" id="sResetNo">Keep it</button></div></div>
@@ -930,6 +942,34 @@ body.onfoot .tb.foot[hidden],body.driving .tb.drv[hidden]{display:none}
 #tbHB{right:calc(110px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom))}
 #tbHorn{right:calc(14px + env(safe-area-inset-right));bottom:calc(146px + env(safe-area-inset-bottom))}
 #tbCam{right:calc(176px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom))}
+.set-h{font:400 24px/1 var(--display);margin:16px 0 8px;color:var(--hivis)}
+#fpsMeter{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(4px + env(safe-area-inset-top));z-index:30;font:700 12px/1.3 var(--ui);color:#9fff9f;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:5px;pointer-events:none}
+#vctl{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(46px + env(safe-area-inset-bottom));display:none;gap:12px;align-items:flex-end;z-index:7;touch-action:none;-webkit-user-select:none;user-select:none}
+#vctl.on{display:flex}body.paused #vctl{display:none!important}
+body.touchmode.vctlOn #stL{display:none}
+body.touchmode #vctl{bottom:calc(18px + env(safe-area-inset-bottom))}
+#vctl [data-w]{cursor:grab;touch-action:none}#vctl .held{cursor:grabbing}
+.vc-wheel{width:min(150px,30vw);height:min(150px,30vw);position:relative;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.vc-wheel svg{width:100%;height:100%;display:block}
+.vc-bike .vc-wheel{height:min(90px,20vw)}
+.vc-stick{width:min(134px,28vw);height:min(134px,28vw);position:relative;border-radius:50%;background:radial-gradient(circle at 50% 45%,#2a2c31,#101114);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.4)}
+.vc-stick svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.vc-stick.yoke{background:none;box-shadow:none}
+.vc-knob{position:absolute;width:34%;height:34%;left:33%;top:33%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5f626a,#18191d);box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.1);pointer-events:none}
+.vc-knob b{position:absolute;left:38%;top:14%;width:24%;height:18%;border-radius:40%;background:#b8141c}
+.vc-lever{width:min(62px,14vw);height:min(150px,30vw);position:relative;border-radius:12px;background:linear-gradient(#1d1e22,#0f1013);box-shadow:inset 0 0 0 2px rgba(255,255,255,.1),0 6px 18px rgba(0,0,0,.4)}
+.vc-lever .tr{position:absolute;left:50%;top:12%;bottom:12%;width:8px;margin-left:-4px;background:#050506;border-radius:4px}
+.vc-lever .det{position:absolute;left:18%;right:18%;top:50%;height:2px;background:#ffd23f;opacity:.6}
+.vc-lever .hd{position:absolute;left:10%;right:10%;height:24px;margin-top:-12px;border-radius:7px;background:linear-gradient(#5a5d64,#2a2c31);box-shadow:0 3px 6px rgba(0,0,0,.5);font:800 11px/24px var(--ui);color:#fff;text-align:center;pointer-events:none}
+.vc-lever .hd.set{background:linear-gradient(#f2d21b,#b8941c);color:#111}
+.vc-lever .t,.vc-lever .b{position:absolute;left:0;right:0;text-align:center;font:800 9px/1 var(--ui);color:#8b9097;pointer-events:none}.vc-lever .t{top:3px}.vc-lever .b{bottom:14px}
+.vc-lever .lab{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:800 9px/1 var(--ui);color:#ffd23f;pointer-events:none;text-transform:uppercase;letter-spacing:.04em}
+.vc-pedals{display:flex;gap:6px;align-items:flex-end;margin-bottom:6px}
+.vc-ped{width:42px;height:78px;position:relative;border-radius:8px;background:rgba(10,11,13,.6);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.vc-ped.br{width:50px;height:64px}
+.vc-ped i{position:absolute;left:5px;right:5px;top:5px;bottom:18px;border-radius:6px;background:repeating-linear-gradient(#3a3c42 0 4px,#26282d 4px 8px);transform-origin:50% 100%;pointer-events:none}
+.vc-ped small{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:800 9px/1 var(--ui);color:#aaa;pointer-events:none}
+.vc-hint{position:absolute;left:0;top:-20px;white-space:nowrap;font:700 11px var(--ui);color:#d8d8d0;text-shadow:0 1px 2px #000;pointer-events:none}
 #gearStick{position:fixed;right:calc(300px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:118px;height:118px;z-index:7;display:none;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;border-radius:24px;background:radial-gradient(circle at 50% 42%,rgba(46,48,52,.86),rgba(12,13,15,.9));box-shadow:inset 0 0 0 2px rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.35)}
 body.roadcar #gearStick{display:block}#gearStick.gone{display:none!important}body.paused #gearStick{display:none}
 #gearStick.held{cursor:grabbing}#gearStick.clutch{box-shadow:inset 0 0 0 2px #9fd3ff,0 6px 18px rgba(0,0,0,.35)}
@@ -1014,6 +1054,7 @@ body.driving:not(.roadcar) #tbFire{right:calc(196px + env(safe-area-inset-right)
 }
 @media (orientation:portrait) and (max-height:700px){body.driving #tbCar{left:12px;transform:none;bottom:calc(230px + env(safe-area-inset-bottom))}}
 </style>
+<div id="fpsMeter" hidden></div>
 <div id="touch">
   <div id="lookPad" aria-hidden="true"></div>
   <div class="stick" id="stL"><div class="ring"></div><div class="knob"></div><span class="lab" id="stLlab">Walk</span></div>
@@ -4499,7 +4540,7 @@ const Sky = {
     this.night = clamp(1 - (Math.sin(Math.PI * (t - 6) / 12) + 0.08) / 0.18, 0, 1);
     this.fogCol = mix3(this.hor, this.zen, 0.15);
     const q = R3.quality === 'low' ? 0.62 : 1;
-    this.fogEnd = lerp(42000, 21000, clamp(this.rain * 0.8 + Math.max(0, this.cloud - 0.8), 0, 1)) * q * (1 - this.night * 0.25) * (this.fogMul || 1);
+    this.fogEnd = lerp(42000, 21000, clamp(this.rain * 0.8 + Math.max(0, this.cloud - 0.8), 0, 1)) * q * (1 - this.night * 0.25) * (this.fogMul || 1) * Opt.viewK();
     this.fogDen = 1.55 / this.fogEnd;
     const cl = lum(this.hor);
     this.cloudA = mix3([cl * 1.15, cl * 1.12, cl * 1.08], this.sunCol, 0.12); this.cloudB = [cl * 0.62, cl * 0.64, cl * 0.7];
@@ -26781,22 +26822,7 @@ void main() {
     try {
       const gl = GLX.gl;
       this.prog = GLX.program(this.VS, this.FS);
-      /* polar grid */
-      const NR = R3.quality === 'low' ? 120 : 200, NS = R3.quality === 'low' ? 192 : 288, d0 = 40, d1 = 1.6e6;
-      const v = new Float32Array((NR + 1) * NS * 2), idx = [];
-      for (let i = 0; i <= NR; i++) {
-        const d = i === 0 ? 0 : d0 * Math.pow(d1 / d0, (i - 1) / (NR - 1));
-        for (let j = 0; j < NS; j++) { const k = (i * NS + j) * 2; v[k] = d; v[k + 1] = j / NS * TAU; }
-      }
-      for (let i = 0; i < NR; i++) for (let j = 0; j < NS; j++) {
-        const a = i * NS + j, b = i * NS + (j + 1) % NS, c = (i + 1) * NS + j, e = (i + 1) * NS + (j + 1) % NS;
-        idx.push(a, c, b, b, c, e);
-      }
-      this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
-      const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
-      const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
-      gl.bindVertexArray(null); this.n = idx.length;
+      this.grid();
       /* textures */
       const mk = (src, w, h, fmt, ifmt, mips, data) => {
         const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -26821,6 +26847,27 @@ void main() {
       this.ready = true;
     } catch (e) { console.error('globe', e); this.failed = true; }
     return this.ready;
+  },
+  /* the polar grid: finer for "full detail", coarser for "simple" (Settings > Performance) */
+  grid() {
+    const gl = GLX.gl, simple = Opt.far() === 'simple' || R3.quality === 'low';
+    const NR = simple ? 110 : 200, NS = simple ? 160 : 288, d0 = 40, d1 = 1.6e6;
+    const v = new Float32Array((NR + 1) * NS * 2), idx = new Uint32Array(NR * NS * 6);
+    for (let i = 0; i <= NR; i++) {
+      const d = i === 0 ? 0 : d0 * Math.pow(d1 / d0, (i - 1) / (NR - 1));
+      for (let j = 0; j < NS; j++) { const k = (i * NS + j) * 2; v[k] = d; v[k + 1] = j / NS * TAU; }
+    }
+    let n = 0;
+    for (let i = 0; i < NR; i++) for (let j = 0; j < NS; j++) {
+      const a = i * NS + j, b = i * NS + (j + 1) % NS, c = (i + 1) * NS + j, e = (i + 1) * NS + (j + 1) % NS;
+      idx[n++] = a; idx[n++] = c; idx[n++] = b; idx[n++] = b; idx[n++] = c; idx[n++] = e;
+    }
+    if (this.vao) { gl.deleteVertexArray(this.vao); gl.deleteBuffer(this.vb); gl.deleteBuffer(this.ib); }
+    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
+    this.vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+    this.ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
+    gl.bindVertexArray(null); this.n = idx.length; this.gridFor = Opt.far();
   },
   /* land (red), borders (green) and built-up areas (blue) for the whole world */
   rasterGlobal() {
@@ -27572,7 +27619,7 @@ const Abroad = {
   inside(x, y) { return !this.air && x >= 0 && y >= 0 && x < MAP.W * MPC && y < MAP.H * MPC; },
   /* ---- what the far ground and the fog should do ---- */
   hazeM() { const altKm = Math.max(0, this.datum + Cam.z / MPC) / 1000; return clamp(48000 * (1 + altKm * 0.3) * (1 - Sky.rain * 0.6) * (1 - Sky.night * 0.3), 9000, 300000); },
-  farOn() { return Earth.ready && !Globe.failed && (this.on || Cam.z > 9000); },
+  farOn() { return Earth.ready && !Globe.failed && Opt.far() !== 'off' && (this.on || Cam.z > 9000); },
   farPlane(f) { if (!this.farOn()) return f; const agl = Math.max(0, Cam.z - (this.on ? 0 : 0)) / MPC; return Math.min(f, Math.max(this.on && !this.air ? 260000 : 200000, agl * 260)); },
   nearPlane() { if (!this.farOn() || Game.camMode === 'cockpit' || Game.camMode === 'fp') return 8; return clamp(Cam.z / MPC * 0.04, 8, 400); },
   drawFar(gl) { if (this.farOn()) Globe.draw(gl); },
@@ -28259,6 +28306,290 @@ const GlobeUI = {
     return _map.call(this, open);
   };
   setTimeout(() => GlobeUI.init(), 0);
+}
+
+/* ---- 24zx_controls.js ---- */
+/* ================= Controls you can grab: a steering wheel, a flight stick, a throttle =================
+   In anything you drive, a set of controls sits bottom left (in place of the touch stick on phones):
+     cars and lorries   a steering wheel (450 degrees each way) and two pedals
+     motorbikes, quads  handlebars and the pedals
+     aeroplanes         a control stick (a yoke in the big ones) and a throttle lever that stays put
+     helicopters        the cyclic stick and the collective lever (up climbs, middle holds, down sinks)
+     boats              the helm and a throttle lever, ahead and astern, with a stop in the middle
+   Drag them with the mouse (Q frees the pointer) or a finger. Keys still work, and the controls follow
+   them. In the cockpit view the stick, yoke, throttle and collective move in the 3D cabin as well. */
+const VCtl = {
+  el: null, kind: null, car: null, s: null, ptrs: {},
+  kindOf(c) {
+    if (!c) return null; const T = c.T;
+    if (T.kind === 'jet') return T.heli ? 'heli' : 'plane';
+    if (T.kind === 'boat') return 'boat';
+    if (T.bike || /motorbike|moped|quad/.test(c.type)) return 'bike';
+    return 'car';
+  },
+  fresh() { return { wheel: 0, wheelHeld: false, helmSet: false, stick: [0, 0], stickHeld: false, lever: 0, leverSet: false, gas: 0, brake: 0 }; },
+  maxRot(k) { return k === 'boat' ? Math.PI * 1.5 : k === 'bike' ? 0.6 : Math.PI * 2.5; },
+  shown() { return Settings.vctl !== 'off' && Game.mode === 'play' && !Game.paused && !!(Game.player && Game.player.inCar); },
+  /* ---------- building the widgets for this kind of vehicle ---------- */
+  build(kind, c) {
+    if (!this.el) { this.el = document.createElement('div'); this.el.id = 'vctl'; document.body.appendChild(this.el); this.el.addEventListener('contextmenu', (e) => e.preventDefault()); }
+    const big = c && c.T.big;
+    const wheelSvg = kind === 'bike'
+      ? '<svg viewBox="-60 -60 120 120"><rect x="-56" y="-6" width="112" height="12" rx="6" fill="#1b1c20" stroke="#4a4d55" stroke-width="2"/><rect x="-58" y="-9" width="22" height="18" rx="7" fill="#0d0d0f"/><rect x="36" y="-9" width="22" height="18" rx="7" fill="#0d0d0f"/><circle r="11" fill="#2a2c31" stroke="#6a6d74" stroke-width="2"/><rect x="-7" y="-26" width="14" height="14" rx="3" fill="#0d0d0f" stroke="#3a3c42"/></svg>'
+      : kind === 'boat'
+        ? '<svg viewBox="-60 -60 120 120"><g stroke="#7a4a22" stroke-width="7" stroke-linecap="round">' + [0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = k / 8 * TAU; return `<line x1="0" y1="0" x2="${(Math.cos(a) * 56).toFixed(1)}" y2="${(Math.sin(a) * 56).toFixed(1)}"/>`; }).join('') + '</g><circle r="40" fill="none" stroke="#5a3418" stroke-width="9"/><circle r="40" fill="none" stroke="#a8683a" stroke-width="4"/><circle r="10" fill="#c9a54a" stroke="#5a3418" stroke-width="3"/><circle cx="0" cy="-56" r="5" fill="#ffd23f"/></svg>'
+        : '<svg viewBox="-60 -60 120 120"><circle r="50" fill="none" stroke="#111215" stroke-width="13"/><circle r="50" fill="none" stroke="#2c2e34" stroke-width="7"/><path d="M-44 4 L-14 10 L14 10 L44 4" fill="none" stroke="#1d1e22" stroke-width="12" stroke-linejoin="round"/><path d="M0 14 L0 46" stroke="#1d1e22" stroke-width="12"/><circle r="17" fill="#1d1e22" stroke="#3a3c42" stroke-width="2"/><circle r="6" fill="#8b9097"/><rect x="-4" y="-58" width="8" height="14" rx="2" fill="#ffd23f"/></svg>';
+    const wheel = `<div class="vc-wheel" data-w="wheel" aria-label="${kind === 'boat' ? 'Helm' : kind === 'bike' ? 'Handlebars' : 'Steering wheel'}: drag round to steer">${wheelSvg}</div>`;
+    const pedals = '<div class="vc-pedals"><div class="vc-ped br" data-w="brake" aria-label="Brake pedal"><i></i><small>Brake</small></div><div class="vc-ped gas" data-w="gas" aria-label="Accelerator"><i></i><small>Gas</small></div></div>';
+    const stick = big && kind === 'plane'
+      ? '<div class="vc-stick yoke" data-w="stick" aria-label="Control yoke: push and pull, turn"><svg viewBox="-60 -60 120 120"><circle r="56" fill="#141518"/><g class="yk"><rect x="-6" y="-4" width="12" height="40" fill="#2a2c31"/><path d="M-46 -14 Q-46 6 -30 6 L30 6 Q46 6 46 -14 L46 -24 L34 -24 L34 -8 L-34 -8 L-34 -24 L-46 -24 Z" fill="#1d1e22" stroke="#5a5d64" stroke-width="2"/></g></svg></div>'
+      : `<div class="vc-stick" data-w="stick" aria-label="${kind === 'heli' ? 'Cyclic stick' : 'Control stick'}: push to dive, pull to climb, left and right to turn"><svg viewBox="-60 -60 120 120"><circle r="54" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="2"/><path d="M0 -42V42M-42 0H42" stroke="rgba(255,255,255,.08)" stroke-width="2"/><line class="sh" x1="0" y1="0" x2="0" y2="0" stroke="#8b9097" stroke-width="6" stroke-linecap="round"/></svg><div class="vc-knob"><b></b></div></div>`;
+    const lever = (lab, top, bot, mid) => `<div class="vc-lever" data-w="lever" aria-label="${lab}"><span class="t">${top}</span><div class="tr"></div>${mid ? '<div class="det"></div>' : ''}<div class="hd"></div><span class="b">${bot}</span><span class="lab">${lab}</span></div>`;
+    let html = '';
+    if (kind === 'car' || kind === 'bike') html = wheel + (Input.touch ? '' : pedals);
+    else if (kind === 'plane') html = stick + lever('Throttle', '100', '0');
+    else if (kind === 'heli') html = stick + lever('Collective', 'Up', 'Down', true);
+    else if (kind === 'boat') html = wheel + lever('Throttle', 'Ahead', 'Astern', true);
+    this.el.innerHTML = html + (Input.touch ? '' : '<small class="vc-hint"><kbd>Q</kbd> frees the mouse to grab these</small>');
+    this.el.className = 'vc-' + kind;
+    for (const w of this.el.querySelectorAll('[data-w]')) this.bind(w, w.dataset.w);
+    this.kind = kind; this.last = '';
+  },
+  bind(w, what) {
+    w.addEventListener('pointerdown', (e) => {
+      const c = Game.player && Game.player.inCar; if (!c || Game.mode !== 'play') return;
+      e.preventDefault(); e.stopPropagation(); AudioSys.init();
+      try { w.setPointerCapture(e.pointerId); } catch { /* fine without */ }
+      this.ptrs[what] = e.pointerId; w.classList.add('held');
+      const s = this.s;
+      if (what === 'wheel') { const [x, y] = this.local(w, e); s.wheelHeld = true; s.wa0 = Math.atan2(y, x); s.w0 = s.wheel; s.wPrev = s.wa0; s.wAcc = 0; if (this.kind === 'boat') s.helmSet = true; }
+      this.move(w, what, e);
+    });
+    w.addEventListener('pointermove', (e) => { if (this.ptrs[what] !== e.pointerId) return; e.preventDefault(); this.move(w, what, e); });
+    const up = (e) => {
+      if (this.ptrs[what] !== e.pointerId) return; this.ptrs[what] = null; w.classList.remove('held');
+      const s = this.s; if (!s) return;
+      if (what === 'wheel') s.wheelHeld = false;
+      if (what === 'stick') { s.stickHeld = false; s.stick = [0, 0]; }
+      if (what === 'gas') s.gas = 0; if (what === 'brake') s.brake = 0;
+    };
+    w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up); w.addEventListener('lostpointercapture', up);
+  },
+  local(w, e) { const r = w.getBoundingClientRect(); return [(e.clientX - (r.left + r.width / 2)) / (r.width / 2), (e.clientY - (r.top + r.height / 2)) / (r.height / 2)]; },
+  move(w, what, e) {
+    const s = this.s, [x, y] = this.local(w, e), k = this.kind;
+    if (what === 'wheel') {
+      const a = Math.atan2(y, x); let d = a - s.wPrev; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; s.wPrev = a; s.wAcc += d;
+      const M = this.maxRot(k); s.wheel = clamp(s.w0 + (k === 'bike' ? s.wAcc * 0.25 : s.wAcc), -M, M);
+    } else if (what === 'stick') {
+      const L = Math.hypot(x, y) / 0.72, n = L > 1 ? L : 1; s.stick = [x / 0.72 / n, y / 0.72 / n]; s.stickHeld = true;
+      if (Abroad.ap && Math.hypot(x, y) > 0.25) { Abroad.ap = null; Abroad.warpI = 0; UI.toast('You’ve taken over: autopilot off.', 2); }
+    } else if (what === 'lever') {
+      const r = w.getBoundingClientRect(), f = clamp(1 - (e.clientY - r.top - r.height * 0.12) / (r.height * 0.76), 0, 1);
+      let v = k === 'plane' ? f : f * 2 - 1; if ((k === 'boat' || k === 'heli') && Math.abs(v) < 0.1) v = 0;
+      s.lever = v; s.leverSet = true;
+      if (k === 'plane' && Abroad.ap) { Abroad.ap = null; Abroad.warpI = 0; UI.toast('You’ve taken the throttle: autopilot off.', 2); }
+    } else if (what === 'gas' || what === 'brake') {
+      const r = w.getBoundingClientRect(), f = clamp(0.35 + (e.clientY - r.top) / r.height * 0.9, 0.35, 1);
+      s[what] = f;
+    }
+  },
+  /* ---------- feeding the game: after the keys, before the physics ---------- */
+  apply(c, I, dt) {
+    if (!c || !this.s || this.car !== c) return;
+    const s = this.s, k = this.kind, D = I.drive, K = I.keys, F = I.flight, sens = Settings.sens;
+    if (k === 'car' || k === 'bike') {
+      if (s.wheelHeld) D.steer = clamp(s.wheel / this.maxRot(k), -1, 1);
+      if (s.brake > 0) D.thr = -s.brake; else if (s.gas > 0) D.thr = s.gas;
+    } else if (k === 'boat') {
+      if (K.KeyA || K.KeyD || K.ArrowLeft || K.ArrowRight) s.helmSet = false;
+      if (K.KeyW || K.KeyS || K.ArrowUp || K.ArrowDown) s.leverSet = false;
+      if (s.helmSet) D.steer = clamp(s.wheel / this.maxRot(k), -1, 1);
+      if (s.leverSet) D.thr = s.lever;
+    } else if (k === 'plane') {
+      if (s.stickHeld) { F.yaw = angNorm(F.yaw + s.stick[0] * 1.4 * dt * sens); F.pitch = clamp(F.pitch + s.stick[1] * 1.0 * dt * sens, -1.2, 1.25); }
+      if (K.KeyW || K.KeyS || K.ShiftLeft || K.ControlLeft) s.leverSet = false;
+      if (s.leverSet) { D.thr = 0; c.throttle = s.lever; }
+    } else if (k === 'heli') {
+      if (s.stickHeld) { D.thr = clamp(-s.stick[1] * 1.2, -1, 1); F.yaw = angNorm(F.yaw + s.stick[0] * 1.3 * dt * sens); }
+      if (K.ShiftLeft || K.ShiftRight || K.ControlLeft || K.ControlRight) s.leverSet = false;
+      if (s.leverSet) D.lift = s.lever;
+    }
+  },
+  /* ---------- every frame: show the right set, and let it follow the vehicle ---------- */
+  update(dt) {
+    const p = Game.player, c = p && p.inCar, show = c && this.shown(), kind = show ? this.kindOf(c) : null;
+    document.body.classList.toggle('vctlOn', !!kind);
+    if (!kind) { if (this.el) this.el.classList.remove('on'); if (!c) { this.car = null; this.s = null; } return; }
+    if (this.car !== c) { this.car = c; this.s = c.vctl || (c.vctl = this.fresh()); this.kind = null; }
+    if (this.kind !== kind || this.touchMode !== Input.touch || this.big !== !!c.T.big) { this.touchMode = Input.touch; this.big = !!c.T.big; this.build(kind, c); }
+    this.el.classList.add('on');
+    const s = this.s, M = this.maxRot(kind);
+    /* when you're not holding them, the controls show what the vehicle is doing */
+    if (!s.wheelHeld && (kind === 'car' || kind === 'bike')) s.wheel = lerp(s.wheel, clamp(c.steer || 0, -1, 1) * M, Math.min(1, dt * 12));
+    if (!s.wheelHeld && kind === 'boat' && !s.helmSet) s.wheel = lerp(s.wheel, clamp(c.steer || 0, -1, 1) * M, Math.min(1, dt * 6));
+    if (kind === 'plane' && !s.leverSet) s.lever = clamp(c.throttle || 0, 0, 1);
+    if (kind === 'heli' && !s.leverSet) s.lever = clamp(Input.drive.lift || 0, -1, 1);
+    if (kind === 'boat' && !s.leverSet) s.lever = clamp(c.thr || 0, -1, 1);
+    let sx = s.stick[0], sy = s.stick[1];
+    if (!s.stickHeld && kind === 'plane') { sx = clamp(angDiff(Input.flight.yaw, c.yaw) * 2, -1, 1); sy = clamp((Input.flight.pitch - (c.pitch || 0)) * 2.5, -1, 1); }
+    if (!s.stickHeld && kind === 'heli') { sx = clamp(angDiff(Input.flight.yaw, c.yaw) * 2, -1, 1); sy = clamp(-(Input.drive.thr || 0), -1, 1); }
+    s.vx = lerp(s.vx || 0, sx, Math.min(1, dt * 14)); s.vy = lerp(s.vy || 0, sy, Math.min(1, dt * 14));
+    const key = `${Math.round(s.wheel * 40)}|${Math.round(s.vx * 40)}|${Math.round(s.vy * 40)}|${Math.round(s.lever * 50)}|${Math.round(s.gas * 10)}|${Math.round(s.brake * 10)}|${s.leverSet ? 1 : 0}`;
+    if (key === this.last) return; this.last = key;
+    const q = (sel) => this.el.querySelector(sel);
+    const w = q('.vc-wheel svg'); if (w) w.style.transform = `rotate(${(kind === 'bike' ? s.wheel : s.wheel).toFixed(3)}rad)`;
+    const kn = q('.vc-knob'), sh = q('.vc-stick .sh');
+    if (kn) { kn.style.left = `${33 + s.vx * 26}%`; kn.style.top = `${33 + s.vy * 26}%`; }
+    if (sh) { sh.setAttribute('x2', (s.vx * 31).toFixed(1)); sh.setAttribute('y2', (s.vy * 31).toFixed(1)); }
+    const yk = q('.yk'); if (yk) yk.setAttribute('transform', `translate(0 ${(s.vy * 12).toFixed(1)}) rotate(${(s.vx * 40).toFixed(1)})`);
+    const hd = q('.vc-lever .hd'); if (hd) { const f = kind === 'plane' ? s.lever : (s.lever + 1) / 2; hd.style.top = `${(12 + (1 - f) * 76).toFixed(1)}%`; hd.textContent = kind === 'plane' ? Math.round(s.lever * 100) + '%' : ''; hd.classList.toggle('set', !!s.leverSet); }
+    for (const [cls, v] of [['.vc-ped.gas i', s.gas], ['.vc-ped.br i', s.brake]]) { const e = q(cls); if (e) e.style.transform = `translateY(${(v * 14).toFixed(1)}px) scaleY(${(1 - v * 0.25).toFixed(2)})`; }
+  },
+  /* ---------- in the cockpit: the stick, the yoke, the throttle and the collective ---------- */
+  draw3d() {
+    const p = Game.player, c = p && p.inCar; if (!c || Game.camMode !== 'cockpit' || c.T.kind !== 'jet') return;
+    const s = c.vctl || this.fresh(), M = Models.get(c.type), e = (M && M.meta && M.meta.eye) || c.T.seat; if (!e) return;
+    const [F, R, U] = carFrame(c), z0 = c.z - JET_Z;
+    const P = (lx, ly, lz) => [c.x + F[0] * lx + R[0] * ly + U[0] * lz, c.y + F[1] * lx + R[1] * ly + U[1] * lz, z0 + F[2] * lx + R[2] * ly + U[2] * lz];
+    const cyl = (a, b, r, col) => INST.cylAB(a[0], a[1], a[2], b[0], b[1], b[2], r, hexc(col));
+    const sx = s.vx || 0, sy = s.vy || 0, big = c.T.big, heli = c.T.heli;
+    if (big && !heli) {
+      /* a yoke on a column out of the panel, and the throttles on the pedestal between the seats */
+      const base = P(e[0] + 74, e[1], e[2] - 58), top = P(e[0] + 46 - sy * 9, e[1], e[2] - 36);
+      cyl(base, top, 3, '#2a2c31');
+      const a = sx * 0.7, hx = Math.cos(a), hz = Math.sin(a);
+      const L = P(e[0] + 46 - sy * 9, e[1] - hx * 16, e[2] - 36 + hz * 16), Rr = P(e[0] + 46 - sy * 9, e[1] + hx * 16, e[2] - 36 - hz * 16);
+      cyl(L, Rr, 2.4, '#1d1e22');
+      for (const Q of [L, Rr]) cyl(Q, [Q[0] + U[0] * 9, Q[1] + U[1] * 9, Q[2] + U[2] * 9], 2.2, '#1d1e22');
+      for (const off of [-3.5, 3.5]) { const piv = P(e[0] + 26, e[1] + 44 + off, e[2] - 60), t = s.lever === undefined ? c.throttle || 0 : (c.throttle || 0); const tip = P(e[0] + 26 + (t - 0.5) * 18, e[1] + 44 + off, e[2] - 44); cyl(piv, tip, 1.2, '#9a9ca0'); INST.sphere(tip[0], tip[1], tip[2], 2.6, hexc('#151517')); }
+      return;
+    }
+    /* a stick between the knees */
+    const base = P(e[0] + 46, e[1], e[2] - 64), tip = P(e[0] + 46 - sy * 10, e[1] + sx * 10, e[2] - 32);
+    INST.coneAB(base[0], base[1], base[2], base[0] + U[0] * 7, base[1] + U[1] * 7, base[2] + U[2] * 7, 7, hexc('#141416'), undefined, 3);
+    cyl(base, tip, 1.6, '#3a3c42');
+    cyl(tip, [tip[0] + U[0] * 9, tip[1] + U[1] * 9, tip[2] + U[2] * 9], 2.6, '#121214');
+    INST.sphere(tip[0] + U[0] * 9, tip[1] + U[1] * 9, tip[2] + U[2] * 9, 2.4, hexc('#b8141c'));
+    if (heli) {
+      /* the collective by your left hand: raise it to climb */
+      const lift = c.vctl && c.vctl.leverSet ? c.vctl.lever : Input.drive.lift || 0;
+      const piv = P(e[0] + 10, e[1] - 28, e[2] - 56), tipC = P(e[0] + 38, e[1] - 28, e[2] - 40 + lift * 12);
+      cyl(piv, tipC, 1.8, '#3a3c42'); cyl(tipC, P(e[0] + 45, e[1] - 28, e[2] - 38 + lift * 13), 2.6, '#121214');
+    } else {
+      /* the throttle by your left hand */
+      const t = c.throttle || 0, piv = P(e[0] + 34, e[1] - 24, e[2] - 46), tip2 = P(e[0] + 34 + (t - 0.5) * 16, e[1] - 24, e[2] - 28);
+      cyl(piv, tip2, 1.4, '#9a9ca0'); INST.sphere(tip2[0], tip2[1], tip2[2], 3, hexc('#151517'));
+    }
+  },
+};
+{
+  const _bd = Input.buildDrive;
+  Input.buildDrive = function (p, dt) { _bd.call(this, p, dt); if (p && p.inCar) VCtl.apply(p.inCar, this, dt); };
+  const _frame = Game.frame;
+  Game.frame = function (dt) { _frame.call(this, dt); try { VCtl.update(dt); } catch (e) { console.error('vctl', e); } };
+  const _gather = Scene.gather;
+  Scene.gather = function (dt) { _gather.call(this, dt); try { VCtl.draw3d(); } catch (e) { console.error('vctl3d', e); } };
+  /* Q frees the mouse in any vehicle (road cars already do this for the gear stick) */
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyQ' || e.repeat || Game.mode !== 'play' || Game.paused) return;
+    const p = Game.player, c = p && p.inCar; if (!c || CarSys.road(c)) return;
+    if (document.pointerLockElement) { Input.releasePointer(); UI.toast('Mouse free: grab the stick, wheel or throttle. Click the view to look around again.', 3); }
+  });
+}
+
+/* ---- 24zy_perf.js ---- */
+/* ================= Performance: a setting for how hard the game works your device =================
+   One choice (Automatic, Best looks, Balanced, Fast, Fastest) sets the lot; or set each yourself:
+   resolution, view distance, the far ground (the rest of the planet), shadows, how many people and cars
+   are about, a frame-rate cap to save battery, and a frames-per-second readout. */
+const OPT_PRESETS = {
+  best: { res: 100, view: 'far', far: 'on', crowd: 'busy', fps: 0, shadows: 'on' },
+  balanced: { res: 100, view: 'normal', far: 'on', crowd: 'busy', fps: 0, shadows: 'auto' },
+  fast: { res: 75, view: 'normal', far: 'simple', crowd: 'normal', fps: 60, shadows: 'off' },
+  fastest: { res: 55, view: 'near', far: 'off', crowd: 'quiet', fps: 30, shadows: 'off' },
+};
+Settings.opt = Object.assign({ preset: 'auto', res: 100, view: 'normal', far: 'on', crowd: 'busy', fps: 0, show: false }, Settings.opt || {});
+if (Settings.vctl === undefined) Settings.vctl = 'on';
+const Opt = {
+  eff() {
+    const o = Settings.opt;
+    if (o.preset === 'custom') return o;
+    if (o.preset === 'auto') return OPT_PRESETS[(Input.touch || window.matchMedia('(pointer: coarse)').matches) ? 'fast' : 'balanced'];
+    return OPT_PRESETS[o.preset] || OPT_PRESETS.balanced;
+  },
+  resK() { return clamp((this.eff().res || 100) / 100, 0.35, 1); },
+  viewK() { return { near: 0.65, normal: 1, far: 1.5 }[this.eff().view] || 1; },
+  far() { return this.eff().far || 'on'; },
+  crowdK() { return { busy: 1, normal: 0.65, quiet: 0.35 }[this.eff().crowd] || 1; },
+  fps() { return +this.eff().fps || 0; },
+  /* pick a preset: it sets the shadows too */
+  setPreset(v) {
+    const o = Settings.opt; o.preset = v;
+    if (v !== 'custom') { const P = v === 'auto' ? Object.assign({}, this.eff(), { shadows: 'auto' }) : OPT_PRESETS[v]; Object.assign(o, { res: P.res, view: P.view, far: P.far, crowd: P.crowd, fps: P.fps }); this.shadows(P.shadows); }
+    this.apply(); this.fill();
+  },
+  shadows(v) { const el = $('#sShadow'); if (el && el.value !== v) { el.value = v; el.dispatchEvent(new Event('change')); } else Settings.shadows = v; },
+  set(k, v) { Settings.opt[k] = v; Settings.opt.preset = 'custom'; this.apply(); this.fill(); },
+  apply() {
+    saveSettings();
+    try { R3.resize(); } catch { /* before the renderer */ }
+    if (Globe.ready && Globe.gridFor !== this.far()) Globe.grid();
+    Traffic.target = Math.max(3, Math.round(14 * this.crowdK()));
+    Sky.compute && Sky.compute();
+    const m = $('#fpsMeter'); if (m) m.hidden = !Settings.opt.show;
+  },
+  fill() {
+    const o = Settings.opt, e = this.eff(), set = (id, v) => { const el = $(id); if (el) el.value = String(v); };
+    set('#sPerf', o.preset); set('#sRes', e.res); set('#sView', e.view); set('#sFar', e.far); set('#sCrowd', e.crowd); set('#sFpsCap', e.fps); set('#sVctl', Settings.vctl || 'on');
+    const out = $('#oRes'); if (out) out.textContent = e.res + '%';
+    const c = $('#sFpsShow'); if (c) c.checked = !!o.show;
+  },
+  init() {
+    const on = (id, ev, f) => { const el = $(id); if (el) el.addEventListener(ev, () => f(el)); };
+    on('#sPerf', 'change', (t) => this.setPreset(t.value));
+    on('#sRes', 'input', (t) => { const out = $('#oRes'); if (out) out.textContent = t.value + '%'; });
+    on('#sRes', 'change', (t) => this.set('res', +t.value));
+    on('#sView', 'change', (t) => this.set('view', t.value));
+    on('#sFar', 'change', (t) => this.set('far', t.value));
+    on('#sCrowd', 'change', (t) => this.set('crowd', t.value));
+    on('#sFpsCap', 'change', (t) => this.set('fps', +t.value));
+    on('#sFpsShow', 'change', (t) => { Settings.opt.show = t.checked; this.apply(); });
+    on('#sVctl', 'change', (t) => { Settings.vctl = t.value; saveSettings(); });
+    const sh = $('#sShadow'); if (sh) sh.addEventListener('change', () => { if (Settings.opt.preset !== 'auto' && Settings.opt.preset !== 'custom' && OPT_PRESETS[Settings.opt.preset].shadows !== sh.value) { Settings.opt.preset = 'custom'; this.fill(); saveSettings(); } });
+    this.fill(); this.apply();
+  },
+  /* the frames-per-second readout */
+  n: 0, acc: 0,
+  meter(dt) {
+    if (!Settings.opt.show) return;
+    this.n++; this.acc += dt; if (this.acc < 0.5) return;
+    const m = $('#fpsMeter'); if (m) m.textContent = `${Math.round(this.n / this.acc)} fps · ${Math.round(GLX.W)}×${Math.round(GLX.H)}`;
+    this.n = 0; this.acc = 0;
+  },
+};
+{
+  /* resolution */
+  const _gr = GLX.resize;
+  GLX.resize = function (scale) { return _gr.call(this, scale * Opt.resK()); };
+  /* frame-rate cap: skip animation frames until it's time (Boot is defined after this file, so wait a tick) */
+  setTimeout(() => {
+    const _loop = Boot.loop;
+    Boot.loop = function (t) {
+      const cap = Opt.fps();
+      if (cap && this.capT && t - this.capT < 1000 / cap - 3) { requestAnimationFrame((tt) => this.loop(tt)); return; }
+      this.capT = t; Opt.meter(Math.max(0.001, (t - (this.meterT || t)) / 1000)); this.meterT = t;
+      return _loop.call(this, t);
+    };
+  }, 0);
+  /* fewer people about */
+  const _sc = Peds.spawnCiv;
+  Peds.spawnCiv = function (...a) {
+    const k = Opt.crowdK();
+    if (k < 1) { const civs = Game.fighters.filter((f) => !f.isPlayer && f.team === 4 && !f.quest && f.state !== 'dead').length; if (civs >= Math.round(24 * k)) return null; }
+    return _sc.apply(this, a);
+  };
+  setTimeout(() => Opt.init(), 0);
 }
 
 /* ---- 25_main.js ---- */
