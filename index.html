@@ -27786,6 +27786,7 @@ const Abroad = {
     J.sea = null;
     /* swap it in on a frame of its own */
     if (!J.upDone) { J.upDone = true; return; }
+    if (this.holdInstall && !J.arrive) return; /* ready and waiting for you to come below 300 m */
     this.job = null;
     this.install(J);
   },
@@ -27841,7 +27842,13 @@ const Abroad = {
     const car = Game.player.inCar, airborne = !!(car && car.air), altM = this.datum + (car ? car.z : f.bz || 0) / MPC;
     const gnd = this.landAt(lat, lon) ? Earth.elevAt(lat, lon) : 0, agl = altM - gnd, spd = car ? Math.hypot(car.vx, car.vy) / MPC : 0;
     this.agl = agl;
-    const wantDetail = (this.warpEff || 1) <= 4 && (!airborne || (agl < 1500 && spd < 170) || (car && car.T.heli && agl < 900));
+    /* the streets below load under 300 m and unload above it. They're built in the background while you come
+       down through 700 m, so they're ready to swap in at 300; the autopilot's airport stays loaded on approach */
+    const LOAD = 300, apNear = !!(this.ap && this.ap.kind === 'airport' && (this.ap.d || 1e9) < 25);
+    this.vs = lerp(this.vs || 0, (agl - (this.aglP ?? agl)) / Math.max(dt, 1e-3), 0.1); this.aglP = agl;
+    const low = !airborne || agl < LOAD || apNear, soon = airborne && agl < 700 && this.vs < -1, keep = airborne && this.cur && !this.air && agl < LOAD + 20;
+    const wantDetail = (this.warpEff || 1) <= 4 && (!airborne || spd < 170) && (low || soon || keep);
+    this.holdInstall = airborne && !low && !keep;
     const W = this.win, off = Math.hypot(f.x - W.W * 50, f.y - W.H * 50) / MPC;
     if (wantDetail) {
       let tLat = lat, tLon = lon, apt = null;
@@ -27850,17 +27857,18 @@ const Abroad = {
         if (apt) { tLat = apt.a.lat; tLon = apt.a.lon; }
         else { const lead = Math.min(900, spd * 5), b = Math.atan2(car.vx, -car.vy); [tLat, tLon] = Earth.dest(lat, lon, b, lead / 1000); }
       }
-      if (this.job && !apt) { const tw = this.job.win, jo = Math.hypot(tw.toX(lon) - tw.W * 50, tw.toY(lat) - tw.H * 50) / MPC; if (jo > 1150 && !this.job.built) this.dropJob(); }
+      if (this.job && !apt) { const tw = this.job.win, jo = Math.hypot(tw.toX(lon) - tw.W * 50, tw.toY(lat) - tw.H * 50) / MPC; if (jo > 1150 && (!this.job.built || this.holdInstall)) this.dropJob(); }
       const curTarget = this.cur && !this.air ? Math.hypot(this.win.toX(tLon) - this.win.W * 50, this.win.toY(tLat) - this.win.H * 50) / MPC : 1e9;
       /* over an airport, keep the window on the airport; otherwise keep it round you */
       const need = this.air || !this.cur || (apt ? curTarget > 900 : off > 650 || curTarget > 900);
       if (!this.job && need && Game.realTime > (this.failT || 0)) this.startJob(tLat, tLon, airborne ? 'air' : 'ground');
     } else {
-      if (this.job && !this.job.built) this.dropJob();
-      if (!this.air && off > 2200) this.toAir(lat, lon);
+      if (this.job && !this.job.arrive) this.dropJob();
+      if (airborne && !this.air) this.toAir(lat, lon);
+      else if (!this.air && off > 2200) this.toAir(lat, lon);
       else if (this.air && off > 15000) this.toAir(lat, lon);
     }
-    if (this.job) this.runJob(this.job.arrive ? 40 : Game.mode === 'play' ? (this.air && !airborne ? 30 : 7) : 30);
+    if (this.job) this.runJob(this.job.arrive ? 40 : Game.mode === 'play' ? (this.air ? (airborne ? 16 : 30) : 7) : 30);
     if (this.job && this.job.arrive) this.arriveUI(this.job);
     /* the locals look local; police wear caps, not custodian helmets */
     if (this.cur) {
