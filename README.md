@@ -59,10 +59,19 @@ To update the game later, upload a new `index.html` over the old one.
 - Getting drunk: pints, shots and cans, double vision, staggering, being sick, drinking contests, drink-driving, blackouts and hangovers.
 - Gambling: roulette, fruit machine, blackjack, video poker, Crown and Anchor, Higher or Lower, greyhound racing at the bookies, scratchcards and Find the Lady.
 - Random street encounters: muggings, pickpockets, stabbings, bag snatches, drunks, hustlers and the odd lucky find.
+- Street Piano: a painted upright in Market Square (or straight from the menu) and a Piano Tiles style game with four lanes. 30 songs on four levels, from Für Elise and the Turkish March to Beethoven's Pathétique at drum-and-bass speed and a new big-band number called Blisters, played by a sampled grand piano and band note by note, so a missed tile is a missing note. A crowd gathers, claps, films you or walks off. Practice, endless, jam and listen modes, and your own MP3 or MIDI files turned into tiles in the browser.
 - Extra modes: a sandbox with infinite money and no quests, a two-player side-on duel, an AI Lab where a neural network learns to fight from scratch, casino night, a model garage and a Sound Lab.
 
 ## Controls (keyboard and mouse)
 
 WASD to move, the mouse to swing the sword (left button to grip, wheel for reach), E to talk or use, F to get in a car, M for the map, J for the journal, Esc to pause. On phones and tablets the game shows touch controls.
 
-Saves, your trained AI and imported models are kept in your own browser on your own device.
+Street Piano: D F J K (or 1 2 3 4, or the arrow keys), one for each lane; on a phone, tap the lanes.
+
+Saves, your trained AI, your songs and imported models are kept in your own browser on your own device.
+
+## Sounds in Street Piano
+
+- Piano: *Salamander Grand Piano* by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), trimmed and re-encoded.
+- Drums, strings, brass, woodwind and percussion: *Virtuosity Drums* and *VSCO 2 Community Edition* by Versilian Studios, CC0.
+- Many of the scores come from public domain (CC0) editions at the [Mutopia Project](https://www.mutopiaproject.org/). The arrangements were made for this game.
