@@ -1304,8 +1304,8 @@ body.pn-open.pn-upright #game,body.pn-open.pn-upright #ov{height:42%}
     <p id="pnWho"></p>
     <div id="pnTabs" aria-label="Kinds of song"></div>
     <div id="pnRows"></div>
-    <div class="pn-add"><button type="button" data-pn="add">Add your own song</button><small>MP3 or MIDI. It stays on this device.</small></div>
-    <input id="pnFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.mid,.midi,.kar,audio/midi,audio/x-midi" hidden>
+    <div class="pn-add"><button type="button" data-pn="add">Add your own song</button><small>MP3, MIDI or a song pack. They stay on this device.</small></div>
+    <input id="pnFile" type="file" multiple accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.mid,.midi,.kar,audio/midi,audio/x-midi" hidden>
   </div>
   <div id="pnLoad" class="pn-box pn-mid" hidden><h2 id="pnLoadT"></h2><p id="pnLoadS">Getting the band together</p><div class="pn-bar"><i id="pnLoadBar"></i></div><button class="pn-tx" type="button" data-pn="cancel">Cancel</button></div>
   <div id="pnPause" class="pn-box pn-mid" hidden><h2 id="pnPauseT"></h2><div class="pn-col"><button class="plate primary" type="button" data-pn="resume">Carry on</button><button class="plate" type="button" data-pn="again">Start again</button><button class="plate" type="button" data-pn="list">Pick another tune</button></div></div>
@@ -30148,6 +30148,372 @@ const Bang = {
   const _resp = Game.respawnAt; Game.respawnAt = function (...a) { const r = _resp.apply(this, a); const p = this.player; if (p) { p.handsUp = 0; p.tased = p.pava = p.flashed = 0; p.pinned = 0; } CopAI.cases.length = 0; CopAI.mine = null; return r; };
 }
 
+/* ---- 24zzba_sndmap.js ---- */
+/* the list of recorded sounds, written by tools/snd_pack.py; empty until the recordings are in */
+const SMP_MAP = {};
+
+/* ---- 24zzbb_samples.js ---- */
+/* ================= recorded sounds =================
+   Real recordings (made with elevenlabs.io) in small MP3 files next to the page, in snd/. SMP_MAP says what is in each:
+     sets  { name: { f: file, g: gain, t: [[start, length], …] } }   several takes of a short sound; a different one each time
+     loops { name: { f: file, a: loop start, b: loop end, k: gain that makes its RMS level 0.1, hz: engine firings a second } }
+     vox   { 'what they say': [[voice, file, start, length, flags], …] }
+   Nothing here is needed for the game to make a noise. While a file is on its way, or if it can't be had (the page opened from
+   a downloads folder, no signal), the built-in synthesised sound plays as it always did.
+   Files are fetched small and kept small; they're only unpacked when they're wanted, at 32 kHz, and the ones not heard for
+   longest are dropped again, so a phone doesn't run out of memory. */
+const Smp = {
+  raw: new Map(), buf: new Map(), wait: new Map(), bad: new Map(), used: 0, fails: 0, dead: false, busy: 0, q: [], last: {}, live: new Set(), voxT: -9, voxN: 0,
+  R: null,
+  has() { return !!(SMP_MAP.sets && SMP_MAP.loops); },
+  on() { return this.has() && !this.dead && Settings.sounds !== 'classic' && AudioSys.ready; },
+  cap() { const m = navigator.deviceMemory || (Input.touch ? 3 : 8); return (m <= 2 ? 22 : m <= 4 || Input.touch ? 38 : 80) * 1048576; },
+  /* ---------- getting a file ---------- */
+  fetch(f) {
+    const inl = document.getElementById('snd-' + f);
+    if (inl) return Promise.resolve().then(() => { const s = atob(inl.textContent.trim()), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; });
+    if (location.protocol === 'file:') return Promise.reject(new Error('no files here'));
+    return fetch('snd/' + f + '.mp3' + (SMP_MAP.v ? '?v=' + SMP_MAP.v : '')).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); });
+  },
+  load(f) {
+    if (this.raw.has(f)) return Promise.resolve(this.raw.get(f));
+    if (this.wait.has(f)) return this.wait.get(f);
+    const b = this.bad.get(f); if (b && performance.now() < b) return Promise.reject(new Error('later'));
+    const p = new Promise((res, rej) => { this.q.push({ f, res, rej }); }).then((ab) => { this.raw.set(f, ab); this.fails = 0; this.wait.delete(f); return ab; }, (e) => {
+      this.wait.delete(f); this.bad.set(f, performance.now() + 30000); if (++this.fails >= 4 && !this.raw.size) { this.dead = true; this.q.length = 0; } throw e;
+    });
+    this.wait.set(f, p); p.catch(() => {}); this.pump(); return p;
+  },
+  pump() { while (this.busy < 3 && this.q.length) { const j = this.q.shift(); this.busy++; this.fetch(j.f).then(j.res, j.rej).then(() => { this.busy--; this.pump(); }); } },
+  octx() {
+    if (this.oc !== undefined) return this.oc;
+    const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; this.oc = null;
+    for (const sr of [32000, 44100]) { try { this.oc = new O(1, 1, sr); break; } catch (e) {} }
+    return this.oc;
+  },
+  unpack(ab) { /* a copy: decoding eats the buffer it's given */
+    const c = this.octx() || AudioSys.ctx, cp = ab.slice(0);
+    return new Promise((res, rej) => { try { const p = c.decodeAudioData(cp, res, rej); if (p && p.then) p.then(res, rej); } catch (e) { rej(e); } });
+  },
+  /* the unpacked sound if it's ready; if not, start getting it */
+  get(f, then) {
+    const e = this.buf.get(f);
+    if (e && e.b) { e.t = performance.now(); return e.b; }
+    if (!e) {
+      const n = { b: null, t: performance.now(), cb: [], n: 0, use: 0 }; this.buf.set(f, n);
+      this.load(f).then((ab) => this.unpack(ab)).then((b) => { n.b = b; n.n = b.length * b.numberOfChannels * 4; n.t = performance.now(); this.used += n.n; this.trim(f); for (const cb of n.cb) try { cb(b); } catch (er) {} n.cb.length = 0; }).catch(() => { this.buf.delete(f); });
+      if (then) n.cb.push(then);
+    } else if (then) e.cb.push(then);
+    return null;
+  },
+  trim(keep) {
+    const cap = this.cap(); if (this.used <= cap) return;
+    const L = [...this.buf].filter(([f, e]) => e.b && !e.use && f !== keep).sort((a, b) => a[1].t - b[1].t);
+    for (const [f, e] of L) { if (this.used <= cap * 0.85) break; this.used -= e.n; this.buf.delete(f); }
+  },
+  /* the mp3 packing shifts everything by a few hundredths of a second, differently in each browser: find where each take really starts */
+  starts(S, b) {
+    if (S._b === b) return S._s;
+    const d = b.getChannelData(0), sr = b.sampleRate; S._b = b;
+    S._s = S.t.map(([a, n]) => {
+      const i0 = Math.max(0, Math.floor((a - 0.05) * sr)), i1 = Math.min(d.length, Math.floor((a + Math.min(n, 1.5)) * sr)); let pk = 0; for (let i = i0; i < i1; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; }
+      const th = Math.max(0.004, pk * 0.06), e = Math.min(i1, Math.floor((a + 0.12) * sr)); let i = i0; while (i < e && Math.abs(d[i]) < th) i++;
+      return i >= e ? a : Math.max(0, i / sr - 0.002);
+    });
+    return S._s;
+  },
+  /* ---------- playing ---------- */
+  /* one take of a set. Says true if it took the job on (so the synth stays quiet) */
+  shot(d, name, vol = 1, rate = 1, o = {}) {
+    const S = SMP_MAP.sets && SMP_MAP.sets[name]; if (!S || !this.on() || vol <= 0) return false;
+    const f = S.f || name, t0 = performance.now(), b = this.get(f, (bb) => { if (performance.now() - t0 < 140) this.fire(d, S, name, bb, vol, rate, o); });
+    if (b) { this.fire(d, S, name, b, vol, rate, o); return true; }
+    return this.raw.has(f); /* fetched but still packed: it will sound a few milliseconds late */
+  },
+  fire(d, S, name, b, vol, rate, o) {
+    const st = this.starts(S, b); let L = S.t.map((_, i) => i); if (o.pick) { const P = L.filter((i) => o.pick(S.t[i], i)); if (P.length) L = P; }
+    let i = L[(Math.random() * L.length) | 0]; if (L.length > 1 && i === this.last[name]) i = L[(L.indexOf(i) + 1 + ((Math.random() * (L.length - 1)) | 0)) % L.length]; this.last[name] = i;
+    return this.start(d, b, st[i], o.max ? Math.min(o.max, S.t[i][1]) : S.t[i][1], vol * (S.g || 1), rate, o.at || 0, !!o.max);
+  },
+  start(d, b, a, len, vol, rate, delay = 0, cut = false) {
+    const c = AudioSys.ctx, s = c.createBufferSource(), g = c.createGain(), t = c.currentTime + delay; s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); g.connect(d);
+    if (cut) { const e = t + len / rate; g.gain.setValueAtTime(vol, Math.max(t, e - 0.06)); g.gain.linearRampToValueAtTime(0.0001, e); }
+    s.start(t, a, len); s.onended = () => { try { g.disconnect(); } catch (e) {} }; return { s, g };
+  },
+  /* a loop that has been levelled so that lvl is its loudness (RMS). null until the file is here */
+  loop(name, lvl = 0.1, rate = 1) {
+    const L = SMP_MAP.loops && SMP_MAP.loops[name]; if (!L || !this.on()) return null;
+    const f = L.f || name, b = this.get(f); if (!b) return null;
+    const c = AudioSys.ctx, s = c.createBufferSource(), g = c.createGain(), e = this.buf.get(f), k = (L.k || 1) * 10;
+    s.buffer = b; s.loop = true; s.loopStart = L.a; s.loopEnd = Math.min(L.b, b.duration); s.playbackRate.value = rate; g.gain.value = lvl * k; s.connect(g); s.start(c.currentTime, L.a + Math.random() * (s.loopEnd - L.a) * 0.98); e.use++;
+    const H = { s, out: g, hz: L.hz || 0, k, name, gone: false, lvl(v, tc = 0.1) { g.gain.setTargetAtTime(v * k, c.currentTime, tc); }, rate(r, tc = 0.03) { s.playbackRate.setTargetAtTime(r, c.currentTime, tc); },
+      stop(fade = 0.25) { if (H.gone) return; H.gone = true; Smp.live.delete(H); try { g.gain.setTargetAtTime(0, c.currentTime, fade / 3); s.stop(c.currentTime + fade * 1.5); } catch (er) {} setTimeout(() => { e.use = Math.max(0, e.use - 1); try { g.disconnect(); } catch (er) {} }, fade * 1600 + 50); } };
+    this.live.add(H); return H;
+  },
+  /* held sounds (a flamethrower, a chainsaw): call it every frame it's on, and it stops when you stop calling */
+  held: {},
+  hold(key, name, lvl, rate = 1, dest = null) {
+    let h = this.held[key]; if (!h) { const l = this.loop(name, 0, rate); if (!l) return false; l.out.connect(dest || AudioSys.bus.sfx); h = this.held[key] = { l }; }
+    h.t = 0.12; h.l.lvl(lvl, 0.05); h.l.rate(rate, 0.08); return true;
+  },
+  holds(dt) { for (const k in this.held) { const h = this.held[k]; h.t -= dt; if (h.t <= 0) { h.l.stop(0.3); delete this.held[k]; } } },
+  /* ---------- who sounds like what ---------- */
+  fem(f) { return !!(f && ((f.style && f.style.fem) || (typeof FEM_TYPES !== 'undefined' && FEM_TYPES[f.type]) || (f.voice || 0) > 224)); },
+  cls(f) {
+    if (f.isPlayer) return 'P';
+    if (f.swat || f.sw) return 'S'; if (f.cop) return 'C';
+    const t = f.type; if (t === 'nan' || t === 'doris' || t === 'lollipop' || t === 'watch') return 'N';
+    if (this.fem(f)) return 'F'; if (t === 'pensioner' || t === 'geoff' || t === 'druid' || t === 'merlyn') return 'O';
+    if (t === 'gent' || t === 'vicar' || t === 'vic' || t === 'council' || t === 'crier' || t === 'office') return 'G'; return (f.voice || 190) < 165 ? 'O' : 'M';
+  },
+  near: { P: 'P', C: 'CS', S: 'SC', M: 'MOG', O: 'OMG', G: 'GOM', F: 'FN', N: 'NF' },
+  /* the words in a speech bubble, in a voice that suits whoever said them */
+  say(f, s) {
+    if (!SMP_MAP.vox || !this.on() || !f || f.x === undefined) return false;
+    if (typeof Abroad !== 'undefined' && Abroad.on && Abroad.cur && !f.isPlayer && f.local !== false && Abroad.cur.lang && Abroad.cur.lang.id !== 'en') return false;
+    const V = SMP_MAP.vox[s]; if (!V || (!f.isPlayer && !nearCam(f.x, f.y, 4500))) return false;
+    const W = this.near[this.cls(f)]; let v = null; for (const k of W) { v = V.filter((x) => x[0] === k); if (v.length) { v = v[(Math.random() * v.length) | 0]; break; } v = null; }
+    if (!v) return false;
+    const go = (b) => {
+      if (this.voxN > 5 && !f.isPlayer && !f.cop) return; let d, vol = v[5] || 1; const horn = v[4] === 'h', len = v[3];
+      if (f.isPlayer) { d = AudioSys.bus.voice; vol *= 0.75; }
+      else {
+        const J = f.J || [f.x, f.y, (f.bz || 0) + 160], P = SND.ok ? SND.voice(J[0], J[1], J[2], { ref: horn ? 26 : 5, verb: horn ? 1.6 : 0.8, life: len + 1.5, maxD: horn ? 260 : 60 }) : null; if (!P) return;
+        d = P.inp; vol *= clamp(Settings.vol.voice / Math.max(0.05, Settings.vol.sfx), 0, 2.5) * (horn ? 1.3 : 1.05);
+        if (horn) { const c = AudioSys.ctx, hp = c.createBiquadFilter(), pk = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 520; pk.type = 'peaking'; pk.frequency.value = 1900; pk.gain.value = 9; pk.Q.value = 0.9; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200; hp.connect(pk); pk.connect(lp); lp.connect(d); d = hp; }
+      }
+      if (f._vx) { try { f._vx.g.gain.setTargetAtTime(0, AudioSys.ctx.currentTime, 0.02); f._vx.s.stop(AudioSys.ctx.currentTime + 0.1); } catch (e) {} }
+      const r = f._vr || (f._vr = f.isPlayer ? 1 : clamp(1 + ((f.voice || 190) - (this.fem(f) ? 245 : 175)) / 175 * 0.16, 0.94, 1.07)), h = this.start(d, b, Math.max(0, v[2] - 0.02), len + 0.05, vol, r);
+      f._vx = h; this.voxN++; const e0 = h.s.onended; h.s.onended = () => { this.voxN--; if (f._vx === h) f._vx = null; e0(); };
+    };
+    const t0 = performance.now(), b = this.get(v[1], (bb) => { if (performance.now() - t0 < 350) go(bb); }); if (b) go(b); else if (!this.raw.has(v[1])) return false;
+    this.voxT = performance.now(); return true;
+  },
+  /* a line nobody recorded: a short "hm?" in the right sort of voice. The words may be about to come, so wait a moment first */
+  mumble(d, v, r, o) {
+    if (performance.now() - this.voxT < 160) return true;
+    const set = (o.pitch || 200) * r > 218 ? 'mm_f' : 'mm_m'; if (!SMP_MAP.sets[set]) return false;
+    setTimeout(() => { if (performance.now() - this.voxT > 160) this.shot(d, set, v * 0.8, rand(0.95, 1.05)); }, 30); return true;
+  },
+  /* ---------- on and off ---------- */
+  refresh() { /* the setting changed: hand everything back, and let it start again */
+    for (const k in this.held) { this.held[k].l.stop(0.2); delete this.held[k]; }
+    if (this.dead && Settings.sounds !== 'classic') { this.dead = false; this.fails = 0; this.bad.clear(); }
+    if (this.R) { this.R.off(); this.R = null; }
+    if (typeof Audio3 !== 'undefined' && Audio3.eng2) { const c = Audio3.eng2.c; Audio3.engineStart(c); }
+    if (typeof TrafficSnd !== 'undefined') TrafficSnd.clear();
+  },
+  /* fetch things before they're needed: the everyday ones unpacked, the rest just waiting in their small form */
+  warm() {
+    if (this.warmed || !this.on()) return; this.warmed = true; if (navigator.connection && navigator.connection.saveData) return;
+    const S = SMP_MAP.sets, first = ['steps_pave', 'ui_click', 'l_town', 'l_birds', 'punch', 'swoosh', 'hit_blunt', 'squelch', 'clang', 'hit_cut', 'ouch_m', 'card', 'cash', 'car_door'].map((n) => (S[n] ? S[n].f || n : SMP_MAP.loops[n] ? SMP_MAP.loops[n].f || n : null)).filter(Boolean);
+    const rest = [...new Set([...Object.keys(S).map((n) => S[n].f || n), ...(SMP_MAP.voxf || []), ...['l_i4_idle', 'l_i4_rev', 'l_road', 'l_skid', 'l_rain', 'l_police', 'l_ambulance', 'l_sea', 'l_wind', 'l_fire'].filter((n) => SMP_MAP.loops[n]).map((n) => SMP_MAP.loops[n].f || n)])].filter((f) => !first.includes(f));
+    let i = 0; const go = () => { if (this.dead) return; if (i < first.length) this.get(first[i++]); else if (i - first.length < rest.length) this.load(rest[i++ - first.length]).catch(() => {}); else return; setTimeout(go, i < first.length ? 60 : 180); }; setTimeout(go, 600);
+  },
+};
+
+/* ---------- which recording each of the game's sounds uses ----------
+   v is how loud, r is the pitch the game asked for (it was tuned for the synth, so recordings follow it gently) */
+const smpR = (r) => clamp(1 + (r - 1) * 0.45, 0.72, 1.35) * rand(0.97, 1.03);
+const SMP_FX = {
+  thud: (d, v, r) => Smp.shot(d, 'hit_blunt', v, smpR(r)),
+  slash: (d, v, r) => Smp.shot(d, 'hit_cut', v, smpR(r)),
+  stab: (d, v, r) => Smp.shot(d, 'hit_stab', v, smpR(r)),
+  clang: (d, v, r) => Smp.shot(d, 'clang', v, smpR(r)),
+  punch: (d, v, r) => Smp.shot(d, 'punch', v, smpR(r)),
+  swoosh: (d, v, r) => Smp.shot(d, 'swoosh', v, smpR(r)),
+  squelch: (d, v, r) => Smp.shot(d, 'squelch', v, smpR(r)),
+  sever: (d, v, r) => Smp.shot(d, 'sever', v, smpR(r)),
+  bonk: (d, v, r) => Smp.shot(d, r > 1.2 || chance(0.35) ? 'prop_metal' : 'prop_plastic', v, smpR(r)),
+  groan: (d, v, r) => { const ok = Smp.shot(d, r > 1.1 ? 'die_f' : 'die_m', v, clamp(1 + (r - (r > 1.1 ? 1.22 : 0.88)) * 0.4, 0.93, 1.07)); if (ok) Smp.shot(d, 'fall', v * 0.6, rand(0.94, 1.06), { at: rand(0.45, 0.7) }); return ok; },
+  groanDeep: (d, v, r) => { const ok = Smp.shot(d, 'die_m', v, 0.94 * r); if (ok) Smp.shot(d, 'fall', v * 0.8, 0.95, { at: 0.75 }); return ok; },
+  ouch: (d, v, r, o) => { const p = o.pitch || 190, f = p > 218; return Smp.shot(d, f ? 'ouch_f' : 'ouch_m', v, clamp(1 + (p - (f ? 245 : 175)) / 175 * 0.2, 0.92, 1.09) * rand(0.98, 1.02)); },
+  gibber: (d, v, r, o) => Smp.mumble(d, v, r, o),
+  cheer: (d, v, r) => Smp.shot(d, 'cheer', v, smpR(r)), ooh: (d, v, r) => Smp.shot(d, 'ooh', v, smpR(r)),
+  click: (d, v, r) => Smp.shot(d, 'ui_click', v, smpR(r)), flip: (d, v, r) => Smp.shot(d, 'card', v, smpR(r)), kaching: (d, v, r) => Smp.shot(d, 'cash', v, smpR(r)),
+  coo: (d, v, r) => Smp.shot(d, 'pigeon', v, smpR(r)), gull: (d, v, r) => Smp.shot(d, 'gull', v, smpR(r)), owl: (d, v, r) => Smp.shot(d, 'owl', v, smpR(r)),
+  bird: () => !!(Smp.R && Smp.R.birds),
+  raspberry: (d, v, r) => Smp.shot(d, 'fart', v, smpR(r)), slurp: (d, v, r) => Smp.shot(d, 'slurp', v, smpR(r)), bells: (d, v, r) => Smp.shot(d, 'bells', v, smpR(r)),
+  glass: (d, v, r) => Smp.shot(d, 'glass', v, smpR(r)), glassPop: (d, v, r) => Smp.shot(d, 'glass', v * 0.8, smpR(r)),
+  splash: (d, v, r) => (v <= 0.5 ? Smp.shot(d, 'steps_water', v * 1.3, smpR(r)) : Smp.shot(d, 'splash', v, smpR(r))),
+  whistle2: (d, v, r) => Smp.shot(d, 'whistle', v, smpR(r), { pick: (t) => t[1] < 0.75 }), whistleLong: (d, v, r) => Smp.shot(d, 'whistle', v, smpR(r), { pick: (t) => t[1] >= 0.75 }),
+  shot: (d, v, r, o) => {
+    const k = o.kind || (r < 0.6 ? 'cannon' : r < 0.8 ? 'shotgun' : r > 1.3 ? 'pistol' : r > 1.1 ? 'rifle' : 'pistol');
+    if ((o.dist || 0) > 80 && k !== 'cannon') return Smp.shot(d, 'gun_far', v * 1.6, (k === 'shotgun' ? 0.85 : 1) * rand(0.95, 1.05));
+    return Smp.shot(d, k === 'cannon' ? 'gun_cannon' : k === 'shotgun' ? 'gun_shotgun' : k === 'mg' ? 'gun_mg' : k === 'rifle' ? 'gun_rifle' : 'gun_pistol', v, rand(0.96, 1.04));
+  },
+  crack: (d, v) => Smp.shot(d, 'bullet_by', v, rand(0.92, 1.1)), ricochet: (d, v, r) => Smp.shot(d, 'ricochet', v, smpR(r)),
+  boom: (d, v, r, o) => Smp.shot(d, (o.dist || 0) > 260 ? 'boom_far' : 'boom_near', v, clamp(0.7 + r * 0.3, 0.72, 1.25) * rand(0.96, 1.04)),
+  launch: (d, v, r) => Smp.shot(d, 'launch', v, smpR(r)),
+  honk: (d, v, r) => Smp.shot(d, 'horn', v, clamp(r, 0.85, 1.15)), crunch: (d, v, r) => Smp.shot(d, v > 0.62 ? 'crash_big' : 'crash_small', v > 0.62 ? v : v * 1.4, smpR(r)),
+  screech: (d, v, r) => Smp.shot(d, 'screech', v, smpR(r)),
+  siren: (d, v, r, o) => { const l = Smp.loop('l_ambulance', 0.0001); if (!l) return false; const g = gainNode(d, 1), n = (o.dur || 3.4) * 1000; l.out.connect(g); l.lvl(0.09 * v, 0.35); setTimeout(() => l.stop(1), n - 700); setTimeout(() => { try { g.disconnect(); } catch (e) {} }, n + 1500); return true; },
+  carAlarm: (d, v) => { if (v > 0.6) { const l = Smp.loop('l_alarm', 0.1 * v); if (!l) return false; l.out.connect(d); setTimeout(() => l.stop(0.4), 4000); return true; } return Smp.hold('alarm', 'l_alarm', 0.07 * v * 2, 1) && ((Smp.held.alarm.t = 1.6), true); },
+  taserZap: (d, v) => Smp.shot(d, 'taser', v, rand(0.97, 1.03)), spray: (d, v) => Smp.shot(d, 'spray', v, rand(0.95, 1.05)), cuffs: (d, v) => Smp.shot(d, 'cuffs', v, rand(0.96, 1.04)),
+  radio: (d, v) => Smp.shot(d, 'radio', v, rand(0.97, 1.03)), stunbang: (d, v, r, o) => { const ok = Smp.shot(d, 'flashbang', v, rand(0.96, 1.04)); if (ok && o.ring) { const t = now(), g = gainNode(AudioSys.bus.sfx, 0); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09 * o.ring, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.5 * o.ring); oscN('sine', 6300, t, 4.6 * o.ring, g); } return ok; },
+};
+for (const n in SMP_FX) {
+  const S = SFX[n], m = SMP_FX[n]; if (!S || typeof S.fn !== 'function') continue; const f0 = S.fn;
+  S.fn = function (d, v = 1, r = 1, o) {
+    if (Smp.on()) try { const q = o || {}; if (q.smp ? Smp.shot(d, q.smp, q.sv ?? v, rand(0.97, 1.03), q) : m(d, v, r, q)) return undefined; } catch (e) { console.warn('recorded sound', n, e); }
+    return f0.call(this, d, v, r, o);
+  };
+}
+/* a recording by name with a built-in stand-in, for sounds the game never had one of its own for */
+const smpAt = (name, x, y, z, vol, rate, o = {}) => { if (!Smp.on() || !SND.ok) return false; const V = SND.voice(x, y, z, o); if (!V) return true; return Smp.shot(V.inp, name, vol, rate, o); };
+
+/* ---------- speech ---------- */
+{ const _b = FX.bubble; FX.bubble = function (f, s, dur) { const r = _b.call(this, f, s, dur); try { Smp.say(f, s); } catch (e) { console.warn('voice', e); } return r; }; }
+
+/* ---------- footsteps ---------- */
+const _stepSmp = Audio3.step;
+Audio3.step = function (surf, vol) {
+  if (Smp.on() && this.ok() && vol >= 0.02) {
+    const s = surf === G.GRASS || surf === G.FIELD || surf === G.GARDEN || surf === G.PITCH || surf === G.DIRT || surf === G.TRACK ? 'steps_grass' : surf === G.SAND ? 'steps_sand' : surf === G.GRAVEL || surf === G.YARD ? 'steps_gravel' : surf === G.DECK ? 'steps_wood' : surf === G.SEA ? 'steps_metal' : 'steps_pave';
+    if (Smp.shot(AudioSys.bus.sfx, s, vol * rand(0.8, 1.1), rand(0.93, 1.07))) return;
+  }
+  _stepSmp.call(this, surf, vol);
+};
+
+/* ---------- engines: two recordings, ticking over and working, pitched to the revs ----------
+   They're matched by how often the cylinders fire, so any engine lands on the right note; the built-in pulse engine
+   stays underneath, quietly, because it answers the throttle and the limiter the instant they move. */
+const SMP_ENG = {
+  i4: ['l_i4_idle', 'l_i4_rev'], i4s: ['l_i4_idle', 'l_i4_rev'], i4r: ['l_i4_idle', 'l_i4_rev'], i5: ['l_i4_idle', 'l_i4_rev'],
+  i4d: ['l_diesel_idle', 'l_diesel_rev'], i5d: ['l_diesel_idle', 'l_diesel_rev'], i6d: ['l_diesel_idle', 'l_diesel_rev'], i3d: ['l_diesel_idle', 'l_diesel_rev'], v12d: ['l_diesel_idle', 'l_diesel_rev'],
+  v8x: ['l_v8_idle', 'l_v8_rev'], v8f: ['l_v8_idle', 'l_v8_rev'], v10: ['l_v8_idle', 'l_v8_rev'], v12: ['l_v8_idle', 'l_v8_rev'], f6: ['l_v8_idle', 'l_v8_rev'], w16: ['l_v8_idle', 'l_v8_rev'], v4: ['l_bike_idle', 'l_bike_rev'],
+};
+{
+  const EP = EngineSnd.prototype;
+  for (const n of ['buildPiston', 'buildTurbine', 'buildTracks']) { const f0 = EP[n]; EP[n] = function () { const v = this.view; if (!this.synV) { this.synV = this.g(1); this.synV.connect(v); } this.view = this.synV; try { return f0.call(this); } finally { this.view = v; } }; }
+  EP.kit = function () {
+    const T = this.c.T, t = this.c.type;
+    if (T.kind === 'boat') return this.P.turbine ? null : ['l_boat', 'l_boat'];
+    if (t === 'moped' || t === 'scooter' || t === 'mobility') return T.bike ? ['l_scooter', 'l_scooter'] : null;
+    if (T.bike || t === 'quad') return ['l_bike_idle', 'l_bike_rev'];
+    return SMP_ENG[this.key] || null;
+  };
+  const _up = EP.updPiston;
+  EP.updPiston = function (dt, t, v, level) {
+    _up.call(this, dt, t, v, level);
+    if (this.sm === undefined) {
+      const K = this.kit(); if (!K || !SMP_MAP.loops || !SMP_MAP.loops[K[0]] || !SMP_MAP.loops[K[1]]) { this.sm = null; return; } if (!Smp.on()) return;
+      const one = K[0] === K[1], A = Smp.get(SMP_MAP.loops[K[0]].f || K[0]), B = Smp.get(SMP_MAP.loops[K[1]].f || K[1]); if (!A || !B) return;
+      const lo = one ? null : Smp.loop(K[0], 0), hi = Smp.loop(K[1], 0); if (!hi) return;
+      const lp = this.f('lowpass', 2000, 0.5), P = this.P; lp.connect(this.view); if (lo) lo.out.connect(lp); hi.out.connect(lp);
+      const fph = P.n / (P.two ? 60 : 120), top = P.red * fph / (hi.hz || 100); this.sm = { lo, hi, lp, fph, oct: Math.pow(2, Math.max(0, Math.ceil(Math.log2(top / 2.3)))), one };
+      this.synV.gain.setTargetAtTime(0.32, t, 0.3);
+    }
+    const S = this.sm; if (!S) return;
+    const P = this.P, R = this.rpm, fr = clamp((R - P.idle) / (P.red - P.idle), 0, 1.1), L = this.load, hz = R * S.fph / S.oct, rh = clamp(hz / (S.hi.hz || 100), 0.3, 2.6);
+    let vol = (0.45 + 0.33 * L + 0.22 * fr) * level * 0.62; if (this.cut > 0) vol *= 0.3; if (R < 40) vol = 0;
+    const w = S.one ? 1 : smooth01((rh - 0.4) / 0.34);
+    S.hi.rate(S.one ? clamp(0.62 + fr * 0.75, 0.55, 1.5) : Math.max(0.4, rh), 0.03); S.hi.lvl(vol * Math.sin(w * Math.PI / 2), 0.04);
+    if (S.lo) { S.lo.rate(clamp(R * S.fph / (S.lo.hz || 27), 0.4, 2.6), 0.03); S.lo.lvl(vol * Math.cos(w * Math.PI / 2), 0.04); }
+    S.lp.frequency.setTargetAtTime(700 + 11000 * (0.18 + 0.82 * L) * (0.35 + 0.65 * fr), t, 0.05);
+  };
+  const _tu = EP.updTurbine;
+  EP.updTurbine = function (dt, t, v, level, inside) {
+    _tu.call(this, dt, t, v, level, inside);
+    const c = this.c, P = this.P, k = P.elec ? 'elec' : P.turbine;
+    if (this.sm === undefined) {
+      const N = { jet: ['l_turbine', 'l_jet'], heli: ['l_heli'], tprop: ['l_prop'], tank: ['l_turbine', 'l_tank'], elec: ['l_electric'], ship: ['l_turbine'] }[k]; if (!N || !SMP_MAP.loops || !N.every((n) => SMP_MAP.loops[n])) { this.sm = null; return; }
+      if (!Smp.on() || !N.every((n) => Smp.get(SMP_MAP.loops[n].f || n))) return;
+      this.sm = N.map((n) => { const l = Smp.loop(n, 0); l.out.connect(this.view); return l; }); this.synV.gain.setTargetAtTime(k === 'ship' ? 0.7 : 0.35, t, 0.3);
+    }
+    const S = this.sm; if (!S) return; const sp = this.spool, m = level * (inside ? 0.6 : 1);
+    if (k === 'jet') { S[0].rate(0.62 + sp * 0.75); S[0].lvl(0.22 * (0.35 + 0.65 * sp) * m); S[1].rate(0.72 + sp * 0.4); S[1].lvl(0.85 * Math.pow(clamp((sp - 0.3) / 0.7, 0, 1), 1.4) * m); }
+    else if (k === 'heli') { const n = clamp(c.rpm || 0, 0, 1.1); S[0].rate(0.35 + 0.65 * n); S[0].lvl(0.75 * n * n * m * (0.8 + 0.2 * sp)); }
+    else if (k === 'tprop') { S[0].rate(0.6 + sp * 0.55); S[0].lvl(0.6 * (0.3 + 0.7 * sp) * m); }
+    else if (k === 'tank') { S[0].rate(0.7 + sp * 0.5); S[0].lvl(0.18 * (0.4 + 0.6 * sp) * m); const q = clamp(v / 3, 0, 1); S[1].rate(0.7 + clamp(v / 18, 0, 0.6)); S[1].lvl(0.55 * q * m); }
+    else if (k === 'elec') { S[0].rate(clamp(0.4 + v / 9, 0.4, 1.8)); S[0].lvl(0.3 * Math.min(1, v / 3 + Math.abs(c.thr || 0) * 0.3) * m); }
+    else { S[0].rate(0.4 + sp * 0.35); S[0].lvl(0.14 * (0.4 + sp) * m); }
+  };
+  /* piston tanks clank too */
+  const _ub = EP.update;
+  EP.update = function (dt) {
+    _ub.call(this, dt);
+    if (this.trG && !this.P.turbine && this.tk !== null) { const v = Math.hypot(this.c.vx, this.c.vy) / 100; if (!this.tk) { if (!SMP_MAP.loops || !SMP_MAP.loops.l_tank) this.tk = null; else if (v > 0.4) { const l = Smp.loop('l_tank', 0); if (l) { l.out.connect(this.view); this.tk = l; } } } if (this.tk) { this.tk.rate(0.7 + clamp(v / 18, 0, 0.6)); this.tk.lvl(0.5 * clamp(v / 3, 0, 1) * this.level); } }
+  };
+  const _ur = EP.updRoad;
+  EP.updRoad = function (dt, t, v) {
+    _ur.call(this, dt, t, v);
+    if (this.boat) return;
+    if (!this.rdS && v > 3) { const l = Smp.loop('l_road', 0.1); if (l) { this.rdS = l; this.rdF.disconnect(); l.out.connect(this.rdG); } }
+    if (this.rdS) this.rdS.rate(clamp(0.75 + v / 90, 0.75, 1.35), 0.2);
+    if (this.sqG && !this.sqS && this.sq > 0.03) { const l = Smp.loop('l_skid', 0.055); if (l) { this.sqS = l; this.sq1.disconnect(); this.sq2.disconnect(); l.out.connect(this.sqG); } }
+    if (this.sqS) this.sqS.rate(clamp(0.86 + v / 110 + 0.05 * Math.sin(this.t * 7), 0.8, 1.3), 0.05);
+  };
+  const _st = EP.stop;
+  EP.stop = function () { _st.call(this); const S = this.sm, L = [this.rdS, this.sqS, this.tk]; if (Array.isArray(S)) L.push(...S); else if (S) L.push(S.lo, S.hi); for (const l of L) if (l) l.stop(0.5); };
+}
+
+/* ---------- the world: sea, wind, town, birds, rain, the pub, sirens, fire ----------
+   Each built-in sound is a noise source, a filter and a volume the game moves about. Where that volume makes sense for a recording
+   too, the recording is plugged in in place of the noise, and the game goes on moving it. */
+const SmpWorld = class {
+  constructor() {
+    const c = AudioSys.ctx; this.c = c; this.L = {}; this.undo = []; this.birds = false; this.t = 0;
+    this.out = c.createGain(); this.out.connect(SND.world); this.ui = c.createGain(); this.ui.connect(AudioSys.bus.sfx); this.weather = c.createGain(); this.weather.connect(AudioSys.master);
+  }
+  /* swap: take the noise off a volume and put a recording there */
+  swap(key, name, lvl, from, to) { if (this.L[key]) return this.L[key]; const l = Smp.loop(name, lvl); if (!l) return null; for (const f of from) try { f.disconnect(); } catch (e) {} l.out.connect(to); this.undo.push(() => { for (const f of from) try { f.connect(to); } catch (e) {} }); return (this.L[key] = l); }
+  /* bed: a recording with a volume of its own, only running while it can be heard */
+  bed(key, name, lvl, dest, tc = 0.6) {
+    let l = this.L[key];
+    if (!l) { if (lvl < 0.0006) return false; l = Smp.loop(name, 0); if (!l) return false; l.out.connect(dest); l.q = 0; this.L[key] = l; }
+    l.lvl(lvl, tc); if (lvl < 0.0006) { l.q += this.dt; if (l.q > 4) { l.stop(0.5); delete this.L[key]; } } else l.q = 0; return true;
+  }
+  off() { for (const k in this.L) this.L[k].stop(0.3); for (const f of this.undo) f(); this.L = {}; setTimeout(() => { for (const n of [this.out, this.ui, this.weather]) try { n.disconnect(); } catch (e) {} }, 700); }
+  update(dt) {
+    this.t -= dt; if (this.t > 0) return; this.dt = 0.1; this.t = 0.1;
+    const c = this.c, t = c.currentTime, C = Cam, playing = Game.mode === 'play' && !Game.paused, menu = Game.mode === 'menu', on = playing ? 1 : menu ? 0.7 : 0, hr = Sky.t || 12, rain = Sky.rain || 0, home = !(typeof Abroad !== 'undefined' && Abroad.on), high = clamp((C.z - World.height(C.x, C.y)) / 8000, 0, 1), dry = SND.under ? 0 : 1;
+    /* the sea has its own waves in it, so it keeps its own volume */
+    const dSea = Math.max(0, 93500 - C.y) / 100, near = !home ? 0 : C.y > 93500 ? 1 : clamp(1 - dSea / 260, 0, 1) ** 1.6;
+    if (this.bed('sea', 'l_sea', on * dry * 0.03 * near * (1 - high * 0.8), Amb.seaPan) && !this.seaOff) { this.seaOff = true; Amb.seaG.disconnect(); Amb.foamG.disconnect(); this.undo.push(() => { Amb.seaG.connect(Amb.seaPan); Amb.foamG.connect(Amb.seaPan); }); }
+    this.swap('wind', 'l_wind', 0.1, [Amb.windF], Amb.windG);
+    const day = hr > 6.3 && hr < 21.5, urban = SND.env === 'street' ? 1 : 0.55;
+    const tOK = this.bed('town', 'l_town', on * dry * (day ? 0.0085 : 0.0015) * urban * (1 - near * 0.6) * (1 - high), this.out), nOK = this.bed('night', 'l_night', on * dry * (day ? 0 : 0.006) * (1 - high), this.out);
+    if ((tOK || nOK) && !this.townOff) { this.townOff = true; Amb.townG.disconnect(); this.undo.push(() => Amb.townG.connect(Amb.out)); }
+    const sun = hr > 4.8 && hr < 8.5 ? 1 : hr >= 8.5 && hr < 20.5 ? 0.55 : 0; this.birds = this.bed('birds', 'l_birds', on * dry * 0.012 * sun * (rain > 0.4 ? 0.1 : 1) * (SND.env === 'open' ? 1 : 0.4) * (1 - high) * (1 - near * 0.7), this.out, 1.2);
+    /* rain on the street, or drumming on the roof over your head */
+    const rv = Settings.vol.rain / 0.45 * rain * dry * (playing || menu ? 1 : 0.5), r1 = this.bed('rain', 'l_rain', 0.024 * rv * (SND.cabin ? 0.25 : Game.player && Game.player.inCar ? 0.6 : 1), this.weather, 0.5), r2 = SND.cabin || this.L.roof ? this.bed('roof', 'l_roof', SND.cabin ? 0.035 * rv : 0, this.weather, 0.2) : false;
+    if ((r1 || r2) && AudioSys.rainGain && !this.rainOff) { this.rainOff = true; AudioSys.rainGain.disconnect(); this.undo.push(() => AudioSys.rainGain.connect(AudioSys.master)); }
+    this.bed('under', 'l_under', SND.under && on ? 0.05 : 0, this.ui, 0.2);
+    /* inside noise: the casino floor, and the pub if you're near its door */
+    this.bed('casino', 'l_casino', Casino.open ? 0.018 : 0, this.ui, 0.4);
+    let pd = 1e9; if (playing && home) for (const p of MAP.pois) if (p.kind === 'pub') pd = Math.min(pd, Math.hypot(p.x - C.x, p.y - C.y)); this.bed('pub', 'l_pub', hr > 10 || hr < 0.5 ? 0.016 * clamp(1 - pd / 1600, 0, 1) ** 1.3 : 0, this.out, 0.4);
+    /* wind past the car, fires, and escaping gas */
+    if (SpeedFX.wind && SpeedFX.windF) this.swap('rush', 'l_rush', 0.13, [SpeedFX.windF], SpeedFX.wind);
+    const D = Disaster && Disaster.loops; if (D) { if (Fire.cells.size || Fire.blds.size || this.L.fire) { this.swap('fire', 'l_fire', 0.16, [D.fire.F], D.fire.g); this.swap('blaze', 'l_blaze', 0.16, [D.roar.F], D.roar.g); } if (Gas.leaks.length || this.L.gas) this.swap('gas', 'l_gas', 0.12, [D.hiss.F], D.hiss.g); }
+  }
+};
+{
+  /* the nearest siren: two tones for the police, a wail for the ambulance and fire engine */
+  const _au = Audio3.update;
+  Audio3.update = function (dt) {
+    _au.call(this, dt);
+    if (!SND.ok || !Amb.ok || !AudioSys.ready) return;
+    const real = Smp.on(); if (real) { Smp.warm(); if (!Smp.R) Smp.R = new SmpWorld(); try { Smp.R.update(dt); } catch (e) { if (!Smp.werr) { Smp.werr = true; console.warn('world sounds', e); } } }
+    const S = this.siren;
+    if (S && S.car && real) { const n = S.car.type === 'ambulance' || S.car.type === 'fireengine' || S.car.mode === 'ems' ? 'l_ambulance' : 'l_police'; if (S.sn !== n) { const l = Smp.loop(n, 0.5); if (l) { if (S.sl) S.sl.stop(0.15); else S.lp.disconnect(); l.out.connect(S.cv.inp); S.sl = l; S.sn = n; Smp.sirenL = l; } } }
+    if (!S && Smp.sirenL) { Smp.sirenL.stop(0.2); Smp.sirenL = null; }
+    /* a chainsaw idles in your hands, and screams when you swing it */
+    const p = Game.player, play = Game.mode === 'play' && !Game.paused;
+    if (real && play && p && p.weapon && p.weapon.saw && p.state === 'alive' && !p.inCar) { const q = clamp((p.tipSpeed || 0) / 700, 0, 1); this.sawQ = (this.sawQ || 0) + (q - (this.sawQ || 0)) * Math.min(1, dt * 9); Smp.hold('saw', 'l_chainsaw', 0.035 + 0.075 * this.sawQ, 0.62 + 0.42 * this.sawQ); }
+    if (p && p.reloadT > 0 !== !!this.wasRel) { this.wasRel = p.reloadT > 0; if (this.wasRel && real && play && p.weapon && p.weapon.gun && !p.weapon.gun.proj) Smp.shot(AudioSys.bus.sfx, 'reload', 0.55, clamp(2 / (p.reloadT || 2), 0.85, 1.25)); }
+    Smp.holds(dt);
+  };
+}
+
+/* ---------- the setting ---------- */
+if (Settings.sounds === undefined) Settings.sounds = 'real';
+{
+  const _bs = UI.bindSettings, _ss = UI.syncSettings;
+  UI.bindSettings = function () { _bs.call(this); const s = $('#sSnd'); if (!s) return; for (const e of document.querySelectorAll('.sndReal')) e.hidden = !Smp.has(); s.addEventListener('change', () => { Settings.sounds = s.value; saveSettings(); Smp.refresh(); }); };
+  UI.syncSettings = function () { _ss.call(this); const s = $('#sSnd'); if (s) s.value = Settings.sounds === 'classic' ? 'classic' : 'real'; };
+}
+
 /* ---- 24zzc_police_hud.js ---- */
 /* ================= being arrested, on screen =================
    How hard they've got hold of you, how far on the cuffs are, stinging eyes, a white-out, and a button to give up. */
@@ -31530,7 +31896,7 @@ Object.assign(PnoSong, {
     /* moments: what's struck together, give or take a few hundredths */
     const Q = []; for (const e of ev) { const q = Q[Q.length - 1]; if (q && e.t - q.t0 < 0.046 && !q.e.some((x) => x.k === e.k)) q.e.push(e); else Q.push({ t0: e.t, e: [e], n: [] }); }
     for (const q of Q) { let b = q.e[0]; for (const e of q.e) if ((e.k > 8 && e.k < 14 ? 1 : 0) + PNO_PARTS[e.k].w > (b.k > 8 && b.k < 14 ? 1 : 0) + PNO_PARTS[b.k].w) b = e; q.t = b.t; q.w = Math.max(...q.e.map((e) => e.w)) * 0.75 + Math.min(1.3, q.e.reduce((a, e) => a + PNO_PARTS[e.k].w * (0.6 + e.v / 220), 0)); q.d = 0; q.v = 70; }
-    Q.sort((a, b) => a.t - b.t); const pick = this.thin(Q, R.gap), T = [], debt = new Float32Array(PNO_PARTS.length), busy = [-9, -9, -9, -9], tap = [-9, -9, -9, -9], was = [], share = P.n; let tok = 1, tp = 0, bar = 0;
+    Q.sort((a, b) => a.t - b.t); const pick = this.thin(Q, R.gap), T = [], debt = new Float32Array(PNO_PARTS.length), busy = [-9, -9, -9, -9], tap = [-9, -9, -9, -9], was = [], share = P.n, rec = !!o.audio, ld = [0, 0, 0, 0]; let tok = 1, tp = 0, bar = 0;
     /* a sense of high and low for each instrument: where a note sits among the ones around it */
     const by = PNO_PARTS.map((_, k) => ev.filter((e) => e.k === k)), ix = new Int32Array(PNO_PARTS.length), many = P.ids.filter((k) => !off.includes(PNO_PARTS[k].id)).length;
     const want = (e) => { const D2 = PNO_PARTS[e.k]; if (!D2.m) return many < 3 ? [1, 2, 3, 2.5, 1.5][e.k - 9] ?? 1.5 : D2.h; const L = by[e.k]; let i = ix[e.k]; while (i < L.length - 1 && L[i].t < e.t - 1e-6) i++; ix[e.k] = i; let lo = 1e3, hi = -1e3; for (let j = i; j >= 0 && L[j].t > e.t - 1.4; j--) { lo = Math.min(lo, L[j].p); hi = Math.max(hi, L[j].p); } for (let j = i; j < L.length && L[j].t < e.t + 2; j++) { lo = Math.min(lo, L[j].p); hi = Math.max(hi, L[j].p); } const r = hi > lo ? (e.p - lo) / (hi - lo) : 0.5, tune = e.k < 2; return tune || many < 3 ? r * 3 : e.k === 8 ? r * 1.7 : 0.5 + r * 2.1; };
@@ -31539,12 +31905,12 @@ Object.assign(PnoSong, {
       const C = q.e.map((e) => ({ e, s: PNO_PARTS[e.k].w + e.v / 260 + e.w * 0.12 + debt[e.k] })).sort((x, y) => y.s - x.s), room = lv === 0 ? (down && q.t - pt > 0.6 && nx - q.t > 0.6 ? 2 : 1) : lv === 1 && Math.min(q.t - pt, nx - q.t) < 0.3 ? 1 : R.k, G = [];
       for (const c of C) { if (G.length >= room || (G.length && tok < 1)) { debt[c.e.k] = Math.min(0.9, debt[c.e.k] + 0.05 + 0.6 / Math.max(4, share[c.e.k] / o.len * 6)); continue; } G.push(c.e); tok -= 1; debt[c.e.k] *= 0.25; }
       /* who goes in which lane: high and low, no thumb twice in a hurry, nothing on top of a long note */
-      const W = G.map(want), cost = (i, l) => { const e = G[i], pv = was[e.k], dt = q.t - tap[l]; let c = Math.abs(l - W[i]) * (PNO_PARTS[e.k].m ? 0.8 : 1.25); if (busy[l] > q.t - 0.07) c += 40; if (dt < 0.1) c += 25; else if (dt < 0.17) c += 3.4; else if (dt < 0.3) c += 0.7; if (pv && PNO_PARTS[e.k].m && q.t - pv.t < 1.2) { const u = Math.sign(e.p - pv.p), m = Math.sign(l - pv.lane); if (u && m === -u) c += 0.9; if (u && !m) c += 0.55; if (!u && m) c += 0.35; } return c; };
+      const W = G.map(want), cost = (i, l) => { const e = G[i], pv = was[e.k], dt = q.t - tap[l]; let c = Math.abs(l - W[i]) * (PNO_PARTS[e.k].m ? 0.8 : 1.25); if (rec) { c += Math.max(0, ld[l] - (ld[0] + ld[1] + ld[2] + ld[3]) / 4) * 0.62; if (pv && !PNO_PARTS[e.k].m && pv.lane === l && q.t - pv.t < 1.6) c += 0.55; } /* a recording can be nearly all drums: keep them moving about */ if (busy[l] > q.t - 0.07) c += 40; if (dt < 0.1) c += 25; else if (dt < 0.17) c += 3.4; else if (dt < 0.3) c += 0.7; if (pv && PNO_PARTS[e.k].m && q.t - pv.t < 1.2) { const u = Math.sign(e.p - pv.p), m = Math.sign(l - pv.lane); if (u && m === -u) c += 0.9; if (u && !m) c += 0.55; if (!u && m) c += 0.35; } return c; };
       let best = null; const go = (i, used, c, A) => { if (best && c >= best[0]) return; if (i === G.length) { best = [c, A.slice()]; return; } for (let l = 0; l < 4; l++) if (!(used >> l & 1)) { A.push(l); go(i + 1, used | 1 << l, c + cost(i, l), A); A.pop(); } }; go(0, 0, 0, []);
       let held = busy.filter((b) => b > q.t + 0.05).length;
       G.forEach((e, i) => {
         const l = best[1][i]; if (busy[l] > q.t - 0.07 || (i && q.t - tap[l] < 0.1)) return; let hold = 0; const M = PNO_PARTS[e.k].m; if (M && e.d >= D.hold && held < R.hold && G.length < 4) { hold = Math.min(e.d, 3.4); if (lv < 1 || many < 2) hold = Math.min(hold, nx - q.t - Math.max(0.16, R.gap * 0.5)); if (hold < D.hold * 0.62) hold = 0; } if (hold) { held++; busy[l] = q.t + hold + 0.16; }
-        tap[l] = q.t; const t = { lh: false, i: T.length, t: q.t, p: e.p, v: e.v, w: e.w, c: 1, hold, n: e.n.slice(), lane: l, two: -1, st: 0, gapN: nx - q.t, k: e.k }; was[e.k] = t; T.push(t);
+        tap[l] = q.t; if (rec) { for (let z = 0; z < 4; z++) ld[z] *= 0.93; ld[l]++; } const t = { lh: false, i: T.length, t: q.t, p: e.p, v: e.v, w: e.w, c: 1, hold, n: e.n.slice(), lane: l, two: -1, st: 0, gapN: nx - q.t, k: e.k }; was[e.k] = t; T.push(t);
       });
     }
     /* a missed instrument drops out until you catch it again, so each tile carries that instrument up to its next one */
@@ -32158,7 +32524,7 @@ const Piano = {
 
   /* ---------- your own songs ---------- */
   async loadMine() {
-    if (this.mineOk) return; this.mineOk = true; try { const L = await IDB.kvAll('pno:'); for (const [, v] of L || []) { const m = v || {}; if (m && m.blob && !this.mine.some((x) => x.id === m.id)) this.mine.push({ id: m.id, t: m.t, by: m.by || 'You', n: m.n || '', s: m.s || 0, r: m.kind === 'midi' || (m.H && m.H.v === 3) ? m.r : null, mine: true, audio: m.kind === 'audio', kind: m.kind, blob: m.blob, part: m.part, H: m.H && m.H.v === 3 ? m.H : null, how: m.kind === 'audio' && !(m.H && m.H.v === 3) && m.how !== 'beat' ? 'all' : m.how, sing: m.sing, cut: m.cut, parts: m.parts }); } if (this.on) this.list(); } catch {}
+    if (this.mineOk) return; this.mineOk = true; try { const L = await IDB.kvAll('pno:'); for (const [, v] of L || []) { const m = v || {}; if (m && m.blob && !this.mine.some((x) => x.id === m.id)) this.mine.push({ id: m.id, t: m.t, by: m.by || 'You', n: m.n || '', s: m.s || 0, r: m.kind === 'midi' || (m.H && m.H.v === 3) ? m.r : null, mine: true, audio: m.kind === 'audio', kind: m.kind, blob: m.blob, part: m.part, H: m.H && m.H.v === 3 ? m.H : null, how: m.kind === 'audio' && !(m.H && m.H.v === 3) && m.how !== 'beat' ? 'all' : m.how, sing: m.sing, cut: m.cut, parts: m.parts, sync: m.sync }); } if (this.on) this.list(); } catch {}
   },
   async addFile(f) {
     if (!f) return; const mid = /\.(mid|midi|kar|rmi)$/i.test(f.name) || /midi/i.test(f.type), au = /^audio\//.test(f.type) || /^video\//.test(f.type) || /\.(mp3|wav|ogg|oga|m4a|aac|flac|webm|opus|mp4)$/i.test(f.name); if (!mid && !au) { UI.toast(`${f.name} isn’t music I can read. MP3, WAV, M4A, OGG or MIDI, please.`, 4); return; } if (f.size > 60 * 1048576) { UI.toast('That file is over 60 MB. Trim it down first.', 4); return; }
@@ -32180,6 +32546,7 @@ const Piano = {
       /* a drum track or a speech has no tune to follow */
       const N = H.tn ? H.tn.notes.filter((n) => n[3]) : [], sure = N.length ? N.reduce((a, n) => a + n[4], 0) / N.length : 0; m.sing = N.length > 12 && N.length / H.len > 0.22 && sure > 0.45; if (!m.how || (!m.sing && m.how === 'tune')) m.how = H.tn && H.tn.all ? 'all' : m.sing ? 'tune' : 'beat';
     }
+    if (m.sync) { PnoPack.settle(m, b); this.put(m); }
     m.song = PnoEar.song(m.H, b, o, m.how); m.parts = PnoSong.parts(m.song).ids; if (m.how === 'all' && PnoSong.parts(m.song).ev.length < Math.max(12, m.H.len * 0.7)) { m.how = 'beat'; m.song = PnoEar.song(m.H, b, o, 'beat'); } m.s = m.song.len; m.n = this.told(m); return m.song;
   },
   told(m) { const b = `about ${Math.round(m.H.bpm)} beats a minute`; if (m.how === 'all' && m.parts && m.parts.length) { const n = m.H.tn.all; return `${(n.drums.length + n.notes.length).toLocaleString('en-GB')} hits and notes heard, ${b}. Tap an instrument to leave it out.`; } return m.how === 'tune' ? `The tiles follow the tune, higher notes to the right. ${m.H.tn.notes.filter((n) => n[3]).length.toLocaleString('en-GB')} notes heard.` : m.sing ? `The tiles follow the hits, ${b}.` : !m.H.tn ? `This browser can’t pick out the tune (it needs a newer version), so the tiles follow the hits, ${b}.` : `There’s not much of a tune in this one, so the tiles follow the hits, ${b}.`; },
@@ -32187,7 +32554,7 @@ const Piano = {
   async follow(how) { const m = this.meta(this.sel); if (!m) return; if (m.kind !== 'audio') { this.opt.full = how === 'all'; this.save(); this.forget(); this.list(); return; } if (m.how === how) return; m.how = how; const had = m.song; m.song = null; m.r = null; if (had) { m.song = PnoEar.song(m.H, had.audio, { id: m.id, title: m.t, by: m.by }, how); m.n = this.told(m); this.keep(m); } else { m.n = m.H ? this.told(m) : m.n; this.put(m); } this.list(); },
   drop(but) { for (const x of this.mine) if (x !== but && x.song && x.song.audio) x.song = null; if (this.S && this.S.audio && !this.timer) this.S = null; },
   keep(m) { m.r = this.busy(m.song, m); this.put(m); },
-  put(m) { IDB.kvSet('pno:' + m.id, { id: m.id, t: m.t, by: m.by, n: m.n, s: m.s, r: m.r, kind: m.kind, blob: m.blob, part: m.part, H: m.H, how: m.how, sing: m.sing, cut: m.cut, parts: m.parts }); },
+  put(m) { return IDB.kvSet('pno:' + m.id, { id: m.id, t: m.t, by: m.by, n: m.n, s: m.s, r: m.r, kind: m.kind, blob: m.blob, part: m.part, H: m.H, how: m.how, sing: m.sing, cut: m.cut, parts: m.parts, sync: m.sync }); },
   /* tiles a second at each level */
   busy(o, s) { return [0, 1, 2, 3].map((l) => { const T = this.tilesOf(s, o, l); return T.length ? `${(T.length / Math.max(10, T[T.length - 1].t - T[0].t)).toFixed(1)} a second${o.two && l === 3 && !this.isFull(s) ? (o.two === 'drums' ? ', drums too' : o.two === 'parts' ? ', all parts' : ', both hands') : ''}` : ''; }); },
   pickPart(m) {
@@ -32224,7 +32591,7 @@ const Piano = {
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.on && this.st === 'play') this.pause(); });
     el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.pn) { sfx('uiClick', { vol: 0.5 }); this.act(b.dataset.pn); } else if (b.dataset.pt) { this.tab = b.dataset.pt; sfx('uiClick', { vol: 0.4 }); const L = this.songs().filter((s) => this.inTab(s)); if (L.length && !L.some((s) => s.id === this.sel)) this.sel = L[0].id; this.list(); $('#pnRows').scrollTop = 0; } else if (b.dataset.song) { sfx('uiClick', { vol: 0.4 }); this.sel = this.sel === b.dataset.song ? null : b.dataset.song; const y = $('#pnRows').scrollTop; this.list(); $('#pnRows').scrollTop = y; const it = $('#pnRows .on'); if (it) it.scrollIntoView({ block: 'nearest' }); } else if (b.dataset.lv) { this.opt.lv = +b.dataset.lv; this.save(); sfx('uiClick', { vol: 0.4 }); const y = $('#pnRows').scrollTop; this.list(); $('#pnRows').scrollTop = y; } else if (b.dataset.how) { sfx('uiClick', { vol: 0.4 }); const y = $('#pnRows').scrollTop; this.follow(b.dataset.how); $('#pnRows').scrollTop = y; } else if (b.dataset.cut) { sfx('uiClick', { vol: 0.4 }); const y = $('#pnRows').scrollTop; this.cutPart(b.dataset.cut); $('#pnRows').scrollTop = y; } else if (b.dataset.part) this.setPart(+b.dataset.part); });
     el.addEventListener('change', (e) => { if (e.target.id === 'pnInst') this.pickInst(e.target.value); });
-    $('#pnFile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; this.addFile(f); }); $('#pnCalPad').addEventListener('pointerdown', (e) => { e.preventDefault(); this.calTap(T(e)); });
+    $('#pnFile').addEventListener('change', (e) => { const L = [...e.target.files]; e.target.value = ''; this.addFiles(L); }); $('#pnCalPad').addEventListener('pointerdown', (e) => { e.preventDefault(); this.calTap(T(e)); });
     for (const [id, k] of [['pnFall', 'fall'], ['pnTempo', 'tempo'], ['pnBand', 'band'], ['pnOwn', 'own'], ['pnVol', 'vol'], ['pnOff', 'off']]) $('#' + id).addEventListener('input', (e) => { this.opt[k] = +e.target.value; this.optT(); this.volumes(); this.save(); }); for (const [id, k] of [['pnSafe', 'safe'], ['pnStill', 'still'], ['pnVib', 'vib']]) $('#' + id).addEventListener('change', (e) => { this.opt[k] = e.target.checked; this.save(); });
     for (const ev of ['dragover', 'drop']) el.addEventListener(ev, (e) => { e.preventDefault(); if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files[0]) this.addFile(e.dataTransfer.files[0]); });
   },
@@ -32548,6 +32915,54 @@ Object.assign(PnoWorld, {
   },
 });
 const W3 = (t) => Math.sin(t * 1.7);
+
+/* ---- 24zzn_piano_pack.js ---- */
+/* ================= piano mode: song packs =================
+   Several songs in one MP3. It's an ordinary file of the songs one after another, so any player can play it and any phone will
+   let you pick it; the tag at the front says where each song starts and carries its tiles ready made: the beat, and every
+   note and drum the game's own listening heard, tidied up beforehand. Nothing is sent anywhere: the songs go from your file
+   into this browser's own storage, like any other song you add. */
+const PnoPack = {
+  KEY: 'abs-songs', SR: 8000,
+  /* the pack's list, or null if it's an ordinary file */
+  async read(f) {
+    if (!f || f.size < 64) return null; const h = new Uint8Array(await f.slice(0, 10).arrayBuffer()); if (h[0] !== 73 || h[1] !== 68 || h[2] !== 51) return null;
+    const n = 10 + (h[6] << 21 | h[7] << 14 | h[8] << 7 | h[9]); if (n < 200 || n > 24e6 || n > f.size) return null; const u = new Uint8Array(await f.slice(0, n).arrayBuffer()), id = (a, k) => String.fromCharCode(...u.subarray(a, a + k)); let i = 10;
+    while (i + 10 < n && u[i]) { const k = id(i, 4), z = h[3] >= 4 ? u[i + 4] << 21 | u[i + 5] << 14 | u[i + 6] << 7 | u[i + 7] : (u[i + 4] << 24 | u[i + 5] << 16 | u[i + 6] << 8 | u[i + 7]) >>> 0; if (k === 'PRIV' && id(i + 10, this.KEY.length + 1) === this.KEY + '\0') { const j = JSON.parse(new TextDecoder().decode(u.subarray(i + 11 + this.KEY.length, i + 10 + z))); j.from = n; return j; } i += 10 + z; }
+    return null;
+  },
+  /* the same corner of the song, small and quiet, as the maker's browser heard it */
+  corner(b, t, n) {
+    const r = b.sampleRate / this.SR, x = new Float32Array(n), w = Math.max(1, Math.round(r)), A = b.getChannelData(0), B = b.numberOfChannels > 1 ? b.getChannelData(1) : A;
+    for (let i = 0; i < n; i++) { const p = Math.round(t * b.sampleRate + i * r); let s = 0; for (let j = 0; j < w; j++) s += (A[p + j] || 0) + (B[p + j] || 0); x[i] = s / w; } return x;
+  },
+  /* browsers disagree by a few hundredths of a second about where an MP3 begins. Slide one over the other to find out by how much */
+  align(b, S) {
+    const q = atob(S.d), n = q.length, y = new Float32Array(n), K = Math.round(0.13 * this.SR); let yy = 0; for (let i = 0; i < n; i++) { const c = q.charCodeAt(i); y[i] = c > 127 ? c - 256 : c; yy += y[i] * y[i]; }
+    const x = this.corner(b, S.t - K / this.SR, n + 2 * K); let best = 0, at = 0, e = 0; for (let i = 0; i < n; i++) e += x[i] * x[i];
+    for (let k = 0; k <= 2 * K; k++) { if (k) e += x[k + n - 1] * x[k + n - 1] - x[k - 1] * x[k - 1]; let s = 0; for (let i = 0; i < n; i++) s += y[i] * x[k + i]; const c = s / Math.sqrt(yy * Math.max(e, 1e-9)); if (c > best) { best = c; at = k; } }
+    return { d: (at - K) / this.SR, c: best };
+  },
+  shift(H, d) { for (const q of H.on) q.t += d; H.beats = H.beats.map((t) => t + d); if (H.tn) { for (const n of H.tn.notes) n[0] += d; if (H.tn.all) { for (const n of H.tn.all.notes) n[0] += d; for (const n of H.tn.all.drums) n[0] += d; } } },
+  settle(m, b) { const S = m.sync; m.sync = null; if (!S) return; const r = this.align(b, S); m.off = r; if (r.c > 0.6 && Math.abs(r.d) > 0.0015) this.shift(m.H, r.d); },
+};
+{
+  const _add = Piano.addFile;
+  Piano.addFile = async function (f) {
+    let P = null; try { P = await PnoPack.read(f); } catch (e) { console.warn('song pack', e); } if (!P || !Array.isArray(P.songs) || !P.songs.length) return _add.call(this, f);
+    this.tab = 'mine'; this.show('load'); $('#pnLoadT').textContent = P.t || 'Song pack'; $('#pnLoadS').textContent = 'Unpacking the songs'; const bar = $('#pnLoadBar'), tok = (this.tok = {}), got = []; bar.style.width = '4%'; let kept = true;
+    try {
+      for (const s of P.songs) {
+        const ab = await f.slice(P.from + s.at, P.from + s.at + s.size).arrayBuffer(); if (ab.byteLength !== s.size) throw new Error('That song pack is cut short. Try downloading it again.'); if (tok !== this.tok) break;
+        const m = { id: 'pk' + String(s.id).replace(/\W/g, ''), t: String(s.t).slice(0, 80), by: String(s.by || 'Recording').slice(0, 60), n: '', s: s.H.len, mine: true, audio: true, kind: 'audio', blob: new Blob([ab], { type: 'audio/mpeg' }), H: s.H, how: 'all', sing: s.sing !== false, sync: s.sync }, o = PnoEar.song(m.H, {}, { id: m.id, title: m.t, by: m.by }, 'all');
+        m.parts = PnoSong.parts(o).ids; m.r = this.busy(o, m); m.n = this.told(m); const was = this.mine.find((x) => x.id === m.id); if (was) m.cut = was.cut; this.mine = this.mine.filter((x) => x.id !== m.id); got.push(m); if (!(await this.put(m))) kept = false; bar.style.width = Math.round(4 + 96 * got.length / P.songs.length) + '%'; await new Promise((r) => setTimeout(r, 0));
+      }
+    } catch (e) { console.warn(e); UI.toast(e && e.message ? e.message : 'That song pack could not be read.', 4.5); }
+    this.mine = [...got, ...this.mine]; if (tok !== this.tok) return; if (got.length) { this.sel = got[0].id; UI.toast(`${got.length} song${got.length > 1 ? 's' : ''} added, tiles and all. They’re under Yours.${kept ? '' : ' This browser won’t keep them, so add the pack again next time.'}`, 4.5); } this.show('list'); this.list();
+  };
+  /* more than one file at a time: each in turn */
+  Piano.addFiles = async function (L) { for (const f of L) { await this.addFile(f); if (!this.on) return; } };
+}
 
 /* ---- gh/10_mp_net.js ---- */
 /* ================= Friends: getting connected =================
