@@ -107,6 +107,7 @@ button{font-family:var(--ui)}
       <button class="plate" type="button" data-act="sound">Sound Lab <small>use your own audio</small></button>
       <button class="plate" type="button" data-act="garage">Garage <small>use your own 3D models</small></button>
       <button class="plate" type="button" data-act="settings">Settings</button>
+      <button class="plate" type="button" data-act="updates"><span>Update log<em id="updN" hidden>New</em></span> <small id="updT">what&rsquo;s changed, and when</small></button>
       <button class="plate" type="button" data-act="fullscreen" hidden>Fullscreen</button>
     </div>
     <p class="best" id="bestLine"></p>
@@ -367,6 +368,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <button class="plate" type="button" data-act="howto">Controls</button>
       <button class="plate" type="button" data-act="sound">Sound Lab</button>
       <button class="plate" type="button" data-act="settings">Settings</button>
+      <button class="plate" type="button" data-act="updates">Update log</button>
       <button class="plate sbOnly" type="button" data-act="toybox">Toybox <small>spawn things</small></button>
       <button class="plate" type="button" data-act="quit">Save and go to the menu</button>
     </div>
@@ -385,6 +387,21 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .q .tagl{float:right;font:800 12px var(--ui);padding:3px 7px;border-radius:4px;background:#34363d}
 .q.active .tagl{background:var(--hivis);color:#111}
 </style>
+<style>
+.upl{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:14px}
+.upl b{display:block;font:800 18px/1.25 var(--ui)}
+.upl em,#updN{font:800 13px/1 var(--ui);color:#111;background:var(--hivis);border-radius:4px;padding:3px 7px;margin-left:9px;vertical-align:2px;font-style:normal}
+#updN[hidden]{display:none}
+.upl p{margin:4px 0 0;color:#cfcabf;font:600 16px/1.42 var(--ui)}
+#updBody .set-h{margin:22px 0 10px}#updBody .set-h:first-child{margin-top:4px}
+</style>
+<section id="updates" class="screen panel-screen" aria-label="Update log">
+  <div class="panel">
+    <header><h2>Update log</h2><button class="plate" type="button" data-act="back">Done</button></header>
+    <div id="updBody"></div>
+  </div>
+</section>
+
 <section id="journal" class="screen panel-screen" aria-label="Journal">
   <div class="panel">
     <header><h2>Gary&rsquo;s journal</h2><button class="plate" type="button" data-act="back">Close</button></header>
@@ -31816,7 +31833,7 @@ const Piano = {
   fold(p, L = this.lead) { if (L.lo === undefined) return p; while (p < L.lo) p += 12; while (p > L.hi) p -= 12; return Math.max(p, L.lo - 5); },
   /* is every instrument getting tiles? */
   isFull(s) { return !!s && (s.kind === 'audio' ? s.how === 'all' && !!(s.H && s.H.tn && s.H.tn.all) : this.opt.full); },
-  cutOf(s) { return (s && s.mine ? s.cut : this.opt.cutout) || []; },
+  cutOf(s) { return (s && (s.mine || s.house) ? s.cut : this.opt.cutout) || []; },
   tilesOf(s, o, l) { return this.isFull(s) ? PnoSong.full(o, l, this.cutOf(s)) : PnoSong.chart(o, l); },
   bkey(s, l = this.opt.lv) { return s.id + '/' + l + (this.isFull(s) ? 'f' : ''); },
   gone(q) { return this.fl.all === false || this.fl[q.k ?? 'x'] === false; },
@@ -31837,12 +31854,13 @@ const Piano = {
     $('#pnHud').hidden = !['play', 'pause', 'load'].includes(st); this.dirty = this.redraw = true; if (this.geo) this.size();
   },
   save() { Store.set('pianoOpt', this.opt); },
-  songs() { return [...PIANO_SONGS, ...this.mine]; },
+  house: [], /* songs that come with this copy of the game as recordings */
+  songs() { return [...this.house, ...PIANO_SONGS, ...this.mine]; },
   meta(id) { return this.songs().find((s) => s.id === id); },
 
   /* ---------- the set list ---------- */
   tabs: [['all', 'All'], ['star', 'Famous'], ['easy', 'Easy'], ['hard', 'Hard'], ['xmas', 'Christmas'], ['new', 'New'], ['mine', 'Yours']],
-  inTab(s) { const t = this.tab; return t === 'all' ? true : t === 'mine' ? !!s.mine : t === 'new' ? s.y === 2026 && !s.mine : !s.mine && (s.c === t || (t === 'star' && s.c === 'brit')); },
+  inTab(s) { const t = this.tab; return t === 'all' ? true : t === 'mine' ? !!s.mine : t === 'new' ? (s.y === 2026 || !!s.house) && !s.mine : !s.mine && (s.c === t || (t === 'star' && s.c === 'brit')); },
   list() {
     $('#pnTabs').innerHTML = this.tabs.map(([k, n]) => `<button type="button" class="${this.tab === k ? 'on' : ''}" data-pt="${k}">${n}</button>`).join('');
     const L = this.songs().filter((s) => this.inTab(s)), box = $('#pnRows');
@@ -31867,7 +31885,7 @@ const Piano = {
   icon(k) { const C = this.icons || (this.icons = []); if (C[k]) return C[k]; return (C[k] = this.iconCv(k, 48, '#17141a').toDataURL()); },
   iconCv(k, z, col) { const c = document.createElement('canvas'); c.width = c.height = z; const g = c.getContext('2d'); g.scale(z / 24, z / 24); g.fillStyle = g.strokeStyle = col; g.lineCap = g.lineJoin = 'round'; (PNO_ICON[PNO_PARTS[k].id] || PNO_ICON.tune)(g); return c; },
   /* leave an instrument out, or let it back in */
-  cutPart(id) { const s = this.meta(this.sel); if (!s) return; const c = this.cutOf(s).slice(), i = c.indexOf(id), ids = this.peek(s) ? PnoSong.parts(this.peek(s)).ids.map((k) => PNO_PARTS[k].id) : s.parts ? s.parts.map((k) => PNO_PARTS[k].id) : []; if (i >= 0) c.splice(i, 1); else { if (ids.filter((x) => !c.includes(x)).length < 2) { UI.toast('Leave at least one instrument in.', 2); return; } c.push(id); } if (s.mine) { s.cut = c; s.r = null; if (s.song) this.keep(s); else this.put(s); } else { this.opt.cutout = c; this.save(); this.forget(); } this.list(); },
+  cutPart(id) { const s = this.meta(this.sel); if (!s) return; const c = this.cutOf(s).slice(), i = c.indexOf(id), ids = this.peek(s) ? PnoSong.parts(this.peek(s)).ids.map((k) => PNO_PARTS[k].id) : s.parts ? s.parts.map((k) => PNO_PARTS[k].id) : []; if (i >= 0) c.splice(i, 1); else { if (ids.filter((x) => !c.includes(x)).length < 2) { UI.toast('Leave at least one instrument in.', 2); return; } c.push(id); } if (s.mine || s.house) { s.cut = c; s.r = null; if (s.song) this.keep(s); else this.put(s); } else { this.opt.cutout = c; this.save(); this.forget(); } this.list(); },
   forget() { for (const s of PIANO_SONGS) s.r = null; for (const s of this.mine) if (s.kind !== 'audio') s.r = null; },
   /* how busy each level is, worked out from the tiles themselves */
   rates() {
@@ -32186,7 +32204,7 @@ const Piano = {
   told(m) { const b = `about ${Math.round(m.H.bpm)} beats a minute`; if (m.how === 'all' && m.parts && m.parts.length) { const n = m.H.tn.all; return `${(n.drums.length + n.notes.length).toLocaleString('en-GB')} hits and notes heard, ${b}. Tap an instrument to leave it out.`; } return m.how === 'tune' ? `The tiles follow the tune, higher notes to the right. ${m.H.tn.notes.filter((n) => n[3]).length.toLocaleString('en-GB')} notes heard.` : m.sing ? `The tiles follow the hits, ${b}.` : !m.H.tn ? `This browser can’t pick out the tune (it needs a newer version), so the tiles follow the hits, ${b}.` : `There’s not much of a tune in this one, so the tiles follow the hits, ${b}.`; },
   /* the tune or the beat: the listening is already done, so this is instant */
   async follow(how) { const m = this.meta(this.sel); if (!m) return; if (m.kind !== 'audio') { this.opt.full = how === 'all'; this.save(); this.forget(); this.list(); return; } if (m.how === how) return; m.how = how; const had = m.song; m.song = null; m.r = null; if (had) { m.song = PnoEar.song(m.H, had.audio, { id: m.id, title: m.t, by: m.by }, how); m.n = this.told(m); this.keep(m); } else { m.n = m.H ? this.told(m) : m.n; this.put(m); } this.list(); },
-  drop(but) { for (const x of this.mine) if (x !== but && x.song && x.song.audio) x.song = null; if (this.S && this.S.audio && !this.timer) this.S = null; },
+  drop(but) { for (const x of [...this.house, ...this.mine]) if (x !== but && x.song && x.song.audio) x.song = null; if (this.S && this.S.audio && !this.timer) this.S = null; },
   keep(m) { m.r = this.busy(m.song, m); this.put(m); },
   put(m) { return IDB.kvSet('pno:' + m.id, { id: m.id, t: m.t, by: m.by, n: m.n, s: m.s, r: m.r, kind: m.kind, blob: m.blob, part: m.part, H: m.H, how: m.how, sing: m.sing, cut: m.cut, parts: m.parts, sync: m.sync }); },
   /* tiles a second at each level */
@@ -32578,24 +32596,74 @@ const PnoPack = {
     return { d: (at - K) / this.SR, c: best };
   },
   shift(H, d) { for (const q of H.on) q.t += d; H.beats = H.beats.map((t) => t + d); if (H.tn) { for (const n of H.tn.notes) n[0] += d; if (H.tn.all) { for (const n of H.tn.all.notes) n[0] += d; for (const n of H.tn.all.drums) n[0] += d; } } },
+  /* ask the browser not to clear these out when it tidies up */
+  stay() { if (this.asked) return; this.asked = true; try { const s = navigator.storage; if (s && s.persist) s.persist().catch(() => {}); } catch {} },
   settle(m, b) { const S = m.sync; m.sync = null; if (!S) return; const r = this.align(b, S); m.off = r; if (r.c > 0.6 && Math.abs(r.d) > 0.0015) this.shift(m.H, r.d); },
 };
 {
   const _add = Piano.addFile;
   Piano.addFile = async function (f) {
-    let P = null; try { P = await PnoPack.read(f); } catch (e) { console.warn('song pack', e); } if (!P || !Array.isArray(P.songs) || !P.songs.length) return _add.call(this, f);
+    let P = null; try { P = await PnoPack.read(f); } catch (e) { console.warn('song pack', e); } if (!P || !Array.isArray(P.songs) || !P.songs.length) { const r = await _add.call(this, f); PnoPack.stay(); return r; }
     this.tab = 'mine'; this.show('load'); $('#pnLoadT').textContent = P.t || 'Song pack'; $('#pnLoadS').textContent = 'Unpacking the songs'; const bar = $('#pnLoadBar'), tok = (this.tok = {}), got = []; bar.style.width = '4%'; let kept = true;
     try {
       for (const s of P.songs) {
         const ab = await f.slice(P.from + s.at, P.from + s.at + s.size).arrayBuffer(); if (ab.byteLength !== s.size) throw new Error('That song pack is cut short. Try downloading it again.'); if (tok !== this.tok) break;
         const m = { id: 'pk' + String(s.id).replace(/\W/g, ''), t: String(s.t).slice(0, 80), by: String(s.by || 'Recording').slice(0, 60), n: '', s: s.H.len, mine: true, audio: true, kind: 'audio', blob: new Blob([ab], { type: 'audio/mpeg' }), H: s.H, how: 'all', sing: s.sing !== false, sync: s.sync }, o = PnoEar.song(m.H, {}, { id: m.id, title: m.t, by: m.by }, 'all');
-        m.parts = PnoSong.parts(o).ids; m.r = this.busy(o, m); m.n = this.told(m); const was = this.mine.find((x) => x.id === m.id); if (was) m.cut = was.cut; this.mine = this.mine.filter((x) => x.id !== m.id); got.push(m); if (!(await this.put(m))) kept = false; bar.style.width = Math.round(4 + 96 * got.length / P.songs.length) + '%'; await new Promise((r) => setTimeout(r, 0));
+        m.parts = PnoSong.parts(o).ids; m.r = this.busy(o, m); m.n = this.told(m); const was = this.mine.find((x) => x.id === m.id); if (was) m.cut = was.cut; this.mine = this.mine.filter((x) => x.id !== m.id); got.push(m); if (!(await this.put(m))) kept = false; PnoPack.stay(); bar.style.width = Math.round(4 + 96 * got.length / P.songs.length) + '%'; await new Promise((r) => setTimeout(r, 0));
       }
     } catch (e) { console.warn(e); UI.toast(e && e.message ? e.message : 'That song pack could not be read.', 4.5); }
     this.mine = [...got, ...this.mine]; if (tok !== this.tok) return; if (got.length) { this.sel = got[0].id; UI.toast(`${got.length} song${got.length > 1 ? 's' : ''} added, tiles and all. They’re under Yours.${kept ? '' : ' This browser won’t keep them, so add the pack again next time.'}`, 4.5); } this.show('list'); this.list();
   };
   /* more than one file at a time: each in turn */
   Piano.addFiles = async function (L) { for (const f of L) { await this.addFile(f); if (!this.on) return; } };
+}
+
+/* ---- 24zzo_updates.js ---- */
+/* ================= the update log =================
+   What changed and when, newest first, from the game's real release history. Add a line here with every release: the menu
+   button, the screen and GitHub's CHANGELOG.md all come from this list.
+   d: the day. t: what it was. x: the details. only: 'page' (the Claude version) or 'gh' (the GitHub version). */
+const UPDATES = [
+  { d: '2026-12-26', t: 'Five songs built into Street Piano', only: 'page', x: ['Chimera’s Theme, String Theocracy, Caravan (the Whiplash finale), Pride of Rasonia and Bloody Devastation are in the list from the start. Nothing to upload.', 'Best scores from the song pack carry over.'] },
+  { d: '2026-12-26', t: 'Songs you add stay added', only: 'gh', x: ['Add a song or a song pack once and the game asks your browser to keep it for good, so you don’t have to add it each time.'] },
+  { d: '2026-12-26', t: 'Update log', x: ['This page. It’s on the main menu and the pause menu, and the menu button tells you when there’s something new.'] },
+  { d: '2026-12-26', t: 'Song packs in Street Piano', x: ['A song pack is one MP3 with a set of songs and their tiles ready made.', 'Pick several songs at once when you add your own.', 'In recordings that are mostly drums, the tiles now spread across all four lanes.'] },
+  { d: '2026-12-26', t: 'Play with friends', only: 'gh', x: ['Open a room with a name and a code, or send a link.', 'Up to eight people share the town: chat, fights, knockouts and lifts in each other’s cars.'] },
+  { d: '2026-12-26', t: 'Every instrument gets tiles', x: ['The voice, bass, chords, kick, snare and hats in a song each have their own tiles, colour and picture.', '15 more songs, including the Moonlight Sonata, and 23 instruments to play.', 'A band turns up and plays along with you.'] },
+  { d: '2026-12-26', t: 'Your own songs, with tiles that match', x: ['Add an MP3 and the game listens to it on your device, works out the notes, and puts the tiles on the tune.'] },
+  { d: '2026-12-25', t: 'Street Piano', x: ['A painted piano in Market Square, and on the main menu: four lanes of falling tiles and 30 songs.', 'A crowd that dances, films you, or throws tomatoes.'] },
+  { d: '2026-12-25', t: 'Police, SWAT and street fighters that learned their jobs', x: ['Officers trained by deep reinforcement learning: they shout, grab, spray, Taser, tackle and cuff.', 'Bodycam replay of your arrest, from the officer’s own camera.', 'SWAT, with a shield, a ram and flashbangs, and a print works to hole up in.'] },
+  { d: '2026-12-24', t: 'A better-looking town', x: ['New lighting: street lamps, headlights, reflections, contact shadows and sun shafts.', 'Leafy trees, proper city centres abroad and tidier screens.'] },
+  { d: '2026-12-21', t: 'The whole planet, at its real size', x: ['Fly or sail out of Muddleton to anywhere on Earth. People speak the local language, with subtitles.', 'Streets below you load under 300 m and unload above it.', 'Smoother travel between countries, and no more crash on autopilot.'] },
+  { d: '2026-12-21', t: 'Controls you can grab', x: ['A steering wheel, flight stick, throttle, helicopter controls and a boat’s helm, on screen and in the cockpit.', 'Performance settings for slower phones and computers.', 'The map button is back in planes, helicopters and boats.'] },
+  { d: '2026-12-20', t: 'About 30 more vehicles and 22 more weapons', x: ['Lorries, a coach, motorbikes, a mobility scooter, airliners, helicopters, ferries and more, at their real sizes.', 'From a longbow and a flamethrower to a chainsaw.'] },
+  { d: '2026-12-19', t: 'Muddleton Power Station', x: ['A nuclear power station you can run properly or wreck.'] },
+  { d: '2026-12-18', t: 'Fires, gas leaks and disasters', x: ['Fire spreads through grass, hedges and terraces. Gas leaks blow the front off a house.', 'Storms, heatwave fires, flash floods and earthquakes.'] },
+  { d: '2026-12-18', t: 'Ambulances, fire engines and proper police chases', x: ['Somebody rings 999, paramedics treat the living, and a fire crew puts out the wrecks.', 'Police box you in and spin you out.', 'Sun shadows, fixed cockpit views and blood that pools.'] },
+  { d: '2026-12-18', t: 'Wounds, X-rays and the Speed Strip', x: ['Shots and blades hit real organs and bones, with an X-ray kill cam and death screen.', 'Wounds you can see on people and damage you can see on vehicles.', 'A two-kilometre strip with timing and records, and a box for your own name.'] },
+  { d: '2026-12-18', t: 'Soft-body crashes and better models', x: ['Cars crumple, and lose their doors, bonnets and wheels.', 'Jets, tanks, boats and street furniture rebuilt from real reference.'] },
+  { d: '2026-12-17', t: 'Supercars, tanks and realistic sound', x: ['A Porsche 919 Evo, twelve supercars and hypercars, and five tanks.', 'Engines built from their cylinders firing, and sounds that come from where they happen.', 'Touch buttons for everything the keyboard could do.'] },
+  { d: '2026-12-15', t: 'Drink, driving and a gear stick', x: ['Getting drunk, and the hangover.', 'Faster, slidier cars, all manual, with a gear stick and a clutch.'] },
+  { d: '2026-12-15', t: 'More to do in town', x: ['More gambling games, and muggings, pickpockets and hustlers in the street.', 'Jobs, rent, houses, businesses, gangs and burglary.', 'Snappier controls, and layouts for phones and tablets.'] },
+  { d: '2026-12-14', t: 'Jets, warships and gun sights', x: ['Fighter jets from six countries, warships, and a sandbox with infinite money.', 'Seven guns with real sights to look down.'] },
+  { d: '2026-12-14', t: 'Average British Street goes online', x: ['An open seaside town with sword fights, cars, a casino, a six-star wanted level and an AI Lab.'] },
+];
+const UpdateLog = {
+  list() { const here = typeof MpRoom !== 'undefined' ? 'gh' : typeof PnoHouse !== 'undefined' ? 'page' : ''; return UPDATES.filter((u) => !u.only || u.only === here); },
+  key(u) { return u.d + ' ' + u.t; },
+  day(d) { const [y, m, n] = d.split('-').map(Number); return `${n} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`; },
+  /* the menu button says what's new until you've looked */
+  tag() { const L = this.list(), el = $('#updT'); if (!el || !L.length) return; const fresh = Store.get('updSeen', '') !== this.key(L[0]); $('#updN').hidden = !fresh; el.textContent = fresh ? L[0].t.charAt(0).toLowerCase() + L[0].t.slice(1) : 'what’s changed, and when'; },
+  open() {
+    const L = this.list(), seen = L.findIndex((u) => this.key(u) === Store.get('updSeen', '')), first = seen < 0 ? 0 : seen; let day = '', h = '';
+    L.forEach((u, i) => { if (u.d !== day) { if (day) h += '</ul>'; day = u.d; h += `<h3 class="set-h">${this.day(day)}</h3><ul class="upl">`; } h += `<li><b>${esc(u.t)}${i < first ? '<em>New</em>' : ''}</b>${u.x.map((x) => `<p>${esc(x)}</p>`).join('')}</li>`; });
+    $('#updBody').innerHTML = h + '</ul>'; $('#updates .panel').scrollTop = 0; if (L.length) Store.set('updSeen', this.key(L[0])); this.tag(); UI.open('updates');
+  },
+};
+{
+  const _act = UI.act, _menu = UI.refreshMenu;
+  UI.act = function (a) { if (a === 'updates') { sfx('uiClick'); UpdateLog.open(); return undefined; } return _act.call(this, a); };
+  UI.refreshMenu = function () { _menu.call(this); UpdateLog.tag(); };
 }
 
 /* ---- gh/10_mp_net.js ---- */

@@ -15,6 +15,8 @@ The whole game is one file, `index.html`. There is nothing to install or build: 
 
 To update the game later, upload a new `index.html` over the old one.
 
+What changed and when: [CHANGELOG.md](CHANGELOG.md), or **Update log** on the game's menu.
+
 ## What's in it
 
 - An open seaside town with terraced streets, shops, a pier casino, a park, an RAF base and a naval dock.

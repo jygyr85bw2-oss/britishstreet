@@ -1,0 +1,135 @@
+# Update log
+
+## 26 December 2026
+
+### Songs you add stay added
+
+- Add a song or a song pack once and the game asks your browser to keep it for good, so you don’t have to add it each time.
+
+### Update log
+
+- This page. It’s on the main menu and the pause menu, and the menu button tells you when there’s something new.
+
+### Song packs in Street Piano
+
+- A song pack is one MP3 with a set of songs and their tiles ready made.
+- Pick several songs at once when you add your own.
+- In recordings that are mostly drums, the tiles now spread across all four lanes.
+
+### Play with friends
+
+- Open a room with a name and a code, or send a link.
+- Up to eight people share the town: chat, fights, knockouts and lifts in each other’s cars.
+
+### Every instrument gets tiles
+
+- The voice, bass, chords, kick, snare and hats in a song each have their own tiles, colour and picture.
+- 15 more songs, including the Moonlight Sonata, and 23 instruments to play.
+- A band turns up and plays along with you.
+
+### Your own songs, with tiles that match
+
+- Add an MP3 and the game listens to it on your device, works out the notes, and puts the tiles on the tune.
+
+## 25 December 2026
+
+### Street Piano
+
+- A painted piano in Market Square, and on the main menu: four lanes of falling tiles and 30 songs.
+- A crowd that dances, films you, or throws tomatoes.
+
+### Police, SWAT and street fighters that learned their jobs
+
+- Officers trained by deep reinforcement learning: they shout, grab, spray, Taser, tackle and cuff.
+- Bodycam replay of your arrest, from the officer’s own camera.
+- SWAT, with a shield, a ram and flashbangs, and a print works to hole up in.
+
+## 24 December 2026
+
+### A better-looking town
+
+- New lighting: street lamps, headlights, reflections, contact shadows and sun shafts.
+- Leafy trees, proper city centres abroad and tidier screens.
+
+## 21 December 2026
+
+### The whole planet, at its real size
+
+- Fly or sail out of Muddleton to anywhere on Earth. People speak the local language, with subtitles.
+- Streets below you load under 300 m and unload above it.
+- Smoother travel between countries, and no more crash on autopilot.
+
+### Controls you can grab
+
+- A steering wheel, flight stick, throttle, helicopter controls and a boat’s helm, on screen and in the cockpit.
+- Performance settings for slower phones and computers.
+- The map button is back in planes, helicopters and boats.
+
+## 20 December 2026
+
+### About 30 more vehicles and 22 more weapons
+
+- Lorries, a coach, motorbikes, a mobility scooter, airliners, helicopters, ferries and more, at their real sizes.
+- From a longbow and a flamethrower to a chainsaw.
+
+## 19 December 2026
+
+### Muddleton Power Station
+
+- A nuclear power station you can run properly or wreck.
+
+## 18 December 2026
+
+### Fires, gas leaks and disasters
+
+- Fire spreads through grass, hedges and terraces. Gas leaks blow the front off a house.
+- Storms, heatwave fires, flash floods and earthquakes.
+
+### Ambulances, fire engines and proper police chases
+
+- Somebody rings 999, paramedics treat the living, and a fire crew puts out the wrecks.
+- Police box you in and spin you out.
+- Sun shadows, fixed cockpit views and blood that pools.
+
+### Wounds, X-rays and the Speed Strip
+
+- Shots and blades hit real organs and bones, with an X-ray kill cam and death screen.
+- Wounds you can see on people and damage you can see on vehicles.
+- A two-kilometre strip with timing and records, and a box for your own name.
+
+### Soft-body crashes and better models
+
+- Cars crumple, and lose their doors, bonnets and wheels.
+- Jets, tanks, boats and street furniture rebuilt from real reference.
+
+## 17 December 2026
+
+### Supercars, tanks and realistic sound
+
+- A Porsche 919 Evo, twelve supercars and hypercars, and five tanks.
+- Engines built from their cylinders firing, and sounds that come from where they happen.
+- Touch buttons for everything the keyboard could do.
+
+## 15 December 2026
+
+### Drink, driving and a gear stick
+
+- Getting drunk, and the hangover.
+- Faster, slidier cars, all manual, with a gear stick and a clutch.
+
+### More to do in town
+
+- More gambling games, and muggings, pickpockets and hustlers in the street.
+- Jobs, rent, houses, businesses, gangs and burglary.
+- Snappier controls, and layouts for phones and tablets.
+
+## 14 December 2026
+
+### Jets, warships and gun sights
+
+- Fighter jets from six countries, warships, and a sandbox with infinite money.
+- Seven guns with real sights to look down.
+
+### Average British Street goes online
+
+- An open seaside town with sword fights, cars, a casino, a six-star wanted level and an AI Lab.
