@@ -59,7 +59,7 @@ To update the game later, upload a new `index.html` over the old one.
 - Getting drunk: pints, shots and cans, double vision, staggering, being sick, drinking contests, drink-driving, blackouts and hangovers.
 - Gambling: roulette, fruit machine, blackjack, video poker, Crown and Anchor, Higher or Lower, greyhound racing at the bookies, scratchcards and Find the Lady.
 - Random street encounters: muggings, pickpockets, stabbings, bag snatches, drunks, hustlers and the odd lucky find.
-- Street Piano: a painted upright in Market Square (or straight from the menu) and a Piano Tiles style game with four lanes. 30 songs on four levels, from Für Elise and the Turkish March to Beethoven's Pathétique at drum-and-bass speed and a new big-band number called Blisters, played by a sampled grand piano and band note by note, so a missed tile is a missing note. A crowd gathers, claps, films you or walks off. Practice, endless, jam and listen modes, and your own MP3 or MIDI files: a small neural network in the browser hears which notes are in a recording, picks out the tune, and puts the tiles on it.
+- Street Piano: a painted upright in Market Square (or straight from the menu) and a Piano Tiles style game with four lanes. 45 songs on four levels, from the Moonlight Sonata, Für Elise and Clair de Lune to the Ride of the Valkyries, Beethoven's Pathétique at drum-and-bass speed and two new ones, Blisters and Bin Day, played note by note, so a missed tile is a missing note. Pick what you play from 23 instruments (piano to bagpipes to rubber duck) and a band turns up to play the rest, every stroke and bow in time with its own notes. Tiles can follow your part or every instrument in the band, each with its own colour and picture; miss one and it drops out. The crowd dances to suit the song, holds up phones, starts a conga, throws coins or throws tomatoes. Practice, endless, one miss, jam and listen modes, and your own MP3 or MIDI files: small neural networks in the browser hear the notes and the drums in a recording and work out who is playing what, so the voice, bass, chords, kick, snare and hats all get tiles.
 - Extra modes: a sandbox with infinite money and no quests, a two-player side-on duel, an AI Lab where a neural network learns to fight from scratch, casino night, a model garage and a Sound Lab.
 
 ## Controls (keyboard and mouse)
@@ -72,10 +72,11 @@ Saves, your trained AI, your songs and imported models are kept in your own brow
 
 ## Hearing your own songs
 
-Recordings are transcribed on your device by a C and WebAssembly rewrite of [Basic Pitch](https://github.com/spotify/basic-pitch) (Spotify, Apache License 2.0; the weights are Spotify's, stored as half floats), followed by two small networks trained for this game to pick out the tune. Nothing is uploaded.
+Recordings are transcribed on your device by a C and WebAssembly rewrite of [Basic Pitch](https://github.com/spotify/basic-pitch) (Spotify, Apache License 2.0; the weights are Spotify's, stored as half floats), followed by small networks trained for this game on 1,215 made-up band recordings: two pick out the tune, two work out which kind of instrument played each note, and six find the kick, snare, hats, cymbals and toms. On seven songs held back from training (two mixes of each), 94 to 100% of tiles landed on a real note and about nine in ten were the right kind of instrument. Telling one tuned instrument from another is the weak spot: it can call a guitar keys. Nothing is uploaded.
 
 ## Sounds in Street Piano
 
 - Piano: *Salamander Grand Piano* by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), trimmed and re-encoded.
 - Drums, strings, brass, woodwind and percussion: *Virtuosity Drums* and *VSCO 2 Community Edition* by Versilian Studios, CC0.
+- Harpsichord, music box, electric guitar, banjo, steel drum, accordion, bagpipes, choir, theremin, kazoo and duck: made from sine waves in the browser.
 - Many of the scores come from public domain (CC0) editions at the [Mutopia Project](https://www.mutopiaproject.org/). The arrangements were made for this game.
