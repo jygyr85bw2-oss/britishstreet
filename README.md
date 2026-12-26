@@ -1,15 +1,15 @@
 # Average British Street
 
-A first-person open-world stickman gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, fighter jets from six countries, warships and a carrier, a six-star wanted level, a pier casino, an AI Lab and locals with minds of their own.
+A first-person open-world gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, fighter jets from six countries, warships and a carrier, a six-star wanted level, a pier casino, an AI Lab and locals with minds of their own.
 
 **Play it:** https://jygyr85bw2-oss.github.io/britishstreet/
 
-The whole game is one file, `index.html`. There is nothing to install or build: open it in a browser, or host it anywhere that serves static files.
+The game is `index.html` plus two folders of pictures, `people` and `mats`. There is nothing to install or build: host it anywhere that serves static files. (Opened straight from a folder on your computer it still plays, but browsers stop it reading the folders next to it, so you get the older drawn look.)
 
 ## Put it on GitHub Pages
 
 1. On github.com, create a new **public** repository (for example `average-british-street`).
-2. Upload `index.html`, `.nojekyll` and this `README.md` to it (Add file → Upload files → Commit changes).
+2. Upload `index.html`, the `people` and `mats` folders, `.nojekyll` and this `README.md` to it (Add file → Upload files → Commit changes).
 3. Open the repository's **Settings → Pages**. Under *Build and deployment*, set **Source** to *Deploy from a branch*, pick the `main` branch and the `/ (root)` folder, then **Save**.
 4. After a minute or two the page shows your site's address. Share that link.
 
@@ -38,6 +38,7 @@ What changed and when: [CHANGELOG.md](CHANGELOG.md), or **Update log** on the ga
 - Wounds you can see: entry holes and ragged exit wounds, stab slits, slashes, burns and shrapnel; vehicles get bullet holes, cracked glass and torn, scorched metal from RPGs.
 - Muddleton Moor Speed Strip: a two-kilometre straight with start lights, timing (0-60, 0-100, quarter mile, kilometre, mile, top speed) and personal bests for every vehicle.
 - Type your own name on the main menu.
+- People, streets and trees that look real: 69 different adults with proper faces, hair and clothes, photographed brick, slate, tarmac and paving, leafy trees and grass blades, and modern cars and vans with number plates.
 - A better-looking town: real sun shadows (buildings shade the street, cars and people sit on their shadows), a colour grade, wet roads that shine, and fixed cockpit views: car cabins now have a headlining, door cards and a floor, sports cars sit you back from the dials, jets have a proper cockpit and HUD, and looking back leans you round your seat.
 - Throats: a blade across the neck opens the carotid and they bleed out in seconds, hands to the throat. Come up behind someone with a blade and press E to cut their throat quietly, or without one to put them in a chokehold and out cold.
 - The whole planet at its real size: fly (or sail) out of Muddleton and you're over the real Earth, with real borders, coastlines, lakes, rivers, towns and airports (Natural Earth data) and real relief and colour (NASA imagery). Land anywhere and the ground is built round you; people speak 58 local languages with English subtitles; a spinning globe, an autopilot that lands, time warp and plane tickets.
@@ -92,6 +93,12 @@ If you host your own copy and have a TURN server, add it to `ice` in `MP_CFG` in
 ## Hearing your own songs
 
 Recordings are transcribed on your device by a C and WebAssembly rewrite of [Basic Pitch](https://github.com/spotify/basic-pitch) (Spotify, Apache License 2.0; the weights are Spotify's, stored as half floats), followed by small networks trained for this game on 1,215 made-up band recordings: two pick out the tune, two work out which kind of instrument played each note, and six find the kick, snare, hats, cymbals and toms. On seven songs held back from training (two mixes of each), 94 to 100% of tiles landed on a real note and about nine in ten were the right kind of instrument. Telling one tuned instrument from another is the weak spot: it can call a guitar keys. Nothing is uploaded.
+
+## People and surfaces
+
+- People: adults from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), copyright (c) 2020 Microsoft, MIT Licence (`people/LICENSE.txt`), simplified and repacked.
+- Brick, stone, roofs, roads, grass and leaves: photographs from [ambientCG](https://ambientcg.com) and [Poly Haven](https://polyhaven.com), CC0.
+- If the `people` or `mats` folder is missing, the game still runs, with its older drawn look.
 
 ## Sounds in Street Piano
 

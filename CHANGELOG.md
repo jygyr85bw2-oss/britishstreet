@@ -2,6 +2,16 @@
 
 ## 26 December 2026
 
+### People, streets and cars that look real
+
+- 69 real-looking adults in place of the cartoon ones: proper faces, hair and clothes. They blink, talk, close their fingers round what they hold, and wounds soak into what they’re wearing.
+- Photographed brick, slate, tarmac, paving, grass and sand on every building and street, here and abroad.
+- Trees with real leaves, grass you can see the blades of, and front doors, curtains and blinds that differ from house to house.
+- Everyday cars and vans redrawn with modern faces, darker glass and UK number plates.
+- 36 hand weapons remade from the real things, from the gladius and the claymore to a cricket bat and a garden gnome, and you carry them where you can see them.
+- Gaius’s helmet, belt and leather skirt remade.
+- Fixed: windows and street lamps now go dark in a power cut, and the power station’s rooms are lit again.
+
 ### Songs you add stay added
 
 - Add a song or a song pack once and the game asks your browser to keep it for good, so you don’t have to add it each time.
