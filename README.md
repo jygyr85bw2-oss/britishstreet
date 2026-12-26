@@ -59,7 +59,7 @@ To update the game later, upload a new `index.html` over the old one.
 - Getting drunk: pints, shots and cans, double vision, staggering, being sick, drinking contests, drink-driving, blackouts and hangovers.
 - Gambling: roulette, fruit machine, blackjack, video poker, Crown and Anchor, Higher or Lower, greyhound racing at the bookies, scratchcards and Find the Lady.
 - Random street encounters: muggings, pickpockets, stabbings, bag snatches, drunks, hustlers and the odd lucky find.
-- Street Piano: a painted upright in Market Square (or straight from the menu) and a Piano Tiles style game with four lanes. 30 songs on four levels, from Für Elise and the Turkish March to Beethoven's Pathétique at drum-and-bass speed and a new big-band number called Blisters, played by a sampled grand piano and band note by note, so a missed tile is a missing note. A crowd gathers, claps, films you or walks off. Practice, endless, jam and listen modes, and your own MP3 or MIDI files turned into tiles in the browser.
+- Street Piano: a painted upright in Market Square (or straight from the menu) and a Piano Tiles style game with four lanes. 30 songs on four levels, from Für Elise and the Turkish March to Beethoven's Pathétique at drum-and-bass speed and a new big-band number called Blisters, played by a sampled grand piano and band note by note, so a missed tile is a missing note. A crowd gathers, claps, films you or walks off. Practice, endless, jam and listen modes, and your own MP3 or MIDI files: a small neural network in the browser hears which notes are in a recording, picks out the tune, and puts the tiles on it.
 - Extra modes: a sandbox with infinite money and no quests, a two-player side-on duel, an AI Lab where a neural network learns to fight from scratch, casino night, a model garage and a Sound Lab.
 
 ## Controls (keyboard and mouse)
@@ -69,6 +69,10 @@ WASD to move, the mouse to swing the sword (left button to grip, wheel for reach
 Street Piano: D F J K (or 1 2 3 4, or the arrow keys), one for each lane; on a phone, tap the lanes.
 
 Saves, your trained AI, your songs and imported models are kept in your own browser on your own device.
+
+## Hearing your own songs
+
+Recordings are transcribed on your device by a C and WebAssembly rewrite of [Basic Pitch](https://github.com/spotify/basic-pitch) (Spotify, Apache License 2.0; the weights are Spotify's, stored as half floats), followed by two small networks trained for this game to pick out the tune. Nothing is uploaded.
 
 ## Sounds in Street Piano
 
