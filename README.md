@@ -60,15 +60,32 @@ To update the game later, upload a new `index.html` over the old one.
 - Gambling: roulette, fruit machine, blackjack, video poker, Crown and Anchor, Higher or Lower, greyhound racing at the bookies, scratchcards and Find the Lady.
 - Random street encounters: muggings, pickpockets, stabbings, bag snatches, drunks, hustlers and the odd lucky find.
 - Street Piano: a painted upright in Market Square (or straight from the menu) and a Piano Tiles style game with four lanes. 45 songs on four levels, from the Moonlight Sonata, Für Elise and Clair de Lune to the Ride of the Valkyries, Beethoven's Pathétique at drum-and-bass speed and two new ones, Blisters and Bin Day, played note by note, so a missed tile is a missing note. Pick what you play from 23 instruments (piano to bagpipes to rubber duck) and a band turns up to play the rest, every stroke and bow in time with its own notes. Tiles can follow your part or every instrument in the band, each with its own colour and picture; miss one and it drops out. The crowd dances to suit the song, holds up phones, starts a conga, throws coins or throws tomatoes. Practice, endless, one miss, jam and listen modes, and your own MP3 or MIDI files: small neural networks in the browser hear the notes and the drums in a recording and work out who is playing what, so the voice, bass, chords, kick, snare and hats all get tiles.
+- Playing with friends (this version only): open a room with a name and a code, send the link, and up to eight of you share the town. See below.
 - Extra modes: a sandbox with infinite money and no quests, a two-player side-on duel, an AI Lab where a neural network learns to fight from scratch, casino night, a model garage and a Sound Lab.
 
 ## Controls (keyboard and mouse)
 
-WASD to move, the mouse to swing the sword (left button to grip, wheel for reach), E to talk or use, F to get in a car, M for the map, J for the journal, Esc to pause. On phones and tablets the game shows touch controls.
+WASD to move, the mouse to swing the sword (left button to grip, wheel for reach), E to talk or use, F to get in a car, M for the map, J for the journal, Esc to pause. On phones and tablets the game shows touch controls. In a room, Y opens the chat and L the room.
 
 Street Piano: D F J K (or 1 2 3 4, or the arrow keys), one for each lane; on a phone, tap the lanes.
 
 Saves, your trained AI, your songs and imported models are kept in your own browser on your own device.
+
+## Playing with friends
+
+On the main menu (or from the pause menu) choose **Play with friends**.
+
+- **Open a room**: give it a name, choose how many can play (2 to 8), free roam or knockouts (first to 5, 10 or 20), and whether players can hurt each other. You get a six-character code and a link to send.
+- **Join a room**: type the code or open the link.
+- In town you see each other with names over your heads and on the map. You can fight side by side or each other, get in a friend's car as a passenger, take over a car they've left, and pick up a weapon they've dropped. People, traffic and police made by one player's game are there for everyone nearby, and time and weather follow the host.
+- The room lists who's in and what they're up to: go to someone, mute them, or (the host) remove them, lock the room and change the rules. If the host leaves, whoever has been there longest takes over.
+- Everyone keeps their own save, money, quests, shops and wanted level. Fires, gas leaks, disasters, the power station and the print works doors are worked out in each player's own game, so they aren't shared. Players only see each other in Muddleton, not abroad or in the piano, duel, casino and AI screens.
+
+GitHub Pages can't run a game server, so there isn't one. Players find each other through four free public message servers (broker.emqx.io, broker.hivemq.com, public.cloud.shiftr.io and test.mosquitto.org) and then connect straight to each other with WebRTC, using Google's and Cloudflare's STUN servers to find a way through home routers. Everything sent through the message servers is encrypted with a key made from the room code. If two players can't connect directly, the host passes their messages on; if that isn't possible either, they go through the message servers, which is jerkier. Those servers are run for free by other people and can be busy or down.
+
+Because players connect directly, people in your room could work out your IP address. Tick **Hide my internet address** to send everything through the message servers instead. Only give a code to people you know.
+
+If you host your own copy and have a TURN server, add it to `ice` in `MP_CFG` in `index.html`.
 
 ## Hearing your own songs
 

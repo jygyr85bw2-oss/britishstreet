@@ -96,6 +96,7 @@ button{font-family:var(--ui)}
       <button class="plate primary" type="button" data-act="continue" hidden>Carry on <small id="contInfo"></small></button>
       <button class="plate" type="button" data-act="new" id="btnNew">New game <small>wake up on the street</small></button>
       <div class="confirm" id="newConfirm" hidden><span>Start again? Your saved town, quests and quid go in the bin.</span><div class="row"><button class="btn r" type="button" data-act="newYes">Yes, bin it</button><button class="btn" type="button" data-act="newNo">No, keep it</button></div></div>
+      <button class="plate" type="button" data-act="mp">Play with friends <small id="mpMenuT">rooms with a name and a code</small></button>
       <button class="plate" type="button" data-act="brawl">Fight Night <small>quick waves outside the pub</small></button>
       <button class="plate" type="button" data-act="piano">Street Piano <small>four keys, falling tiles, 45 songs</small></button>
       <button class="plate" type="button" data-act="sandbox">Sandbox <small>infinite money, no quests, spawn anything</small></button>
@@ -360,6 +361,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <dl class="pstats" id="pauseStats"></dl>
     <div class="menu-btns">
       <button class="plate primary" type="button" data-act="unpause">Back to it</button>
+      <button class="plate" type="button" data-act="mp">Friends <small id="mpPauseT">open or join a room</small></button>
       <button class="plate" type="button" data-act="journal">Journal <small>quests and stats</small></button>
       <button class="plate" type="button" data-act="mapOpen">Town map</button>
       <button class="plate" type="button" data-act="howto">Controls</button>
@@ -1359,6 +1361,141 @@ body.ingame #toast{bottom:calc(46px + env(safe-area-inset-bottom))}
 body.touchmode.ingame #toast{bottom:auto;top:calc(150px + env(safe-area-inset-top))}
 body.mode-talk #toast{bottom:auto;top:calc(80px + env(safe-area-inset-top))}
 </style>
+<style>
+/* friends: the room code is a number plate, because it's the one thing you read out to somebody */
+#mp .panel{padding-bottom:18px}
+#mp header h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mp [hidden]{display:none!important}
+#mp label.t,#mp .t{display:block;font:700 15px/1.3 var(--ui);color:#dcd8cd;margin:0 0 6px}
+#mp input[type=text]{appearance:none;width:100%;border:0;border-radius:6px;background:#f4f1e8;color:#121212;font:800 18px/1.2 var(--ui);padding:11px 12px;outline:none;-webkit-user-select:text;user-select:text}
+#mp input[type=text]:focus{box-shadow:0 0 0 3px var(--hivis)}
+#mp input::placeholder{color:#8d8a82}
+#mp .err{background:#5a1519;border-radius:8px;padding:11px 14px;font:700 15px/1.4 var(--ui);margin:0 0 12px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+#mp .err span{flex:1 1 220px}
+.mp-two{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:16px;align-items:start}
+.mp-two form{display:grid;gap:14px;align-content:start}
+.mp-two h3{margin:0;font:400 24px/1.1 var(--display)}
+.mp-two .plate{justify-content:center}
+.mp-num{display:inline-flex;align-items:center;justify-content:center;background:#f2c51b;color:#111;border-radius:7px;box-shadow:inset 0 0 0 3px #f2c51b,inset 0 0 0 5px #111;font:800 38px/1 "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.07em;padding:12px 20px 12px 23px;white-space:nowrap}
+#mp input#mpCode{background:#f2c51b;color:#111;border-radius:7px;box-shadow:inset 0 0 0 3px #f2c51b,inset 0 0 0 5px #111;font:800 34px/1 "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.09em;text-align:center;text-transform:uppercase;padding:14px 10px}
+#mp input#mpCode:focus{box-shadow:inset 0 0 0 3px #f2c51b,inset 0 0 0 5px #111,0 0 0 3px #fff}
+#mp input#mpCode::placeholder{color:rgba(0,0,0,.28)}
+.mp-seg{display:flex;gap:6px;flex-wrap:wrap}
+.mp-seg button{flex:1 1 auto;min-width:42px;min-height:44px;border:0;border-radius:6px;background:#2b2d34;color:#e6e2d8;font:700 16px var(--ui);cursor:pointer;padding:8px 10px}
+.mp-seg button[aria-pressed=true]{background:var(--hivis);color:#111}
+.mp-seg button:disabled{opacity:.4;cursor:default}
+.mp-tick{display:flex;gap:10px;align-items:flex-start;font:600 15px/1.4 var(--ui);color:#dcd8cd;cursor:pointer}
+.mp-tick input{flex:none;width:22px;height:22px;margin:0;accent-color:#f2c51b}
+.mp-tick small{display:block;color:var(--muted);font:600 14px/1.4 var(--ui)}
+.mp-note{color:var(--muted);font:600 14px/1.45 var(--ui);margin:18px 0 0;max-width:72ch}
+.mp-rec{display:flex;gap:8px;flex-wrap:wrap}
+#mpWait{display:grid;justify-items:start;gap:16px;padding:18px 0 8px}
+#mpWait p{margin:0;font:700 17px/1.4 var(--ui)}
+.mp-in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 24px;align-items:start}
+.mp-code{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.mp-code div{display:flex;gap:8px;flex-wrap:wrap}
+#mpWarn{margin:0 0 10px;background:#5a1519;border-radius:8px;padding:10px 12px;font:700 15px/1.4 var(--ui)}
+#mpSub{margin:0 0 14px;color:#cfcabf;font:600 15px/1.4 var(--ui)}
+#mpList{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid #2f3138}
+#mpList li{border-bottom:1px solid #2f3138}
+.mp-row{appearance:none;width:100%;display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;align-items:center;background:none;border:0;color:var(--ink);text-align:left;padding:10px 4px;font:800 17px/1.2 var(--ui);cursor:pointer;min-height:52px}
+.mp-row[disabled]{cursor:default}
+.mp-row i{width:12px;height:12px;border-radius:50%;grid-row:1/3;align-self:center}
+.mp-row small{grid-column:2;font:600 14px/1.25 var(--ui);color:var(--muted)}
+.mp-row em{font:700 14px/1.2 var(--ui);color:#cfcabf;grid-column:3;grid-row:1/3;text-align:right}
+.mp-act{display:flex;gap:8px;flex-wrap:wrap;padding:0 4px 12px 28px}
+#mpSet{margin-top:16px}
+#mpSet summary{font:800 16px/1.2 var(--ui);cursor:pointer;padding:10px 0;color:#f4f2ec}
+#mpSet .g{display:grid;gap:14px;padding:6px 0 4px}
+.mp-chat{display:flex;flex-direction:column;min-height:260px;height:min(440px,52vh);background:#101114;border-radius:10px;overflow:hidden}
+#mpChatLog{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:5px;font:600 15px/1.35 var(--ui);overscroll-behavior:contain;touch-action:pan-y;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+#mpChatLog div.s{color:var(--muted)}
+#mpChatLog b{font-weight:800}
+.mp-chat form,#mpSay form{display:flex;gap:8px;padding:8px}
+.mp-chat form .btn,#mpSay form .btn{min-height:46px}
+.mp-foot{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 -18px;position:sticky;bottom:-18px;background:#17181c;padding:10px 0 18px;z-index:1}
+.mp-foot .plate{flex:1 1 200px;justify-content:center}
+.mp-foot .btn{min-height:48px}
+#mpHud{position:fixed;z-index:6;left:calc(14px + env(safe-area-inset-left));top:calc(136px + env(safe-area-inset-top));width:min(330px,40vw);display:none;pointer-events:none;flex-direction:column;gap:6px;align-items:flex-start}
+body.ingame.mp-on #mpHud{display:flex}
+body.mode-piano #mpHud,body.mode-duel #mpHud,body.pn-open #mpHud{display:none!important}
+#mpBar{display:flex;gap:6px;pointer-events:auto}
+#mpBar button{min-height:34px;border:0;border-radius:6px;background:rgba(14,15,18,.8);color:#f4f2ec;font:700 14px/1 var(--ui);padding:8px 11px;cursor:pointer;white-space:nowrap}
+#mpBar b{font-weight:800;color:var(--hivis)}
+#mpBar kbd{margin:0 0 0 5px;padding:2px 6px;box-shadow:none;font-size:12px}
+#mpBar button.new{background:var(--hivis);color:#111}
+#mpBar button.new b{color:#111}
+#mpKo{display:none;flex-direction:column;gap:2px;background:rgba(14,15,18,.72);border-radius:6px;padding:6px 10px;font:700 14px/1.35 var(--ui);min-width:130px}
+#mpKo.on{display:flex}
+#mpKo div{display:flex;gap:8px;align-items:center}
+#mpKo i{width:9px;height:9px;border-radius:50%}
+#mpKo span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mpLog{display:flex;flex-direction:column;gap:3px;align-items:flex-start;max-width:100%}
+#mpLog div{background:rgba(14,15,18,.72);border-radius:5px;padding:4px 9px;font:600 14.5px/1.3 var(--ui);color:#f4f2ec;overflow-wrap:anywhere;transition:opacity .5s}
+#mpLog div.s{color:#c9c4b8}
+#mpLog b{font-weight:800}
+#mpSay{position:fixed;z-index:13;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100vw - 20px));background:rgba(20,21,25,.96);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.6);display:none}
+#mpSay.on{display:block}
+#mpSay input{appearance:none;flex:1;min-width:0;border:0;border-radius:6px;background:#f4f1e8;color:#121212;font:700 17px/1.2 var(--ui);padding:11px 12px;outline:none;-webkit-user-select:text;user-select:text}
+#mpSay input:focus{box-shadow:0 0 0 3px var(--hivis)}
+#mpQuick{display:flex;gap:6px;overflow:auto;padding:10px 8px 0;touch-action:pan-x;scrollbar-width:none}
+#mpQuick button{flex:none;min-height:40px;border:0;border-radius:6px;background:#2f3138;color:#f4f2ec;font:700 15px/1 var(--ui);padding:9px 12px;cursor:pointer}
+body.touchmode #mpBar kbd{display:none}
+body.touchmode #mpHud{top:calc(232px + env(safe-area-inset-top));width:min(250px,34vw)}
+body.touchmode #mpBar button{min-height:40px}
+@media (max-width:720px){.mp-two,.mp-in{grid-template-columns:minmax(0,1fr)}.mp-num{font-size:32px;padding:10px 15px 10px 17px}.mp-chat{height:300px}}
+@media (max-height:540px) and (orientation:landscape){.mp-two{gap:18px}.mp-chat{height:220px;min-height:180px}#mpHud{top:calc(112px + env(safe-area-inset-top))}body.touchmode #mpHud{top:calc(116px + env(safe-area-inset-top));left:calc(128px + env(safe-area-inset-left));width:min(240px,30vw)}#mpLog div{font-size:13px;padding:3px 7px}}
+</style>
+<section id="mp" class="screen panel-screen" aria-label="Play with friends">
+  <div class="panel wide">
+    <header><h2 id="mpTitle">Play with friends</h2><button class="plate" type="button" data-act="back">Done</button></header>
+    <div class="err" id="mpErr" role="alert" hidden><span id="mpErrT"></span><button class="btn y" type="button" id="mpErrGo" hidden></button></div>
+    <div id="mpOut">
+      <label class="pname" for="mpMe"><span>Your name</span><input id="mpMe" type="text" maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Gary" enterkeyhint="done"></label>
+      <div class="mp-two">
+        <form id="mpJoin" autocomplete="off">
+          <h3>Join a room</h3>
+          <div><label class="t" for="mpCode">Type the code your friend gave you</label><input id="mpCode" type="text" maxlength="9" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABC 234" enterkeyhint="go"></div>
+          <button class="plate primary" type="submit">Join</button>
+          <div id="mpRecW" hidden><span class="t">Rooms you’ve been in</span><div class="mp-rec" id="mpRec"></div></div>
+        </form>
+        <form id="mpNew" autocomplete="off">
+          <h3>Open a room</h3>
+          <div><label class="t" for="mpName">Room name</label><input id="mpName" type="text" maxlength="28" placeholder="Gary’s room" enterkeyhint="done"></div>
+          <div><span class="t" id="mpMaxL">Most players</span><div class="mp-seg" id="mpMax" role="group" aria-labelledby="mpMaxL"></div></div>
+          <div><span class="t" id="mpModeL">Game</span><div class="mp-seg" id="mpMode" role="group" aria-labelledby="mpModeL"><button type="button" data-v="free">Free roam</button><button type="button" data-v="ko">Knockouts</button></div></div>
+          <label class="mp-tick"><input type="checkbox" id="mpPvp"><span>Players can hurt each other</span></label>
+          <button class="plate" type="submit">Open the room</button>
+        </form>
+      </div>
+      <label class="mp-tick" style="margin-top:20px"><input type="checkbox" id="mpShy"><span>Hide my internet address from the room<small>Normally players connect straight to each other, so people in your room could work out each other’s IP address. This sends everything through a public message server instead, which is slower and jerkier.</small></span></label>
+      <p class="mp-note">Only give your code to people you know. Everything sent is encrypted with a key made from it.</p>
+    </div>
+    <div id="mpWait" hidden><span class="mp-num" id="mpWaitC"></span><p id="mpWaitT" role="status"></p><button class="btn" type="button" id="mpStop">Cancel</button></div>
+    <div id="mpIn" hidden>
+      <div class="mp-in">
+        <div>
+          <p id="mpWarn" role="status" hidden>Friends can’t get in at the moment: none of the servers that introduce players are answering. Still trying.</p>
+          <p id="mpSub"></p>
+          <div class="mp-code"><span class="mp-num" id="mpPlate"></span><div><button class="btn y" type="button" id="mpShare">Send the link</button><button class="btn" type="button" id="mpCopy">Copy code</button></div></div>
+          <ul id="mpList"></ul>
+          <details id="mpSet"><summary>Room settings</summary><div class="g">
+            <div><label class="t" for="mpRen">Room name</label><input id="mpRen" type="text" maxlength="28" enterkeyhint="done"></div>
+            <div><span class="t" id="mpMax2L">Most players</span><div class="mp-seg" id="mpMax2" role="group" aria-labelledby="mpMax2L"></div></div>
+            <div><span class="t" id="mpMode2L">Game</span><div class="mp-seg" id="mpMode2" role="group" aria-labelledby="mpMode2L"><button type="button" data-v="free">Free roam</button><button type="button" data-v="ko">Knockouts</button></div></div>
+            <div id="mpTgW"><span class="t" id="mpTgL">First to</span><div class="mp-seg" id="mpTg" role="group" aria-labelledby="mpTgL"><button type="button" data-v="5">5</button><button type="button" data-v="10">10</button><button type="button" data-v="20">20</button></div></div>
+            <label class="mp-tick"><input type="checkbox" id="mpPvp2"><span>Players can hurt each other</span></label>
+            <label class="mp-tick"><input type="checkbox" id="mpLock"><span>Lock the room<small>Nobody new can join, even with the code.</small></span></label>
+          </div></details>
+        </div>
+        <div class="mp-chat"><div id="mpChatLog" role="log" aria-label="Chat"></div><form id="mpChatF" autocomplete="off"><input id="mpChatI" type="text" maxlength="140" placeholder="Say something" aria-label="Say something" enterkeyhint="send"><button class="btn y" type="submit">Send</button></form></div>
+      </div>
+      <div class="mp-foot"><button class="plate primary" type="button" id="mpGo">Into town</button><button class="btn r" type="button" id="mpLeave">Leave the room</button></div>
+    </div>
+  </div>
+</section>
+<div id="mpHud"><div id="mpBar"><button type="button" id="mpBarR"></button><button type="button" id="mpBarC"></button></div><div id="mpKo"></div><div id="mpLog" aria-live="polite"></div></div>
+<div id="mpSay" role="dialog" aria-label="Chat"><div id="mpQuick"></div><form id="mpSayF" autocomplete="off"><input id="mpSayI" type="text" maxlength="140" placeholder="Say something" aria-label="Say something" enterkeyhint="send"><button class="btn y" type="submit">Send</button><button class="btn" type="button" id="mpSayX">Close</button></form></div>
 <div id="banner" aria-live="polite"><div class="b1" id="b1"></div><div class="b2" id="b2"></div></div>
 <div id="toast" role="status"></div>
 
@@ -32411,6 +32548,1168 @@ Object.assign(PnoWorld, {
   },
 });
 const W3 = (t) => Math.sin(t * 1.7);
+
+/* ---- gh/10_mp_net.js ---- */
+/* ================= Friends: getting connected =================
+   GitHub Pages only hands out files, so there's no game server. Players find each other through free public message
+   brokers (MQTT), then talk straight to each other (WebRTC). Everything said on a broker is encrypted with a key made
+   from the room code, and the broker only ever sees a scrambled topic name.
+     direct    player to player
+     via host  two players who can't reach each other, passed on by the host if the host reaches both
+     broker    the last resort: slower, fewer updates, but it works where nothing else does
+   This whole folder (src/gh) is only in the GitHub Pages build. */
+const MP_CFG = {
+  proto: 1, max: 8, codeLen: 6, letters: 'ABCDEFGHJKMNPRSTUVWXYZ23456789',
+  brokers: [
+    { url: 'wss://broker.emqx.io:8084/mqtt' },
+    { url: 'wss://broker.hivemq.com:8884/mqtt' },
+    { url: 'wss://public.cloud.shiftr.io', user: 'public', pass: 'public' },
+    { url: 'wss://test.mosquitto.org:8081/mqtt' },
+  ],
+  ice: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }], /* add your own TURN server here if you have one */
+};
+if (window.__ABS_DEBUG && window.__MP_CFG) Object.assign(MP_CFG, window.__MP_CFG);
+
+const MpU = {
+  id(n = 10) { const a = crypto.getRandomValues(new Uint8Array(n)); let s = ''; for (const b of a) s += '0123456789abcdefghijklmnopqrstuv'[b & 31]; return s; },
+  code() { const L = MP_CFG.letters; let s = ''; while (s.length < MP_CFG.codeLen) { const b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < 256 - 256 % L.length) s += L[b % L.length]; } return s; },
+  /* what people type: any case, spaces and dashes ignored. Codes never use O, 0, Q, I, 1 or L, which look alike */
+  tidy(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, MP_CFG.codeLen); },
+  okCode(c) { return c.length === MP_CFG.codeLen && [...c].every((x) => MP_CFG.letters.includes(x)); },
+  name(v, n = 18) { return String(v === undefined || v === null ? '' : v).replace(/[<>{}\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, n); },
+  num(v, lo, hi, d = 0) { return typeof v === 'number' && Number.isFinite(v) ? clamp(v, lo, hi) : d; },
+  now: () => performance.now(),
+};
+
+/* ---------- the smallest MQTT client that will do: connect, subscribe to one topic, publish, keep alive ---------- */
+class MpMqtt {
+  constructor(spec, topic, onData, onState) {
+    this.spec = spec; this.topic = topic; this.onData = onData; this.onState = onState;
+    this.up = false; this.dead = false; this.fails = 0; this.buf = new Uint8Array(0); this.lastRx = 0; this.tried = false;
+    this.open();
+  }
+  static str(s) { const b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255, ...b]; }
+  static packet(type, body) { const out = [type]; let n = body.length; do { let b = n % 128; n = Math.floor(n / 128); if (n) b |= 128; out.push(b); } while (n); const u = new Uint8Array(out.length + body.length); u.set(out); u.set(body, out.length); return u; }
+  open() {
+    if (this.dead) return;
+    let ws; try { ws = new WebSocket(this.spec.url, 'mqtt'); } catch (e) { this.lost(null); return; }
+    this.ws = ws; ws.binaryType = 'arraybuffer'; this.buf = new Uint8Array(0);
+    const S = MpMqtt.str;
+    this.wait = setTimeout(() => { if (this.ws === ws && !this.up) this.lost(ws); }, 9000);
+    ws.onopen = () => {
+      const sp = this.spec, flags = 2 | (sp.user ? 128 : 0) | (sp.pass ? 64 : 0);
+      try { ws.send(MpMqtt.packet(0x10, [...S('MQTT'), 4, flags, 0, 60, ...S('abs' + MpU.id(12)), ...(sp.user ? S(sp.user) : []), ...(sp.pass ? S(sp.pass) : [])])); } catch (e) { this.lost(ws); }
+    };
+    ws.onmessage = (e) => { if (this.ws === ws && e.data instanceof ArrayBuffer) { this.lastRx = MpU.now(); this.feed(new Uint8Array(e.data)); } };
+    ws.onclose = ws.onerror = () => this.lost(ws);
+  }
+  lost(ws) {
+    if (ws && this.ws !== ws) return;
+    clearTimeout(this.wait); const was = this.up; this.up = false; this.ws = null; this.tried = true; this.fails++;
+    if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try { ws.close(); } catch (e) { /* already gone */ } }
+    if (!this.dead) this.again = setTimeout(() => this.open(), Math.min(30000, 1000 * 2 ** Math.min(5, was ? 0 : this.fails)) * rand(0.8, 1.2));
+    this.onState(this);
+  }
+  feed(a) {
+    let b = a; if (this.buf.length) { b = new Uint8Array(this.buf.length + a.length); b.set(this.buf); b.set(a, this.buf.length); }
+    let i = 0;
+    for (;;) {
+      if (b.length - i < 2) break;
+      let n = 0, mul = 1, k = i + 1, ok = false;
+      for (let q = 0; q < 4 && k < b.length; q++) { const v = b[k++]; n += (v & 127) * mul; mul *= 128; if (!(v & 128)) { ok = true; break; } }
+      if (!ok) { if (b.length - i > 5) { this.lost(this.ws); return; } break; }
+      if (n > 300000) { this.lost(this.ws); return; }
+      if (b.length - k < n) break;
+      this.packet(b[i], b.subarray(k, k + n)); if (!this.ws) return;
+      i = k + n;
+    }
+    this.buf = b.slice(i);
+  }
+  packet(head, p) {
+    const t = head >> 4;
+    if (t === 2) { if (p[1] !== 0) { this.lost(this.ws); return; } this.raw(MpMqtt.packet(0x82, [0, 1, ...MpMqtt.str(this.topic), 0])); }
+    else if (t === 9) { if (p[2] === 128) { this.lost(this.ws); return; } clearTimeout(this.wait); this.up = true; this.tried = true; this.fails = 0; this.pingT = MpU.now(); this.onState(this); }
+    else if (t === 3) { const q = (head >> 1) & 3, tl = p[0] << 8 | p[1]; const at = 2 + tl + (q ? 2 : 0); if (at <= p.length) this.onData(p.slice(at), this); }
+  }
+  raw(u) { try { if (this.ws && this.ws.readyState === 1) { this.ws.send(u); return true; } } catch (e) { /* it'll reconnect */ } return false; }
+  publish(data) { if (!this.up) return false; const t = MpMqtt.str(this.topic), body = new Uint8Array(t.length + data.length); body.set(t); body.set(data, t.length); return this.raw(MpMqtt.packet(0x30, body)); }
+  tick(now) { if (!this.up) return; if (now - this.pingT > 25000) { this.pingT = now; this.raw(new Uint8Array([0xC0, 0])); } if (now - this.lastRx > 75000) this.lost(this.ws); }
+  close() { this.dead = true; clearTimeout(this.again); clearTimeout(this.wait); const ws = this.ws; this.ws = null; this.up = false; if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try { if (ws.readyState === 1) ws.send(new Uint8Array([0xE0, 0])); ws.close(); } catch (e) { /* fine */ } } }
+}
+
+/* ---------- the meeting place: every broker at once, encrypted, each message acted on once ---------- */
+class MpAir {
+  constructor(code, me, onMsg, onState) {
+    this.me = me; this.tag = MpU.id(8); /* new every time, or messages after a refresh look like repeats */ this.onMsg = onMsg; this.links = []; this.seen = new Map(); this.n = 0; this.via = new Map(); this.dead = false;
+    this.out = Promise.resolve(); this.in = Promise.resolve(); this.waiting = 0;
+    this.ready = this.derive(code).then(({ key, topic }) => { if (this.dead) return; this.key = key; this.links = MP_CFG.brokers.map((b) => new MpMqtt(b, topic, (d, l) => this.recv(d, l), onState)); });
+  }
+  async derive(code) {
+    const enc = new TextEncoder(), base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('average-british-street/room/v1'), iterations: 150000 }, base, 384));
+    const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    return { key, topic: 'abs-street/' + Array.from(bits.slice(32), (b) => b.toString(16).padStart(2, '0')).join('') };
+  }
+  get up() { return this.links.some((l) => l.up); }
+  get failed() { return this.links.length > 0 && this.links.every((l) => !l.up && l.tried); }
+  /* to: an id, a list of ids or '*' */
+  send(to, m, few) {
+    if (!this.key || this.dead || this.waiting > 60) return;
+    const text = JSON.stringify({ i: this.tag + (++this.n).toString(36), f: this.me, t: to, m }); this.waiting++;
+    this.out = this.out.then(async () => {
+      this.waiting--; const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.key, new TextEncoder().encode(text)));
+      const u = new Uint8Array(12 + ct.length); u.set(iv); u.set(ct, 12);
+      let L = this.links.filter((l) => l.up); if (few && L.length > 2) L = this.best(to, L);
+      for (const l of L) l.publish(u);
+    }).catch(() => {});
+  }
+  /* running updates don't need every broker: use the ones the other players were last heard on */
+  best(to, L) {
+    const now = MpU.now(), ids = Array.isArray(to) ? to : [to], pickd = new Set();
+    for (const id of ids) { const v = this.via.get(id); let b = null, bt = 0; if (v) for (const [l, t] of v) if (l.up && now - t < 20000 && t > bt) { b = l; bt = t; } if (b) pickd.add(b); else return L; }
+    return pickd.size ? [...pickd] : L;
+  }
+  recv(d, link) {
+    if (d.length < 29 || d.length > 200000 || !this.key || this.dead) return;
+    this.in = this.in.then(async () => {
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.subarray(0, 12) }, this.key, d.subarray(12));
+      const o = JSON.parse(new TextDecoder().decode(pt));
+      if (!o || typeof o.f !== 'string' || typeof o.i !== 'string' || o.f === this.me || o.f.length > 16 || !o.m || typeof o.m !== 'object') return;
+      let v = this.via.get(o.f); if (!v) { if (this.via.size > 64) this.via.clear(); this.via.set(o.f, v = new Map()); } v.set(link, MpU.now());
+      if (o.t !== '*' && o.t !== this.me && !(Array.isArray(o.t) && o.t.includes(this.me))) return;
+      if (this.seen.has(o.i)) return; this.seen.set(o.i, 1); if (this.seen.size > 3000) { let k = 1500; for (const q of this.seen.keys()) { if (!k--) break; this.seen.delete(q); } }
+      if (!this.dead) this.onMsg(o.f, o.m, 'broker');
+    }).catch(() => {}); /* not ours, damaged, or made with another code */
+  }
+  tick(now) { for (const l of this.links) l.tick(now); }
+  close() { this.dead = true; const L = this.links; this.links = []; for (const l of L) l.close(); }
+}
+
+/* ---------- one other player: a WebRTC link with a reliable and a quick channel ---------- */
+class MpPeer {
+  constructor(net, id, caller) { this.net = net; this.id = id; this.caller = caller; this.open = false; this.rtt = 0; this.tries = 0; this.nextTry = 0; this.lastRx = 0; this.tok = 400; this.tokT = MpU.now(); this.early = []; this.pc = null; if (caller) this.call(); }
+  make(sid) {
+    this.drop(); this.sid = sid; this.early = []; this.t0 = MpU.now();
+    const pc = this.pc = new RTCPeerConnection({ iceServers: MP_CFG.ice, bundlePolicy: 'max-bundle' });
+    const r = this.r = pc.createDataChannel('r', { negotiated: true, id: 0 }), u = this.u = pc.createDataChannel('u', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 });
+    let cand = [], ct = 0; const flush = () => { ct = 0; if (cand.length && this.pc === pc) { this.signal({ k: 'ic', s: sid, c: cand }); cand = []; } };
+    pc.onicecandidate = (e) => { if (!e.candidate || !e.candidate.candidate) return; const c = e.candidate; cand.push({ c: c.candidate, m: c.sdpMid, l: c.sdpMLineIndex }); if (this.told && !ct) ct = setTimeout(flush, 200); };
+    this.flushCand = flush; this.told = false;
+    pc.onconnectionstatechange = () => { if (this.pc === pc && (pc.connectionState === 'failed' || pc.connectionState === 'closed')) this.fail(); };
+    r.onopen = () => { if (this.pc !== pc) return; this.open = true; this.tries = 0; this.lastRx = MpU.now(); this.net.linked(this); };
+    r.onclose = () => { if (this.pc === pc) this.fail(); };
+    r.onmessage = u.onmessage = (e) => { if (this.pc === pc) this.data(e.data); };
+    return pc;
+  }
+  signal(m) { this.net.air.send(this.id, m); }
+  async call() {
+    if (!window.RTCPeerConnection || this.net.shy) return;
+    this.nextTry = 0; const sid = MpU.id(6), pc = this.make(sid);
+    try { await pc.setLocalDescription(await pc.createOffer()); await this.gathered(pc); if (this.pc !== pc) return; this.signal({ k: 'of', s: sid, d: pc.localDescription.sdp }); this.told = true; this.flushCand(); }
+    catch (e) { if (this.pc === pc) this.fail(); }
+  }
+  /* give it a moment to find its addresses so most of them go in the first message */
+  gathered(pc) { return new Promise((res) => { if (pc.iceGatheringState === 'complete') { res(); return; } const t = setTimeout(res, 500); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } }); }); }
+  async onSignal(m) {
+    if (!window.RTCPeerConnection || this.net.shy || typeof m.s !== 'string' || m.s.length > 12) return;
+    if (m.k === 'of' && typeof m.d === 'string') {
+      if (this.caller) return; /* the later joiner always calls the earlier one */
+      if (m.s === this.sid) return;
+      const pc = this.make(m.s), early = this.pend && this.pend.s === m.s ? this.pend.c : []; this.pend = null;
+      try { await pc.setRemoteDescription({ type: 'offer', sdp: m.d }); for (const c of early) this.cand(pc, c); await pc.setLocalDescription(await pc.createAnswer()); await this.gathered(pc); if (this.pc !== pc) return; this.signal({ k: 'an', s: m.s, d: pc.localDescription.sdp }); this.told = true; this.flushCand(); for (const c of this.early) this.cand(pc, c); this.early = []; }
+      catch (e) { if (this.pc === pc) this.fail(); }
+    } else if (m.k === 'an' && typeof m.d === 'string') {
+      const pc = this.pc; if (!pc || m.s !== this.sid || pc.signalingState !== 'have-local-offer') return;
+      try { await pc.setRemoteDescription({ type: 'answer', sdp: m.d }); for (const c of this.early) this.cand(pc, c); this.early = []; } catch (e) { if (this.pc === pc) this.fail(); }
+    } else if (m.k === 'ic' && Array.isArray(m.c)) {
+      const list = m.c.slice(0, 40), pc = this.pc;
+      if (!pc || m.s !== this.sid) { if (!this.caller) { if (!this.pend || this.pend.s !== m.s) this.pend = { s: m.s, c: [] }; if (this.pend.c.length < 80) this.pend.c.push(...list); } return; }
+      if (!pc.remoteDescription) { if (this.early.length < 80) this.early.push(...list); return; }
+      for (const c of list) this.cand(pc, c);
+    }
+  }
+  cand(pc, c) { if (!c || typeof c.c !== 'string') return; try { pc.addIceCandidate({ candidate: c.c, sdpMid: typeof c.m === 'string' ? c.m : null, sdpMLineIndex: typeof c.l === 'number' ? c.l : null }).catch(() => {}); } catch (e) { /* a candidate this browser doesn't like */ } }
+  data(d) {
+    if (typeof d !== 'string' || d.length > 60000) return;
+    const now = MpU.now(); this.lastRx = now; this.tok = Math.min(600, this.tok + (now - this.tokT) * 0.24 * (this.id === this.net.host ? Math.max(1, this.net.peers.size) : 1)); this.tokT = now; if (this.tok < 1) return; this.tok--;
+    let m; try { m = JSON.parse(d); } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (m.k === 'pi') { this.push({ k: 'po', t: m.t }); return; }
+    if (m.k === 'po') { if (typeof m.t === 'number') { const r = now - m.t; if (r >= 0 && r < 10000) this.rtt = this.rtt ? lerp(this.rtt, r, 0.3) : r; } return; }
+    this.net.got(this.id, m, 'direct');
+  }
+  push(m, quick, text) {
+    if (!this.open) return false; const ch = quick && this.u.readyState === 'open' ? this.u : this.r;
+    if (quick && ch.bufferedAmount > 60000) return true; /* falling behind: skip this one, another's coming */
+    try { ch.send(text || JSON.stringify(m)); return true; } catch (e) { return false; }
+  }
+  fail() { const was = this.open; this.drop(); this.tries++; this.nextTry = MpU.now() + [2000, 5000, 12000, 25000][Math.min(3, this.tries - 1)]; if (was) this.net.unlinked(this); }
+  drop() { const pc = this.pc; this.pc = null; this.open = false; if (pc) { pc.onicecandidate = pc.onconnectionstatechange = null; for (const c of [this.r, this.u]) c.onopen = c.onclose = c.onmessage = null; try { pc.close(); } catch (e) { /* closed */ } } }
+  tick(now) {
+    if (this.open) { if (now - (this.pingT || 0) > 2000) { this.pingT = now; this.push({ k: 'pi', t: Math.round(now) }); } if (now - this.lastRx > 9000) this.fail(); }
+    else if (this.pc) { if (now - this.t0 > 15000) this.fail(); }
+    else if (this.caller && this.nextTry && now > this.nextTry) this.call();
+  }
+}
+
+/* ---------- everybody in the room ---------- */
+const MpNet = {
+  air: null, me: '', peers: new Map(), host: '', shy: false, reach: new Set(), onMsg: null, onChange: null,
+  start(code, id, onMsg, onChange) { this.stop(); this.me = id; this.onMsg = onMsg; this.onChange = onChange || (() => {}); this.air = new MpAir(code, id, (f, m, via) => this.heard(f, m, via), () => this.onChange()); return this.air.ready; },
+  stop() { for (const p of this.peers.values()) p.drop(); this.peers.clear(); if (this.air) this.air.close(); this.air = null; this.host = ''; this.reach.clear(); },
+  /* the roster from the room: who's in, in joining order, and who the host reaches directly */
+  roster(list, host) {
+    this.host = host; const mine = list.findIndex((m) => m.i === this.me); this.reach = new Set(list.filter((m) => m.d).map((m) => m.i));
+    for (const [id, p] of this.peers) if (!list.some((m) => m.i === id)) { p.drop(); this.peers.delete(id); }
+    list.forEach((m, k) => { if (m.i !== this.me && !this.peers.has(m.i)) this.peers.set(m.i, new MpPeer(this, m.i, mine > k)); });
+  },
+  heard(f, m, via) {
+    if (m.k === 'of' || m.k === 'an' || m.k === 'ic') { const p = this.peers.get(f); if (p) p.onSignal(m); else if (this.held.length < 24) this.held.push([f, m, MpU.now()]); return; }
+    this.got(f, m, via);
+  },
+  held: [],
+  got(f, m, via) {
+    if (m.k === 'fw') { this.forward(f, m); return; }
+    if (m.k === 'fd') { if (f !== this.host || typeof m.f !== 'string' || m.f === this.me || !this.peers.has(m.f) || !m.m || typeof m.m !== 'object' || m.m.k === 'fw' || m.m.k === 'fd') return; this.onMsg(m.f, m.m, 'host'); return; }
+    this.onMsg(f, m, via);
+  },
+  /* the host passes things on between two players who can't reach each other */
+  forward(f, m) {
+    if (this.host !== this.me || !Array.isArray(m.t) || !m.m || typeof m.m !== 'object' || m.m.k === 'fw' || m.m.k === 'fd') return;
+    const text = JSON.stringify({ k: 'fd', f, m: m.m });
+    for (const id of m.t.slice(0, 8)) { if (id === this.me) this.onMsg(f, m.m, 'direct'); else { const p = this.peers.get(id); if (p && p.open) p.push(null, m.u === 1, text); } }
+  },
+  route(id) { const p = this.peers.get(id); if (p && p.open) return 'direct'; if (this.host !== this.me && id !== this.host) { const h = this.peers.get(this.host); if (h && h.open && this.reach.has(id)) return 'host'; } return 'broker'; },
+  /* to one player, a list, or everyone (null). quick: may be lost, the next one replaces it. slow: skip anyone on a broker */
+  send(to, m, quick, slow) {
+    if (!this.air) return; const ids = to === null ? [...this.peers.keys()] : Array.isArray(to) ? to : [to], text = JSON.stringify(m), H = [], B = [];
+    for (const id of ids) { if (id === this.me) continue; const w = this.route(id); if (w === 'direct') { if (!this.peers.get(id).push(null, quick, text)) B.push(id); } else if (w === 'host') H.push(id); else B.push(id); }
+    if (H.length) this.peers.get(this.host).push({ k: 'fw', t: H, u: quick ? 1 : 0, m }, quick);
+    if (B.length && !slow) this.air.send(B.length === 1 ? B[0] : B, m, quick);
+  },
+  onBroker() { for (const id of this.peers.keys()) if (this.route(id) === 'broker') return true; return false; },
+  linked(p) { this.onChange(p); }, unlinked(p) { this.onChange(p); },
+  tick() {
+    const now = MpU.now(); if (this.air) this.air.tick(now);
+    if (this.held.length) { const H = this.held; this.held = []; for (const h of H) { const p = this.peers.get(h[0]); if (p) p.onSignal(h[1]); else if (now - h[2] < 8000) this.held.push(h); } }
+    for (const p of [...this.peers.values()]) p.tick(now);
+  },
+};
+
+/* ---- gh/20_mp_room.js ---- */
+/* ================= Friends: rooms =================
+   The first player in is the host. The host keeps the room's facts (name, limit, lock, rules, who's in, scores) and
+   tells everyone; if the host goes, the player who has been there longest takes over and the room carries on. */
+const MP_COLS = ['#ff5a4a', '#3fa7ff', '#ffd23f', '#4fd06a', '#c77dff', '#ff8f2e', '#39d5c9', '#ff7ab8'];
+const MP_QUICK = ['Over here!', 'Follow me', 'Nice one', 'Sorry!', 'Need a hand', 'Run!', 'Get in the car', 'Brew?'];
+const MP_NO = {
+  old: 'Your friend’s game is a different version. Both of you refresh the page, then try again.',
+  locked: 'That room is locked. Ask the host to unlock it.', full: 'That room is full.', kicked: 'The host has removed you from that room.',
+};
+const MpRoom = {
+  st: 'off', /* off, joining, in */
+  code: '', room: null, chat: [], muted: new Set(), note: '', err: '', errCode: '', id: '', live: new Map(), heardAt: new Map(), bans: new Set(), unread: 0, sayT: [], want: null, t: 0, wins: null,
+  get on() { return this.st === 'in' && !!this.room; },
+  get hosting() { return this.on && this.room.h === this.id; },
+  get list() { return this.room ? this.room.ms : []; },
+  get others() { return this.list.filter((m) => m.i !== this.id); },
+  get mine() { return this.list.find((m) => m.i === this.id) || null; },
+  heard(id) { const p = MpNet.peers.get(id); return Math.max(this.heardAt.get(id) || 0, p && p.open ? p.lastRx : 0); },
+  who(id) { return this.list.find((m) => m.i === id) || null; },
+  col(m) { return MP_COLS[(m ? m.s : 0) & 7]; },
+  myName() { return MpU.name(PName.get()) || 'Gary'; },
+  link() { return location.origin === 'null' || location.protocol === 'file:' ? '' : location.href.split('#')[0].split('?')[0] + '#room=' + this.code; },
+  store(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem('abs-mp-' + k) || 'null'); if (v === null) sessionStorage.removeItem('abs-mp-' + k); else sessionStorage.setItem('abs-mp-' + k, JSON.stringify(v)); } catch (e) { /* private browsing: the room just isn't remembered over a refresh */ } return null; },
+  /* a name for this browser that only means anything inside this one room, so the host can keep someone out */
+  async badge() { let k = Store.get('mpk', null); if (typeof k !== 'string') { k = MpU.id(20); Store.set('mpk', k); } const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k + this.code))); return Array.from(h.slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join(''); },
+  supported() { return !!(window.WebSocket && window.crypto && crypto.subtle && window.TextEncoder); },
+
+  /* ---- getting in ---- */
+  async create(o) {
+    if (this.st !== 'off') this.leave(true);
+    if (!this.supported()) { this.fail('This browser can’t make a private connection. Open the game from its https address in an up-to-date browser.'); return; }
+    this.code = o.code || MpU.code(); this.id = MpU.id(); this.err = ''; this.errCode = ''; this.chat = []; this.live.clear(); this.heardAt.clear(); this.bans.clear(); this.muted.clear(); this.unread = 0;
+    const now = Date.now();
+    this.room = { e: 1, r: 1, n: MpU.name(o.name, 28) || `${this.myName()}’s room`, h: this.id, b: now, mx: MpU.num(Math.round(o.max), 2, MP_CFG.max, 4), lk: 0, pv: o.pvp ? 1 : 0, md: o.mode === 'ko' ? 'ko' : 'free', tg: MpU.num(Math.round(o.target), 3, 50, 10), jc: 1, ms: [{ i: this.id, n: this.myName(), s: 0, j: 1, k: 0, d: 1 }] };
+    this.st = 'in'; this.remember(); this.wire(); this.sys(`Room open. The code is ${this.code}.`); MpUI.sync(true);
+  },
+  async join(code) {
+    code = MpU.tidy(code); if (this.st !== 'off') this.leave(true);
+    if (!this.supported()) { this.fail('This browser can’t make a private connection. Open the game from its https address in an up-to-date browser.'); return; }
+    if (!MpU.okCode(code)) { this.fail(code.length < MP_CFG.codeLen ? `A code has ${MP_CFG.codeLen} letters and numbers.` : 'That isn’t a room code. They never use O, 0, Q, I, 1 or L.'); return; }
+    const old = this.store('seat'); this.code = code; this.id = old && old.c === code && typeof old.i === 'string' ? old.i : MpU.id(); this.err = ''; this.errCode = ''; this.room = null; this.chat = []; this.live.clear(); this.heardAt.clear(); this.muted.clear(); this.bans.clear(); this.unread = 0;
+    this.st = 'joining'; this.want = { t0: MpU.now(), up: 0, n: 0, next: 0, bd: '' }; this.note = 'Connecting…'; this.wire(); MpUI.sync(true);
+    const me = this.want, bd = await this.badge(); if (this.want === me) me.bd = bd;
+  },
+  wire() {
+    MpNet.shy = !!Settings.mpShy;
+    MpNet.start(this.code, this.id, (f, m, via) => { try { this.on1(f, m, via); } catch (e) { console.error('room', e); } }, (p) => this.netChange(p)).catch(() => this.fail('Couldn’t set up the encryption for that room.'));
+    if (this.room) MpNet.roster(this.room.ms, this.room.h);
+    clearInterval(this.timer); this.timer = setInterval(() => { try { this.tick(); } catch (e) { console.error('room', e); } }, 250);
+  },
+  fail(msg, code) { const c = this.code; this.close(); this.err = msg; this.errCode = code || ''; this.lastTry = c; MpUI.sync(true); },
+  close() { clearInterval(this.timer); this.timer = 0; MpNet.stop(); MpWorld.clear(); this.st = 'off'; this.room = null; this.want = null; this.note = ''; },
+  leave(quiet) {
+    if (this.st === 'off') return;
+    /* let the goodbye get out, on every line there is, before hanging up */
+    const air = MpNet.air, peers = [...MpNet.peers.values()];
+    if (this.on) { MpNet.send(null, { k: 'bye' }); if (air) air.send('*', { k: 'bye' }); }
+    MpNet.air = null; MpNet.peers.clear(); setTimeout(() => { for (const p of peers) p.drop(); if (air) air.close(); }, 700);
+    this.close(); this.store('seat', null); this.err = ''; this.setHash(false); if (!quiet) UI.toast('You’ve left the room.', 2); MpUI.sync(true);
+  },
+  remember() {
+    this.store('seat', { c: this.code, i: this.id }); this.setHash(true);
+    const L = (Store.get('mprooms', []) || []).filter((r) => r && r.c !== this.code); L.unshift({ c: this.code, n: this.room.n }); Store.set('mprooms', L.slice(0, 3));
+  },
+  setHash(on) { try { history.replaceState(null, '', location.pathname + location.search + (on ? '#room=' + this.code : '')); } catch (e) { /* not on a normal web address */ } },
+
+  /* ---- messages ---- */
+  on1(f, m, via) {
+    if (typeof m.k !== 'string') return; const now = MpU.now();
+    if (this.st === 'joining') {
+      if (m.k === 'ok' && m.r) { const R = this.cleanRoom(m.r); if (!R || R.h !== f || !R.ms.some((q) => q.i === this.id)) return; this.want = null; this.st = 'in'; this.room = R; this.note = ''; this.heardAt.set(f, now); MpNet.roster(R.ms, R.h); this.remember(); this.sys(`You’re in ${R.n}.`); this.tellMe(true); MpUI.sync(true); MpUI.joined(); }
+      else if (m.k === 'no' && MP_NO[m.w]) { if (m.w === 'kicked' || m.w === 'locked' || m.w === 'full' || m.w === 'old') this.fail(MP_NO[m.w]); }
+      return;
+    }
+    if (!this.on) return;
+    if (m.k === 'hi') { if (this.hosting) this.letIn(f, m); return; }
+    if (m.k === 'bt') { this.rival(f, m); return; }
+    if (!this.who(f)) return; /* everything else is for people in the room */
+    this.heardAt.set(f, now);
+    /* what the host says counts only on the host's own line, when there is one */
+    const hostly = f === this.room.h && !(via === 'broker' && MpNet.peers.get(f) && MpNet.peers.get(f).open);
+    switch (m.k) {
+      case 'rm': { const R = this.cleanRoom(m.r); if (R) this.takeRoom(f, R, hostly); break; }
+      case 'kk': if (hostly) this.fail(MP_NO.kicked); break;
+      case 'bye': this.gone(f, 'left'); break;
+      case 'me': this.setLive(f, m); break;
+      case 'ch': this.gotChat(f, m); break;
+      case 'ko': if (this.hosting) this.score(f, m); MpUI.koLine(f, m); break;
+      case 'wn': if (hostly && this.who(m.i)) MpUI.winner(this.who(m.i)); break;
+      default: MpWorld.got(f, m, via, hostly);
+    }
+  },
+  cleanRoom(r) {
+    if (!r || typeof r !== 'object' || !Array.isArray(r.ms) || r.ms.length < 1 || r.ms.length > MP_CFG.max || typeof r.h !== 'string') return null;
+    const ids = new Set(), ms = [];
+    for (const m of r.ms) { if (!m || typeof m.i !== 'string' || !/^[0-9a-v]{6,16}$/.test(m.i) || ids.has(m.i)) return null; ids.add(m.i); ms.push({ i: m.i, n: MpU.name(m.n) || 'Gary', s: MpU.num(m.s, 0, 7) | 0, j: MpU.num(m.j, 0, 1e6) | 0, k: MpU.num(m.k, 0, 999) | 0, d: m.d ? 1 : 0, a: m.a ? 1 : 0 }); }
+    if (!ids.has(r.h)) return null;
+    return { e: MpU.num(r.e, 0, 1e6) | 0, r: MpU.num(r.r, 0, 1e9) | 0, n: MpU.name(r.n, 28) || 'Room', h: r.h, b: MpU.num(r.b, 0, 1e14), mx: MpU.num(r.mx, 2, MP_CFG.max, 8) | 0, lk: r.lk ? 1 : 0, pv: r.pv ? 1 : 0, md: r.md === 'ko' ? 'ko' : 'free', tg: MpU.num(r.tg, 3, 50, 10) | 0, jc: MpU.num(r.jc, 0, 1e6) | 0, ms };
+  },
+  takeRoom(f, R, hostly) {
+    const C = this.room; if (R.h !== f) return;
+    /* a new host counts if it's a later takeover, or the same one and they were here first (two people can take over at once) */
+    if (R.h === C.h ? !(hostly && R.e >= C.e && (R.e > C.e || R.r >= C.r)) : !(R.e > C.e || (R.e === C.e && this.who(f).j < (this.who(C.h) || { j: 1e9 }).j))) return;
+    if (this.hosting && R.h !== this.id && !R.ms.some((m) => m.i === this.id)) { this.rejoin(); return; }
+    this.setRoom(R);
+    if (!R.ms.some((m) => m.i === this.id)) this.rejoin(); /* we dropped out of touch and lost our seat: ask for it back */
+  },
+  setRoom(R) {
+    const was = this.room, had = new Map(was.ms.map((m) => [m.i, m])); this.room = R;
+    for (const m of R.ms) if (!had.has(m.i) && m.i !== this.id) { this.heardAt.set(m.i, MpU.now()); this.sys(`${m.n} joined.`, m); MpUI.ding(true); }
+    for (const m of was.ms) if (!R.ms.some((q) => q.i === m.i) && m.i !== this.id) { this.sys(`${m.n} left.`, m); this.live.delete(m.i); this.heardAt.delete(m.i); MpWorld.dropPlayer(m.i); MpUI.ding(false); }
+    if (was.h !== R.h) { const h = this.who(R.h); this.sys(R.h === this.id ? 'You’re the host now.' : `${h ? h.n : 'Someone'} is the host now.`, h); }
+    if (was.pv !== R.pv) this.sys(R.pv ? 'Players can hurt each other now.' : 'Players can’t hurt each other now.');
+    if (was.md !== R.md) this.sys(R.md === 'ko' ? `Knockouts: first to ${R.tg}.` : 'Free roam.');
+    MpNet.roster(R.ms, R.h); MpUI.sync();
+  },
+  rejoin() { if (this.st !== 'in') return; const c = this.code; this.store('seat', { c, i: this.id }); MpNet.stop(); MpWorld.clear(); clearInterval(this.timer); this.st = 'off'; this.room = null; this.join(c); },
+  /* ---- the host's side ---- */
+  push(to) { if (!this.hosting) return; if (to === undefined) this.room.r++; for (const m of this.room.ms) { const p = MpNet.peers.get(m.i); m.d = m.i === this.id || (p && p.open) ? 1 : 0; } MpNet.roster(this.room.ms, this.room.h); MpNet.send(to === undefined ? null : to, { k: 'rm', r: this.pub() }); if (to === undefined) MpUI.sync(); },
+  letIn(f, m) {
+    if (!/^[0-9a-v]{6,16}$/.test(f)) return; const R = this.room, say = (w) => MpNet.air.send(f, { k: 'no', w });
+    if (m.v !== MP_CFG.proto) { say('old'); return; }
+    const bd = typeof m.b === 'string' ? m.b.slice(0, 24) : ''; if (bd && this.bans.has(bd)) { say('kicked'); return; }
+    let q = this.who(f), fresh = false;
+    if (!q) {
+      if (R.lk) { say('locked'); return; } if (R.ms.length >= R.mx) { say('full'); return; }
+      const used = new Set(R.ms.map((x) => x.s)); let s = 0; while (used.has(s)) s++;
+      let n = MpU.name(m.n) || 'Gary'; const base = n.slice(0, 15); for (let k = 2; R.ms.some((x) => x.n.toLowerCase() === n.toLowerCase()); k++) n = `${base} ${k}`;
+      q = { i: f, n, s, j: ++R.jc, k: 0, d: 0 }; R.ms.push(q); fresh = true;
+    }
+    q.a = 0; q.bd = bd; this.heardAt.set(f, MpU.now());
+    if (fresh) { this.sys(`${q.n} joined.`, q); MpUI.ding(true); R.r++; }
+    const pub = this.pub(); MpNet.roster(R.ms, R.h); MpNet.air.send(f, { k: 'ok', r: pub });
+    if (fresh) { MpNet.send(R.ms.filter((x) => x.i !== f && x.i !== this.id).map((x) => x.i), { k: 'rm', r: pub }); MpUI.sync(); }
+  },
+  pub() { return Object.assign({}, this.room, { ms: this.room.ms.map((m) => ({ i: m.i, n: m.n, s: m.s, j: m.j, k: m.k, d: m.d, a: m.a })) }); },
+  set(o) { if (!this.hosting) return; const R = this.room; if (o.n !== undefined) R.n = MpU.name(o.n, 28) || R.n; if (o.mx !== undefined) R.mx = clamp(o.mx | 0, Math.max(2, R.ms.length), MP_CFG.max); if (o.lk !== undefined) R.lk = o.lk ? 1 : 0;
+    if (o.pv !== undefined && (o.pv ? 1 : 0) !== R.pv) { R.pv = o.pv ? 1 : 0; this.sys(R.pv ? 'Players can hurt each other now.' : 'Players can’t hurt each other now.'); }
+    if (o.tg !== undefined) R.tg = clamp(o.tg | 0, 3, 50);
+    if (o.md !== undefined && o.md !== R.md) { R.md = o.md === 'ko' ? 'ko' : 'free'; if (R.md === 'ko') R.pv = 1; for (const m of R.ms) m.k = 0; this.sys(R.md === 'ko' ? `Knockouts: first to ${R.tg}.` : 'Free roam.'); }
+    this.push(); },
+  kick(id) { const m = this.who(id); if (!this.hosting || !m || id === this.id) return; if (m.bd) this.bans.add(m.bd); MpNet.send(id, { k: 'kk' }); this.gone(id, 'was removed'); },
+  score(f, m) {
+    const R = this.room, k = typeof m.b === 'string' ? this.who(m.b) : null; if (R.md !== 'ko' || !k || m.b === f || this.wins) return;
+    k.k++; this.push();
+    if (k.k >= R.tg) { this.wins = MpU.now() + 9000; MpNet.send(null, { k: 'wn', i: k.i }); MpUI.winner(k); }
+  },
+  gone(id, why) {
+    const m = this.who(id); if (!m) return;
+    if (this.hosting) { this.room.ms = this.room.ms.filter((x) => x.i !== id); this.sys(`${m.n} ${why}.`, m); MpUI.ding(false); this.live.delete(id); this.heardAt.delete(id); MpWorld.dropPlayer(id); this.push(); }
+    else if (id === this.room.h) this.takeOver(id);
+  },
+  /* the host has gone: whoever has been here longest (and is still about) takes over */
+  takeOver(old) {
+    const now = MpU.now(), next = this.list.filter((m) => m.i !== old && (m.i === this.id || now - this.heard(m.i) < 9000)).sort((a, b) => a.j - b.j)[0];
+    if (!next || next.i !== this.id) return;
+    const R = this.pub(), away = this.isAway(old), o = this.who(old); R.e++; R.r = 1; R.h = this.id; R.ms = R.ms.filter((m) => m.i !== old || away); this.room = R; this.wins = null; this.bans = new Set();
+    if (!away) { this.sys(`${o ? o.n : 'The host'} left.`, o); this.live.delete(old); this.heardAt.delete(old); MpWorld.dropPlayer(old); }
+    this.sys('You’re the host now.', this.mine); this.push();
+  },
+  /* two rooms ended up open on one code (say, both opened it at once): the older one stands, the other joins it */
+  rival(f, m) {
+    if (typeof m.h !== 'string' || m.h !== f || f === this.room.h) return; const b = MpU.num(m.b, 0, 1e14, 1e14), C = this.room;
+    if (this.who(f)) { if (MpU.num(m.e, 0, 1e6) > C.e) this.rejoin(); return; } /* we were asleep and someone took over */
+    if (b < C.b || (b === C.b && f < C.h)) this.rejoin();
+  },
+
+  /* ---- who's doing what ---- */
+  isAway(id) { const m = this.who(id), L = this.live.get(id); return !!((m && m.a) || (L && L.st === 'away')); },
+  setLive(f, m) {
+    const L = { st: ['menu', 'town', 'away', 'busy'].includes(m.s) ? m.s : 'menu', ar: MpU.name(m.a, 40), look: MpWorld.cleanLook(m.l), w: MpU.num(m.w, 0, 6) | 0, shut: m.q === 1 }; this.live.set(f, L);
+    if (this.hosting) { const q = this.who(f), n = MpU.name(m.n) || q.n, a = L.st === 'away' ? 1 : 0; if (q.a !== a || (n !== q.n && !this.list.some((x) => x !== q && x.n.toLowerCase() === n.toLowerCase()))) { if (!this.list.some((x) => x !== q && x.n.toLowerCase() === n.toLowerCase())) q.n = n; q.a = a; this.push(); } }
+    MpUI.sync();
+  },
+  meNow() {
+    const g = Game, p = g.player; let s = 'menu', a = '';
+    if (document.hidden || this.shut) s = 'away';
+    else if (MpWorld.here()) { s = 'town'; a = g.districtName || ''; }
+    else if (g.mode !== 'menu') { s = 'busy'; a = Abroad.on ? (Abroad.placeName || (Abroad.country && Abroad.country.name) || 'Abroad') : Piano.on ? 'At the piano' : AILab.on ? 'In the AI Lab' : Duel.on ? 'In a duel' : ''; }
+    return { k: 'me', n: this.myName(), s, a, q: this.shut ? 1 : 0, w: p ? g.wanted : 0, l: p && s !== 'menu' ? MpWorld.myLook() : undefined };
+  },
+  tellMe(force) { if (!this.on) return; const m = this.meNow(), t = JSON.stringify(m), now = MpU.now(); if (!force && t === this.toldMe && now - (this.toldT || 0) < 20000) return; this.toldMe = t; this.toldT = now; MpNet.send(null, m); if (this.hosting) { const q = this.mine; if (q.n !== m.n && !this.others.some((x) => x.n.toLowerCase() === m.n.toLowerCase())) { q.n = m.n; this.push(); } } },
+  netChange(p) { if (p && p.open) { this.toldMe = ''; if (this.on) { MpNet.send(p.id, this.meNow()); MpWorld.greet(p.id); if (this.hosting) this.push(); } } else if (p && this.hosting) this.push(); MpUI.sync(); },
+  tick() {
+    const now = MpU.now(), slept = this.lastTick && now - this.lastTick > 4000; this.lastTick = now; MpNet.tick();
+    if (slept) { for (const m of this.list) this.heardAt.set(m.i, now); this.toldMe = ''; } /* the phone was locked or the tab was in the background: nobody else went quiet, we did */
+    if (this.st === 'joining') { this.knock(now); return; }
+    if (!this.on) return;
+    if (now - this.t < 1000) return; this.t = now;
+    this.tellMe();
+    if (this.wins && now > this.wins) { this.wins = null; if (this.hosting) { for (const m of this.list) m.k = 0; this.push(); } }
+    /* something for everyone to hear at least every couple of seconds, over whatever line there is */
+    if (now - (this.beatT || 0) > 2500) { this.beatT = now; const slow = this.others.filter((m) => MpNet.route(m.i) !== 'direct').map((m) => m.i); if (slow.length) MpNet.send(slow, { k: 'hb' }); }
+    if (this.hosting) {
+      if (now - (this.callT || 0) > 8000) { this.callT = now; if (MpNet.air) MpNet.air.send('*', { k: 'bt', h: this.id, b: this.room.b, e: this.room.e }); }
+      if (now - (this.pushT || 0) > 6000 && this.others.length) { this.pushT = now; this.push(this.others.map((m) => m.i)); }
+      for (const m of this.others) { if (now - this.heard(m.i) > (!this.isAway(m.i) ? 14000 : (this.live.get(m.i) || {}).shut ? 40000 : 150000)) this.gone(m.i, 'lost the connection'); }
+    } else {
+      const h = this.room.h, t = this.heard(h);
+      if (now - t > (this.isAway(h) ? 5000 : 11000)) this.takeOver(h);
+      if (now - t > 30000 && MpNet.air && MpNet.air.up) this.rejoin();
+    }
+    MpUI.tickList();
+  },
+  knock(now) {
+    const W = this.want, A = MpNet.air; if (!W || !A) return;
+    if (!A.up) { if (A.failed && now - W.t0 > 6000 || now - W.t0 > 20000) this.fail('Couldn’t reach any of the free servers that introduce players. Check your internet, or try another network: some school, work and hotel ones block them.', 'net'); return; }
+    if (!W.up) { W.up = now; this.note = 'Looking for the room…'; MpUI.sync(); }
+    if (!W.bd) return;
+    if (now > W.next && W.n < 8) { W.next = now + 900 + W.n * 350; W.n++; A.send('*', { k: 'hi', n: this.myName(), v: MP_CFG.proto, b: W.bd }); }
+    if (now - W.up > 13000) this.fail(`Nobody’s in room ${this.code} at the moment.`, 'empty');
+  },
+
+  /* ---- chat ---- */
+  sys(t, m) { this.addChat({ sys: true, t, c: m ? this.col(m) : '' }); },
+  addChat(o) { o.at = MpU.now(); this.chat.push(o); if (this.chat.length > 80) this.chat.shift(); MpUI.chatLine(o); },
+  say(text) {
+    const t = MpU.name(text, 140); if (!t || !this.on) return false; const now = MpU.now(); this.sayT = this.sayT.filter((x) => now - x < 6000);
+    if (this.sayT.length >= 5) { UI.toast('Steady on. Give it a few seconds.', 1.6); return false; }
+    this.sayT.push(now); MpNet.send(null, { k: 'ch', x: t }); this.addChat({ n: this.myName(), c: this.col(this.mine), t, me: true }); if (Game.player && !Game.player.inCar && MpWorld.here()) FX.bubble(Game.player, t, 2 + t.length * 0.04); return true;
+  },
+  gotChat(f, m) {
+    const w = this.who(f), t = MpU.name(m.x, 140), now = MpU.now(); if (!t || this.muted.has(f)) return;
+    w.ct = (w.ct || []).filter((x) => now - x < 6000); if (w.ct.length >= 7) return; w.ct.push(now);
+    this.addChat({ n: w.n, c: this.col(w), t }); MpWorld.bubble(f, t); MpUI.blip();
+  },
+};
+
+/* ---- gh/30_mp_world.js ---- */
+/* ================= Friends: one town =================
+   Everything that moves belongs to one player: you, the people and cars your game made, and whatever you drive. Your game
+   works those out and sends where they are; everyone else's game shows a stand-in ("pup") that follows along a tenth of
+   a second behind. A hit is worked out by whoever swung, then sent to the owner of whoever was hit, who decides what it
+   does. Being run over is worked out by whoever is about to be flattened, so what you dodge on your screen misses you. */
+const MP_W = Object.keys(WEAPONS), MP_WI = new Map(MP_W.map((k, i) => [WEAPONS[k], i]));
+const MP_PARTS = ['torso', 'head', 'armR', 'armL', 'legR', 'legL'], MP_TYPES = ['blunt', 'cut', 'stab', 'bullet'];
+const MP_CAUSE = ['', 'shot', 'boom', 'car', 'milk', 'stomp', 'burn', 'fire'];
+const MP_SEV = ['armR', 'armL', 'legR', 'legL', 'head'];
+const MP_RANGE = { npc: 7500, car: 16000, near: 22000 };
+const mpR = Math.round;
+const MpWorld = {
+  pl: new Map(), npc: new Map(), cars: new Map(), fly: new Map(), items: new Map(), was: false, bg: false, prot: 0, asked: new Map(), tp: 0, tc: 0, tn: 0, tick: 0, envT: 0, all: [], stepT: 0, quiet: false,
+  /* standing in Muddleton, where the others can see you */
+  here() { const g = Game; return !!(g.player && !Abroad.on && !Duel.on && !AILab.on && !Piano.on && !CasinoSolo.on && !['menu', 'loading', 'duel', 'ending'].includes(g.mode)); },
+  company() { return MpRoom.on && this.pl.size > 0 && this.here(); },
+  focus() { const p = Game.player; return p.inCar || p; },
+  /* friends in town, with where they were last seen */
+  friends() { const out = []; for (const P of this.pl.values()) if (P.last) out.push(P); return out; },
+  crowd(r) { if (!MpRoom.on || !Game.player) return 1; const c = this.focus(); let n = 1; for (const P of this.pl.values()) if (P.last && len2(P.last[1] - c.x, P.last[2] - c.y) < r) n++; return n; },
+  nearFriend(x, y, r) { for (const P of this.pl.values()) if (P.last && Math.abs(P.last[1] - x) < r && Math.abs(P.last[2] - y) < r) return true; return false; },
+
+  /* ---- looks: only plain colours, words and numbers get through ---- */
+  myLook() { const p = Game.player; return p ? { st: p.style, sc: p.sc, ft: p.fat, vo: Math.round(p.voice) } : undefined; },
+  cleanStyle(s) {
+    const o = {}; if (!s || typeof s !== 'object') return o; let n = 0;
+    for (const k of Object.keys(s)) { if (++n > 40 || !/^[a-zA-Z0-9_]{1,16}$/.test(k) || k === '__proto__' || k === 'constructor' || k === 'prototype') continue; const v = s[k]; if (typeof v === 'boolean' || v === null) o[k] = v; else if (typeof v === 'number' && Number.isFinite(v)) o[k] = clamp(v, -1e8, 1e8); else if (typeof v === 'string' && /^(#[0-9a-fA-F]{3,8}|[a-zA-Z_ -]{1,20})$/.test(v)) o[k] = v; }
+    return o;
+  },
+  cleanLook(l) { if (!l || typeof l !== 'object') return null; return { st: this.cleanStyle(l.st), sc: MpU.num(l.sc, 0.6, 1.8, 1), ft: MpU.num(l.ft, 0, 1.2, 0), vo: MpU.num(l.vo, 60, 400, 185) }; },
+  /* everyone starts out as the same gladiator, so the default outfit takes your room colour */
+  dress(P) {
+    const m = MpRoom.who(P.id), L = MpRoom.live.get(P.id), l = L && L.look, st = Object.assign({}, l ? l.st : GARY_STYLE), c = MpRoom.col(m);
+    if (!st.torso || st.torso === GARY_STYLE.torso) { st.torso = c; if (st.hat === 'helmet') st.crest = c; }
+    P.f.style = st; P.f._look = undefined; P.f.sc = l ? l.sc : 1; P.f.fat = l ? l.ft : 0; if (l) P.f.voice = l.vo; P.f.name = m ? m.n : 'Friend'; P.lookKey = this.lookKey(P);
+  },
+  lookKey(P) { const m = MpRoom.who(P.id), L = MpRoom.live.get(P.id); return JSON.stringify([m && m.n, m && m.s, L && L.look]); },
+
+  /* ================= stand-ins ================= */
+  makePup(o, owner, id) {
+    const f = new Fighter(o); f.mpo = owner; f.mpi = id; f.brain = null; f.kickHit = f.shoveHit = true; f.age = 0; f.weapon = o.w || null;
+    f.useStam = f.dropWeapon = f.die = f.tryPickup = f.throwWeapon = f.taunt = () => {};
+    f.takeHit = (h) => this.pupHit(f, h); f.knockDown = (vx, vy) => this.pupDown(f, vx, vy); f.sever = (part, h) => this.pupSever(f, part, h);
+    return f;
+  },
+  /* someone in this game hit a stand-in: show it, and tell its owner */
+  pupHit(f, o) {
+    const A = o.from; if (o.cause === 'car') { f.mpCar = this.stepT; return; } /* its owner sees the car coming and works that out */
+    if (A && A.mpo) return; /* not our attacker, so not ours to report */
+    f.flinch.vx += o.dx * 60; f.flinch.vy += o.dy * 60; f.t.hurt = 0; f.t.flash = 0.12;
+    if (f.state === 'dead') { if (f.R) f.wake(o.dx * o.imp * 0.1, o.dy * o.imp * 0.1, 50); return; }
+    if (f.mpP && A && A.isPlayer && !MpRoom.room.pv) { if (!(this.nope > MpU.now())) { this.nope = MpU.now() + 5000; UI.toast('Players can’t hurt each other in this room.', 2); } return; }
+    if (f.mpP && f.mpProt) return;
+    if (!(f.t.voice > 0)) { f.t.voice = 0.6; if (nearCam(f.x, f.y, 2500)) sfx('voHurt', { pitch: f.voice, gap: 0.08, vol: 0.7 }); }
+    const kick = !o.weapon && A && A.t && A.t.kick > 0 && o.type === 'blunt' && !o.cause;
+    MpNet.send(f.mpo, { k: 'h', i: f.mpi, b: A ? (A.isPlayer ? 0 : A.id) : -1, d: mpR(o.dmg * 10) / 10, y: Math.max(0, MP_TYPES.indexOf(o.type)), p: Math.max(0, MP_PARTS.indexOf(o.part)), g: o.seg | 0, t: mpR((o.t || 0) * 100), w: o.weapon ? MP_WI.get(o.weapon) ?? -1 : -1, x: [mpR(o.x - f.x), mpR(o.y - f.y), mpR(o.z - f.bz)], v: [mpR(o.dx * 100), mpR(o.dy * 100), mpR((o.dz || 0) * 100)], s: mpR(o.speed || 0), m: mpR(o.imp || 0), c: Math.max(0, MP_CAUSE.indexOf(o.cause || '')), q: kick ? mpR(30 * A.mods.kick) : 0 });
+  },
+  pupDown(f, vx, vy) { if (f.mpCar >= this.stepT - 1 || !f.upright || (f.mpP && !MpRoom.room.pv)) return; if (this.quiet) return; MpNet.send(f.mpo, { k: 'kd', i: f.mpi, x: mpR(vx), y: mpR(vy) }); },
+  pupSever(f, part, o) { if (f.mpP || (o && o.from && o.from.mpo)) return; const k = MP_SEV.indexOf(part); if (k >= 0) MpNet.send(f.mpo, { k: 'sv', i: f.mpi, p: k, x: mpR(((o && o.dx) || 0) * 100), y: mpR(((o && o.dy) || 0) * 100) }); },
+
+  /* ---- where a stand-in is right now, from the last few updates ---- */
+  sample(E, T) {
+    const B = E.buf; if (!B.length) return null; let i = B.length - 1; while (i > 0 && B[i][0] > T) i--;
+    const a = B[i], b = B[i + 1]; if (!b) { E.over = clamp((T - a[0]) / 1000, 0, 0.25); return [a[1], a[1], 0]; }
+    E.over = 0; return [a[1], b[1], clamp((T - a[0]) / Math.max(1, b[0] - a[0]), 0, 1)];
+  },
+  put(E, t, a) { const B = E.buf; E.seen = MpU.now(); if (B.length && t <= B[B.length - 1][0]) return; B.push([t, a]); if (B.length > 14) B.shift(); },
+  clock(P, t) { /* line up their clock with ours: the quickest message sets the offset */
+    const now = MpU.now(), d = now - t; if (P.off === undefined || Math.abs(d - P.off) > 6000) { P.off = d; P.jit = 0; P.gap = 60; P.t = t; for (const M of [this.npc, this.cars, this.fly]) for (const E of M.values()) if (E.owner === P.id) E.buf = []; if (P.buf) P.buf = []; }
+    if (d < P.off) P.off = d; else P.off += Math.min(d - P.off, 2) * 0.01;
+    P.jit = lerp(P.jit, d - P.off, 0.08);
+  },
+  delay(P) { return clamp(P.gap * 1.15 + P.jit * 2 + 15, 70, 420); },
+
+  /* ---- a person: [t0]=x y gz bz face pitch vx vy state flags hp maxhp weapon shield kick taunt sev crip ... hands ---- */
+  bodyBits(f) {
+    let g = 0; if (f.blocking) g |= 1; if (f.grip) g |= 2; if (f.half) g |= 4; if (f.sprint) g |= 8; if (f.swim) g |= 16; if (f.cower) g |= 32; if (f.weaponArm === 1) g |= 64; if (f.wguard) g |= 128; if (f.blood > 0.4) g |= 256; if (f.brain && f.brain.mode === 'fight') g |= 512; if (f.isPlayer && (this.bg || this.prot > 0)) g |= 1024; return g;
+  },
+  packBody(f, hands) {
+    const dn = f.state === 'down' || f.state === 'dead', k = J_PELV * 3, x = dn ? f.J[k] : f.x, y = dn ? f.J[k + 1] : f.y;
+    let sev = 0, cr = 0; MP_SEV.forEach((p, i) => { if (f.sev[p]) sev |= 1 << i; }); if (f.crip.legR) cr |= 1; if (f.crip.legL) cr |= 2;
+    const a = [mpR(x), mpR(y), mpR(f.gz), mpR(f.bz), mpR(f.face * 1000), mpR(f.pitch * 1000), mpR(f.vx), mpR(f.vy), dn ? (f.state === 'dead' ? 3 : 2) : f.state === 'up' ? 1 : 0, this.bodyBits(f), Math.ceil(f.hp), mpR(f.maxHp), f.weapon ? MP_WI.get(f.weapon) ?? -1 : -1, f.shield === 'riot' ? 2 : f.shield ? 1 : 0, mpR(Math.max(0, f.t.kick) * 100), mpR(Math.max(0, f.t.taunt) * 100), sev, cr];
+    if (hands && !dn) { const c = Math.cos(f.face), s = Math.sin(f.face); for (const q of [f.hand, f.off, f.tip]) { const dx = q.x - f.x, dy = q.y - f.y; a.push(mpR(dx * c + dy * s), mpR(-dx * s + dy * c), mpR(q.z - f.bz)); } }
+    return a;
+  },
+  okBody(a) { if (!Array.isArray(a) || (a.length !== 18 && a.length !== 27)) return false; for (const v of a) if (typeof v !== 'number' || !Number.isFinite(v) || Math.abs(v) > 2e6) return false; return true; },
+  lerpHands(f, A, B, k, snap) {
+    const c = Math.cos(f.face), s = Math.sin(f.face); let n = 18;
+    for (const q of [f.hand, f.off, f.tip]) { const lx = lerp(A[n], B[n], k), ly = lerp(A[n + 1], B[n + 1], k), lz = lerp(A[n + 2], B[n + 2], k); n += 3; const x = f.x + lx * c - ly * s, y = f.y + lx * s + ly * c, z = f.bz + lz; if (snap) setP(q, x, y, z); else { q.px = q.x; q.py = q.y; q.pz = q.z; q.x = x; q.y = y; q.z = z; } }
+  },
+  moveBody(E, h, T) {
+    const f = E.f, S = this.sample(E, T); if (!S) return; const [A, B, k] = S; f.tAll += h; f.age = 0; f.poise = 100; f.stam = 100; f.Jp.set(f.J);
+    for (const q of ['kick', 'taunt', 'hurt', 'flash', 'voice']) if (q === 'hurt') f.t.hurt += h; else f.t[q] = Math.max(0, f.t[q] - h);
+    for (const q in f.hitCD) { f.hitCD[q] -= h; if (f.hitCD[q] <= 0) delete f.hitCD[q]; }
+    if (f.t.dazed > 0) { MpNet.send(f.mpo, { k: 'dz', i: f.mpi, t: mpR(f.t.dazed * 100) }); f.t.dazed = 0; }
+    const L = k > 0.5 ? B : A, over = E.over || 0, st = L[8], g = L[9];
+    f.maxHp = Math.max(1, L[11]); f.hp = clamp(L[10], 0, f.maxHp); f.mpHostile = !!(g & 512); f.mpProt = !!(g & 1024); f.blood = g & 256 ? 0.7 : 0;
+    const W = L[12] >= 0 && L[12] < MP_W.length ? WEAPONS[MP_W[L[12]]] : null; f.weapon = W; f.shield = L[13] === 2 ? 'riot' : L[13] === 1 ? 'lid' : false;
+    f.crip.legR = !!(L[17] & 1); f.crip.legL = !!(L[17] & 2);
+    const x = lerp(A[0], B[0], k) + A[6] * over * (S[0] === S[1] ? 1 : 0), y = lerp(A[1], B[1], k) + A[7] * over * (S[0] === S[1] ? 1 : 0);
+    for (let i = 0; i < 5; i++) if ((L[16] >> i & 1) && !f.sev[MP_SEV[i]]) { this.quiet = true; try { Fighter.prototype.sever.call(f, MP_SEV[i], {}); } catch (e) { f.sev[MP_SEV[i]] = true; } this.quiet = false; }
+    const jump = Math.abs(x - f.x) > 420 || Math.abs(y - f.y) > 420;
+    if (st === 2 || st === 3) {
+      if (f.upright) { f.vx = A[6]; f.vy = A[7]; f.state = st === 3 ? 'dead' : 'down'; f.t.down = 0; f.settled = 0; if (jump || !E.live) { f.x = x; f.y = y; f.gz = f.bz = A[2]; f.vx = f.vy = 0; f.initPose(); } f.startRagdoll(f.vx * 0.8, f.vy * 0.8, 40); if (nearCam(f.x, f.y, 2500)) sfx('hitPunch', { vol: 0.5, rate: 0.6 }); if (st === 3 && Settings.gore > 0) FX.pool(f.J[J_PELV * 3], f.J[J_PELV * 3 + 1], 36 * f.sc); }
+      f.state = st === 3 ? 'dead' : 'down'; const p = J_PELV * 3, dx = x - f.J[p], dy = y - f.J[p + 1];
+      if (f.R) { /* keep the fall roughly where it really is */ const pull = Math.abs(dx) + Math.abs(dy) > 600 ? 1 : Math.abs(dx) + Math.abs(dy) > 40 ? h * 3 : 0; if (pull) for (let i = 0; i < NJ; i++) { f.J[i * 3] += dx * pull; f.J[i * 3 + 1] += dy * pull; f.R[i * 3] += dx * pull; f.R[i * 3 + 1] += dy * pull; } if (f.settled < 1.5) f.ragStep(h); }
+      f.x = f.J[p]; f.y = f.J[p + 1]; E.live = true; return;
+    }
+    if (f.state === 'down' || f.state === 'dead') { if (st === 1 && f.R) { f.state = 'up'; f.t.up = 0; f.ragPose = Float64Array.from(f.J); f.R = null; } else { f.state = 'alive'; f.R = null; f.ragPose = null; } E.live = false; f.sev = { armR: false, armL: false, legR: false, legL: false, head: false }; f.cut = {}; f.stumps = []; }
+    if (f.state === 'up') { f.t.up += h / 0.55; if (f.t.up >= 1) { f.state = 'alive'; f.ragPose = null; f.t.up = 0; } }
+    f.weaponArm = g & 64 ? 1 : 0; f.blocking = !!(g & 1); f.grip = !!(g & 2); f.half = !!(g & 4); f.sprint = !!(g & 8); f.swim = !!(g & 16); f.cower = !!(g & 32); f.wguard = !!(g & 128); f.guardT = f.wguard ? (f.guardT || 0) + h : 0;
+    if (L[14] > 0 && f.t.kick <= 0 && !E.kicked) { f.t.kick = L[14] / 100; E.kicked = true; f.feet[0].step = false; } else if (L[14] <= 0) E.kicked = false; if (L[15] > 0) f.t.taunt = L[15] / 100;
+    f.vx = lerp(A[6], B[6], k); f.vy = lerp(A[7], B[7], k); f.face = angNorm(A[4] / 1000 + angDiff(B[4] / 1000, A[4] / 1000) * k); f.pitch = lerp(A[5], B[5], k) / 1000;
+    f.x = x; f.y = y; f.gz = lerp(A[2], B[2], k); f.bz = lerp(A[3], B[3], k);
+    if (jump || !E.live) { const hv = A.length === 27 && B.length === 27; f.initPose(); if (hv) this.lerpHands(f, A, B, k, true); E.live = true; f.computeBody(); return; }
+    f.flinch.x *= 0.9; f.flinch.y *= 0.9; f.flinch.z *= 0.9; f.flinch.vx *= 0.8; f.flinch.vy *= 0.8; f.flinch.x += f.flinch.vx * h; f.flinch.y += f.flinch.vy * h;
+    f.stepFeet(h); f.computeBody();
+  },
+  moveArms(E, h, T) {
+    const f = E.f; if (!f.upright) return; const S = this.sample(E, T); if (!S) return; const [A, B, k] = S;
+    if (A.length === 27 && B.length === 27) { this.lerpHands(f, A, B, k, false); f.tipSpeed = f.weapon ? len3(f.tip.x - f.tip.px, f.tip.y - f.tip.py, f.tip.z - f.tip.pz) / h : 0; }
+    else { const lod = f.lod; f.lod = 1; f.cmd = IDLE_CMD; f.armStep(h); f.lod = lod; }
+  },
+
+  /* ================= receiving ================= */
+  got(f, m, via, hostly) {
+    switch (m.k) {
+      case 'p': this.onPlayer(f, m); break;
+      case 'n': case 'c': this.onThings(f, m); break;
+      case 'x': this.dropPlayer(f); break;
+      case 'n?': case 'c?': this.describe(f, m); break;
+      case 'n+': case 'c+': this.onDesc(f, m); break;
+      case 'h': case 'kd': case 'sv': case 'sh': case 'bk': case 'dz': this.onHurt(f, m); break;
+      case 'kl': this.onKill(f, m); break;
+      case 'cd': this.onCarHurt(f, m); break;
+      case 'ci': this.onCarBang(f, m); break;
+      case 'cq': this.onClaim(f, m); break;
+      case 'cy': case 'cn': this.onClaimed(f, m); break;
+      case 'g': this.onShot(f, m); break;
+      case 'ex': this.onBoom(f, m); break;
+      case 'bb': { const P = this.pl.get(f), t = MpU.name(m.x, 90); if (!t || !P || MpRoom.muted.has(f)) break; const E = m.i ? this.npc.get(f + ':' + m.i) : P; if (E && E.f && !E.f.inCar) this.say(E.f, t); break; }
+      case 'i+': this.onItems(f, m); break;
+      case 'i-': if (typeof m.i === 'string') { const it = this.items.get(m.i); if (it) { this.items.delete(m.i); const j = Items.list.indexOf(it); if (j >= 0) Items.list.splice(j, 1); } } break;
+      case 'ev': this.onEnv(f, m); break;
+      default:
+    }
+  },
+  say(f, t) { this.quiet = true; try { FX.bubble(f, t, 1.6 + t.length * 0.045); } finally { this.quiet = false; } },
+  bubble(id, t) { const P = this.pl.get(id); if (P && P.f && !P.f.inCar && this.here()) this.say(P.f, t); },
+  player(f) { let P = this.pl.get(f); if (!P) { this.pl.set(f, P = { id: f, owner: f, f: null, buf: [], jit: 0, gap: 60, last: null, seen: 0 }); if (MpRoom.on && this.here()) this.shareItems(f); } return P; },
+  onPlayer(f, m) {
+    if (!this.okBody(m.a) || typeof m.t !== 'number') return; const P = this.player(f), now = MpU.now(); this.clock(P, m.t);
+    if (P.pt !== undefined && m.t > P.pt) P.gap = lerp(P.gap, clamp(m.t - P.pt, 20, 400), 0.1); P.pt = m.t;
+    P.car = typeof m.c === 'string' && /^[0-9a-v]{6,16}:\d{1,9}$/.test(m.c) ? m.c : null; P.seat = MpU.num(m.s, 0, 9) | 0; P.last = [m.t, m.a[0], m.a[1]]; P.want = MpU.num(m.w, 0, 6) | 0; this.put(P, m.t, m.a); P.seen = now;
+  },
+  onThings(f, m) {
+    const P = this.pl.get(f); if (!P || !Array.isArray(m.a) || m.a.length > 40 || typeof m.t !== 'number' || !this.here()) return; this.clock(P, m.t);
+    const M = m.k === 'n' ? this.npc : this.cars, unk = [];
+    for (const a of m.a) {
+      if (!Array.isArray(a) || !Number.isInteger(a[0]) || a[0] < 1) continue; const id = a[0], key = f + ':' + id, r = a.slice(1);
+      if (m.k === 'n' ? !this.okBody(r) : !(r.length === 15 && r.every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 2e7))) continue;
+      const E = M.get(key); if (E) this.put(E, m.t, r); else unk.push(id);
+    }
+    if (m.k === 'c' && Array.isArray(m.f)) for (const a of m.f.slice(0, 8)) if (Array.isArray(a) && a.length === 5 && a.every((v) => typeof v === 'number' && Number.isFinite(v))) { const key = f + ':' + a[0]; let E = this.fly.get(key); if (!E) { if (this.fly.size > 40) continue; this.fly.set(key, E = { owner: f, buf: [], seen: 0, kind: a[4] | 0 }); } this.put(E, m.t, [a[1], a[2], a[3]]); }
+    if (unk.length) { const now = MpU.now(), k = m.k + f, L = unk.filter((id) => now - (this.asked.get(k + id) || -9999) > 900); if (L.length) { for (const id of L) this.asked.set(k + id, now); if (this.asked.size > 400) this.asked.clear(); MpNet.send(f, { k: m.k + '?', i: L.slice(0, 30) }); } }
+  },
+  /* someone's game hasn't met one of ours yet: say what it looks like */
+  describe(to, m) {
+    if (!Array.isArray(m.i)) return; const out = [];
+    for (const id of m.i.slice(0, 30)) {
+      if (m.k === 'n?') { const f = Game.fighters.find((x) => x.id === id && !x.mpo); if (f) out.push({ i: id, y: f.type, n: f.name, h: f.title || '', e: f.team, sc: mpR(f.sc * 100) / 100, ft: mpR(f.fat * 100) / 100, st: f.style, vo: mpR(f.voice), mh: f.maxHp }); }
+      else { const c = Cars.list.find((x) => x.id === id && !x.mpo); if (c) out.push({ i: id, y: c.type, c: c.col >>> 0, s: c.mpSl === undefined ? -1 : c.mpSl, f: c.mpFl === undefined ? -1 : c.mpFl, d: c.driverType || '' }); }
+      if (out.length === 6) { MpNet.send(to, { k: m.k[0] + '+', a: out.splice(0) }); }
+    }
+    if (out.length) MpNet.send(to, { k: m.k[0] + '+', a: out });
+  },
+  onDesc(f, m) {
+    if (!Array.isArray(m.a) || !this.here() || !this.pl.has(f)) return;
+    for (const d of m.a.slice(0, 12)) {
+      if (!d || !Number.isInteger(d.i) || d.i < 1) continue; const key = f + ':' + d.i;
+      if (m.k === 'n+') {
+        if (this.npc.has(key) || this.npc.size > 90) continue;
+        const ty = typeof d.y === 'string' && Object.prototype.hasOwnProperty.call(NPC_TYPES, d.y) ? d.y : 'lad';
+        this.npc.set(key, { owner: f, id: d.i, buf: [], seen: MpU.now(), f: null, d: { team: MpU.num(d.e, 0, 9, 4) | 0, type: ty, name: MpU.name(d.n, 24) || 'Someone', title: MpU.name(d.h, 24), hp: MpU.num(d.mh, 1, 5000, 60), scale: MpU.num(d.sc, 0.5, 2.5, 1), fat: MpU.num(d.ft, 0, 1.5, 0), style: this.cleanStyle(d.st), voice: MpU.num(d.vo, 60, 500, 200) } });
+      } else {
+        if (this.cars.has(key) || this.cars.size > 80 || typeof d.y !== 'string' || !Object.prototype.hasOwnProperty.call(CAR_TYPES, d.y)) continue;
+        this.cars.set(key, { owner: f, id: d.i, buf: [], seen: MpU.now(), c: null, d: { type: d.y, col: MpU.num(d.c, 0, 4294967295) >>> 0, sl: MpU.num(d.s, -1, 1e5, -1) | 0, fl: MpU.num(d.f, -1, 1e4, -1) | 0, dr: typeof d.d === 'string' && Object.prototype.hasOwnProperty.call(NPC_TYPES, d.d) ? d.d : null } });
+      }
+    }
+  },
+
+  /* ================= every step ================= */
+  pups() { return this.all; },
+  /* let the fighting, shooting and driving code see the stand-ins; the rest of the game never does */
+  withPups(fn) {
+    if (!this.all.length || this.inside) return fn();
+    this.inside = true; const own = Game.fighters, both = own.concat(this.all), n = both.length; Game.fighters = both;
+    try { return fn(); } finally { this.inside = false; if (Game.fighters === both) { if (both.length === n) Game.fighters = own; else { for (const f of both) if (!f.mpo && !own.includes(f)) own.push(f); Game.fighters = own; } } else Game.fighters = Game.fighters.filter((f) => !f.mpo); }
+  },
+  play(E) { const P = this.pl.get(E.owner); return P && P.off !== undefined ? MpU.now() - P.off - this.delay(P) : 0; },
+  begin(h) { /* bodies: before anything bumps into anything */
+    this.stepT++; if (this.prot > 0) this.prot -= h; const all = this.all; all.length = 0; if (!MpRoom.on || !this.here()) return;
+    for (const P of this.pl.values()) {
+      if (!P.buf.length) continue; const m = MpRoom.who(P.id); if (!m) continue;
+      if (!P.f) { const a = P.buf[P.buf.length - 1][1]; P.f = this.makePup({ team: 20 + m.s, type: 'friend', name: m.n, x: a[0], y: a[1], face: a[4] / 1000, hp: Math.max(1, a[11]), style: GARY_STYLE, voice: 185 }, P.id, 0); P.f.mpP = true; P.live = false; this.dress(P); }
+      if (MpRoom.isAway(P.id) && MpU.now() - P.seen > 4000) continue;
+      P.f.team = MpRoom.room.pv ? 20 + m.s : 0; /* on your side when players can't hurt each other, so swords pass by */
+      this.seat(P); if (P.f.inCar) { P.f.x = P.f.inCar.x; P.f.y = P.f.inCar.y; P.f.bz = P.f.inCar.z; P.live = false; P.f.age = 0; continue; }
+      P.f.lod = Cam.dist(P.f.x, P.f.y, P.f.bz) < 6000 ? 0 : 1; this.moveBody(P, h, this.play(P)); all.push(P.f);
+    }
+    for (const E of this.npc.values()) {
+      if (!E.buf.length) continue;
+      if (!E.f) { const a = E.buf[E.buf.length - 1][1]; if (E.twin === undefined) E.twin = this.twinOf(E, a[0], a[1]); if (E.twin) continue; E.f = this.makePup(Object.assign({ x: a[0], y: a[1], face: a[4] / 1000 }, E.d), E.owner, E.id); }
+      const d = Cam.dist(E.f.x, E.f.y, E.f.bz); E.f.lod = d < 3800 ? 0 : d < 9000 ? 1 : 2; if (E.f.lod === 2 && Game.stepN % 4) continue;
+      this.moveBody(E, E.f.lod === 2 ? h * 4 : h, this.play(E)); all.push(E.f);
+    }
+  },
+  /* people who stand in the same spot in everybody's game (quest givers, guards) aren't shown twice */
+  twinOf(E, x, y) { for (const f of Game.fighters) if (!f.mpo && !f.isPlayer && f.type === E.d.type && (f.quest || f.keep || f.essential) && f.state !== 'dead' && Math.abs(f.x - x) < 260 && Math.abs(f.y - y) < 260) return true; return false; },
+  seat(P) {
+    const f = P.f; let c = null; if (P.car) { const [o, id] = P.car.split(':'); if (o === MpRoom.id) c = Cars.list.find((q) => q.id === +id && !q.mpo) || null; else { const E = this.cars.get(P.car); c = E ? E.c : null; } }
+    f.inCar = c; if (P.was !== c) { if (P.was && P.was.mpDrv === f) P.was.mpDrv = null; P.was = c; } if (c && P.seat === 0) c.mpDrv = f; f.mpSeat = P.seat;
+  },
+  arms(h) { for (const P of this.pl.values()) if (P.f && !P.f.inCar && P.buf.length) this.moveArms(P, h, this.play(P)); for (const E of this.npc.values()) if (E.f && E.f.lod < 2 && E.buf.length) this.moveArms(E, h, this.play(E)); },
+
+  /* ================= cars ================= */
+  carBits(c) { let g = 0; if (c.alive) g |= 1; if (c.burnt) g |= 2; if (c.sunk) g |= 4; if (c.siren) g |= 8; if (c.brk) g |= 16; if (c.player) g |= 32; if (c.air) g |= 64; if (c.mode === 'parked' || c.mode === 'wreck') g |= 128; if (c.gearDown) g |= 256; if (c.fallen) g |= 512; if (c.screech > 0) g |= 1024; if (c.tipped) g |= 2048; if (c.driverType && c.mode !== 'parked') g |= 4096; if (c.boom) g |= 8192; return g; },
+  packCar(c) { return [c.id, mpR(c.x), mpR(c.y), mpR(c.z), mpR(c.yaw * 1000), mpR(c.pitch * 1000), mpR(c.roll * 1000), mpR(c.vx), mpR(c.vy), mpR(c.steer * 1000), this.carBits(c), mpR(c.hp), mpR((c.turYaw !== undefined ? c.turYaw : c.gunYaw || 0) * 100), mpR((c.gunPitchA !== undefined ? c.gunPitchA : c.gunPitch || 0) * 100), mpR(clamp(c.throttle !== undefined ? c.throttle : c.thr || 0, -1, 1) * 100), mpR(clamp(c.rpm || 0, 0, 20000) * 100)]; },
+  /* parked cars look the same in every game, so they only need sending once somebody has moved or damaged one */
+  shared(c) {
+    if (c.mpo || c.gone) return false; if (c.player || c.siren) return true;
+    const o = c.slot || c.home; if (c.mode === 'parked' && o) { if (c.hp > 97 && Math.abs(c.x - o.x) < 60 && Math.abs(c.y - o.y) < 60) return false; this.tagCar(c); return true; }
+    return true;
+  },
+  tagCar(c) { if (c.slot && c.mpSl === undefined) c.mpSl = MAP.parking.indexOf(c.slot); if (c.home && c.mpFl === undefined) c.mpFl = Fleet.specs.indexOf(c.home); },
+  makeCar(E, a) {
+    const D = E.d; for (const c of Cars.list) if (!c.mpo && !c.player && c.type === D.type && c.mode === 'parked' && Math.abs(c.x - a[0]) < 160 && Math.abs(c.y - a[1]) < 160 && (a[9] & 128) && !this.moved(c)) { if (D.sl < 0 && D.fl < 0) return null; }
+    const S = D.sl >= 0 ? MAP.parking[D.sl] : null, F = D.fl >= 0 ? Fleet.specs[D.fl] : null;
+    if (S) { if (S.car && !S.car.mpo && !S.car.player) Cars.remove(S.car); S.car = null; S.taken = true; }
+    if (F && F.c && !F.c.mpo && !F.c.player && Cars.list.includes(F.c)) Cars.remove(F.c);
+    const c = Cars.add(D.type, a[0], a[1], a[3] / 1000, { mode: 'parked' }); c.mpo = E.owner; c.mpi = E.id; c.mpSl = D.sl < 0 ? undefined : D.sl; c.mpFl = D.fl < 0 ? undefined : D.fl; c.col = D.col; c.drivenBy = 'friend'; c.persist = true; c.driverType = D.dr; c.stolen = true; if (F) F.c = c;
+    return c;
+  },
+  moved(c) { const o = c.slot || c.home; return !!o && (Math.abs(c.x - o.x) > 60 || Math.abs(c.y - o.y) > 60); },
+  moveCars(h) {
+    for (const E of this.cars.values()) {
+      if (!E.buf.length) continue; if (E.c && !Cars.list.includes(E.c)) E.c = null;
+      if (!E.c) { if (E.twin) continue; E.c = this.makeCar(E, E.buf[E.buf.length - 1][1]); if (!E.c) { E.twin = true; continue; } E.live = false; }
+      const c = E.c, S = this.sample(E, this.play(E)), [A, B, k] = S, L = k > 0.5 ? B : A, o = E.over || 0, g = L[9], still = S[0] === S[1] ? 1 : 0;
+      const x = lerp(A[0], B[0], k) + A[6] * o * still, y = lerp(A[1], B[1], k) + A[7] * o * still, yaw = A[3] / 1000 + angDiff(B[3] / 1000, A[3] / 1000) * k, was = c.yaw;
+      c.x = x; c.y = y; c.z = lerp(A[2], B[2], k); c.yaw = angNorm(yaw); c.pitch = lerp(A[4], B[4], k) / 1000; c.roll = (Math.abs(B[5] - A[5]) > 3000 ? B[5] : lerp(A[5], B[5], k)) / 1000; c.vx = lerp(A[6], B[6], k); c.vy = lerp(A[7], B[7], k); c.vz = 0;
+      c.w = E.live ? clamp(angDiff(c.yaw, was) / Math.max(h, 0.001), -4, 4) : 0; c.steer = lerp(A[8], B[8], k) / 1000; E.live = true;
+      const mv = !(g & 128); c.mode = g & 2 || (g & 128 && !(g & 1)) ? 'wreck' : mv ? 'net' : 'parked'; if (!c.alive && (g & 1)) c.fireT = 0; c.alive = !!(g & 1); c.siren = !!(g & 8); c.brk = g & 16 ? 1 : 0; c.air = !!(g & 64); c.gearDown = !!(g & 256); c.tipped = !!(g & 2048); c.sunk = !!(g & 4); c.fallen = g & 512 ? c.fallen || 1 : 0;
+      if ((g & 2) && !c.burnt) { c.burnt = true; c.col = hexc('#2a2420'); try { SoftBody.explode(c); } catch (e) { /* only for show */ } } c.hp = clamp(L[10], 0, 100000); c.fireT = 0; if (g & 1024) c.screech = 0.1;
+      c.turYaw = c.T.tank ? L[11] / 100 : c.turYaw; c.gunPitchA = c.T.tank ? L[12] / 100 : c.gunPitchA; c.gunYaw = L[11] / 100; c.gunPitch = L[12] / 100; c.thr = L[13] / 100; if (c.T.kind === 'jet') { c.throttle = Math.max(0, c.thr); c.spd = len2(c.vx, c.vy); } c.rpm = L[14] / 100; c.player = false; c.mpBusy = !!(g & 32); c.lights = mv;
+      const sp = c.speed; c.wheel += sp / c.T.R * h; if (c.T.heli) { c.rot = ((c.rot || 0) + c.rpm * 30 * h) % (TAU * 100); c.trot = ((c.trot || 0) + c.rpm * 140 * h) % (TAU * 100); } else if (c.T.kind === 'jet') c.propA = ((c.propA || 0) + (c.alive && (c.air || mv) ? 6 + 55 * c.throttle : 0) * h) % (TAU * 100);
+      if (c.mpDrv && c.mpDrv.inCar !== c) c.mpDrv = null;
+    }
+    for (const [key, E] of this.fly) { const S = this.sample(E, this.play(E)); if (!S) continue; const [A, B, k] = S, x = lerp(A[0], B[0], k), y = lerp(A[1], B[1], k), z = lerp(A[2], B[2], k); if (E.kind === 1) { if (chance(h * 60)) FX.smoke(x, y, z, 1, 0.15, 18); FX.fire(x, y, z, 1, 8); } else if (chance(h * 50)) FX.smoke(x, y, z, 1, 0.3, 7); if (MpU.now() - E.seen > 500) this.fly.delete(key); }
+  },
+  /* a friend's car bumping your parked scenery: their game works that out, so put ours back afterwards */
+  holdParked() { const H = []; for (const E of this.cars.values()) { const c = E.c; if (!c || Math.abs(c.vx) + Math.abs(c.vy) < 30) continue; for (const q of Cars.list) { if (q.mpo || q.player || q.mode !== 'parked' || !(q.slot || q.home) || Math.abs(q.x - c.x) > 900 || Math.abs(q.y - c.y) > 900 || Math.abs(q.vx) + Math.abs(q.vy) > 2) continue; q.mpHold = true; H.push([q, q.x, q.y, q.yaw, q.hp]); } } return H; },
+  letGo(H) { const m = Cars.player; for (const [q, x, y, yaw, hp] of H) { q.mpHold = false; if (m && Math.abs(q.x - m.x) < 700 && Math.abs(q.y - m.y) < 700 && len2(m.vx, m.vy) > 60) continue; q.x = x; q.y = y; q.yaw = yaw; q.hp = hp; q.vx = q.vy = q.w = 0; } },
+
+  /* getting in: a friend is driving, so ride along; otherwise ask whoever's game it belongs to */
+  seats(T) { return T.kind === 'jet' ? (T.heli ? 3 : T.L > 1500 && T.plane ? 6 : 0) : T.bike ? 1 : T.rider ? 0 : T.tank ? 1 : T.bus ? 12 : T.kind === 'boat' ? (T.L > 800 ? 8 : T.L > 420 ? 3 : 1) : 3; },
+  driver(c) { return c.mpDrv && c.mpDrv.inCar === c ? c.mpDrv : null; },
+  use(c) {
+    const p = Game.player; if (!p || !p.upright || p.inCar) return true;
+    if (c.mpBusy) { const D = this.driver(c); if (!D) return true; let n = 0; const used = new Set(); for (const P of this.pl.values()) if (P.f && P.f.inCar === c) { n++; used.add(P.seat); } const cap = this.seats(c.T); if (!cap) { UI.toast(`There’s only one seat, and ${D.name} is in it.`, 2); return true; } if (n > cap) { UI.toast('It’s full.', 1.6); return true; } let s = 1; while (used.has(s)) s++; this.ride(c, s); return true; }
+    if (this.claim && MpU.now() - this.claim.t < 2500) return true; this.claim = { c, t: MpU.now() }; MpNet.send(c.mpo, { k: 'cq', i: c.mpi }); return true;
+  },
+  ride(c, s) {
+    const p = Game.player, D = this.driver(c); p.inCar = c; p.mpSeat = s; p.vx = p.vy = 0; Cars.player = null; Input.look.carYaw = 0; Input.look.carPitch = 0; Game.camMode = Cars.cam; Game.lastCar = c; UI.driving(true, c); sfx('uiClick', { vol: 0.5 }); if (D) UI.toast(`You’re riding with ${D.name}. ${Input.touch ? 'Tap Get out to leave.' : 'Press F to get out.'}`, 3);
+  },
+  riding() { const p = Game.player; return !!(p && p.inCar && p.inCar.mpo); },
+  putOut(why) {
+    const p = Game.player, c = p && p.inCar; if (!c) return; const hi = c.z > World.height(c.x, c.y) + 600, wet = World.water(c.x, c.y) > World.height(c.x, c.y); p.inCar = null; p.mpSeat = 0; Cars.player = null; UI.driving(false); Audio3.engineStop(); Game.camMode = 'fp';
+    if (hi || wet || !Number.isFinite(c.x)) { const h = Home.spawn(); p.teleport(h.x, h.y, h.face); Input.setLook(h.face, 0); why = why || 'You’re back at your front door.'; } else { p.teleport(c.x - Math.sin(c.yaw) * 190, c.y + Math.cos(c.yaw) * 190, c.yaw); Input.setLook(c.yaw, 0); World.pushCircle(p, 20); }
+    if (why) UI.toast(why, 3);
+  },
+  onClaim(f, m) {
+    const c = Cars.list.find((q) => q.id === m.i && !q.mpo), P = this.pl.get(f); if (!P) return;
+    let ok = !!c && !c.player && !c.burnt && !c.sunk && P.last && len2(P.last[1] - c.x, P.last[2] - c.y) < c.T.L / 2 + 900; if (ok) for (const Q2 of this.pl.values()) if (Q2.f && Q2.f.inCar === c) ok = false; if (ok && (c.mode === 'ems' || c.mode === 'aijet' || c.mode === 'aiheli' || c.mode === 'overfly')) ok = false;
+    if (!ok) { MpNet.send(f, { k: 'cn', i: m.i }); return; }
+    this.tagCar(c); MpNet.send(f, { k: 'cy', i: c.id, m: c.mode === 'parked' ? 0 : 1, s: c.mpSl === undefined ? -1 : c.mpSl, f: c.mpFl === undefined ? -1 : c.mpFl, u: c.cs ? mpR(c.cs.fuel * 100) : -1 });
+    if (c.slot) c.slot.taken = true; Cars.remove(c); if (c.quest) c.gone = true;
+  },
+  onClaimed(f, m) {
+    const Q2 = this.claim; if (!Q2 || Q2.c.mpo !== f || Q2.c.mpi !== m.i) return; this.claim = null; const c = Q2.c; if (m.k === 'cn') { UI.toast('That one’s taken.', 1.6); return; }
+    this.cars.delete(f + ':' + c.mpi); if (!Cars.list.includes(c)) return; c.mpo = undefined; c.mpi = undefined; c.drivenBy = undefined; c.mpDrv = null; c.mpBusy = false; c.mode = m.m ? 'traffic' : 'parked'; c.stolen = false; c.fireT = 0; if (typeof m.u === 'number' && m.u >= 0 && CarSys.road(c)) { CarSys.init(c); if (c.cs) c.cs.fuel = clamp(m.u / 100, 0, 1); }
+    const p = Game.player; if (p && p.upright && !p.inCar && Game.mode === 'play' && len2(p.x - c.x, p.y - c.y) < c.T.L / 2 + 700) Game.enterCar(c); else { c.mode = 'parked'; c.ai = null; }
+  },
+  onCarHurt(f, m) {
+    const c = Cars.list.find((q) => q.id === m.i && !q.mpo), P = this.pl.get(f), d = MpU.num(m.d, 0, 400); if (!c || !P || !d) return; if (c.player && !MpRoom.room.pv && !m.n) return; if (c.player && (this.bg || this.prot > 0)) return;
+    const by = m.n ? null : P.f; c.damage(d, by); if (m.g && c.player && Game.player && chance(0.18)) Game.player.takeHit({ dmg: Math.min(60, d * 1.4), type: 'bullet', part: 'torso', from: by, weapon: null, x: c.x, y: c.y, z: c.z + 100, dx: 0, dy: 0, dz: 0, speed: 2000, imp: 0, cause: 'shot' });
+    if (c.mode === 'traffic' && by) Traffic.knocked(c, by);
+  },
+  /* someone else's car hit something: dent ours to match */
+  onCarBang(f, m) { const E = this.cars.get(f + ':' + m.i), c = E && E.c, v = MpU.num(m.v, 0, 6000); if (!c || v < 250) return; const lx = MpU.num(m.x, -3000, 3000), ly = MpU.num(m.y, -3000, 3000), cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), x = c.x + lx * cy - ly * sy, y = c.y + lx * sy + ly * cy; this.quiet = true; try { SoftBody.impact(c, v, x, y, 'wall', null); } catch (e) { /* only for show */ } this.quiet = false; FX.spark(x, y, c.z + 60, 4 + (v / 200 | 0)); if (nearCam(x, y, 9000)) Audio3.crash(clamp(v / 1500, 0.2, 1.1) * 0.8, x, y, c.z + 50); },
+
+  /* ================= being hit ================= */
+  onHurt(f, m) {
+    const P = this.pl.get(f); if (!P) return; const T = m.i === 0 ? Game.player : Number.isInteger(m.i) ? Game.fighters.find((q) => q.id === m.i && !q.mpo && !q.isPlayer) : null; if (!T || T.gone) return;
+    const mine = T.isPlayer, byPlayer = m.b === undefined || m.b === 0, A = byPlayer ? P.f : m.b > 0 ? (this.npc.get(f + ':' + m.b) || {}).f || null : null;
+    if (mine) { if (T.inCar || this.bg || this.prot > 0 || !this.here() || (byPlayer && !MpRoom.room.pv)) return; }
+    const now = MpU.now(); P.hp = Math.min(500, (P.hp === undefined ? 500 : P.hp) + (now - (P.ht || now)) * 0.4); P.ht = now; /* nobody deals more than 400 a second, whatever they send */
+    const v = (a, i, lim) => MpU.num(Array.isArray(a) ? a[i] : 0, -lim, lim);
+    if (m.k === 'h') {
+      const dmg = Math.min(MpU.num(m.d, 0, 320), P.hp); P.hp -= dmg; if (dmg <= 0 && !m.m) return;
+      const W = Number.isInteger(m.w) && m.w >= 0 && m.w < MP_W.length ? WEAPONS[MP_W[m.w]] : null, part = MP_PARTS[MpU.num(m.p, 0, 5) | 0], type = MP_TYPES[MpU.num(m.y, 0, 3) | 0], x = T.x + v(m.x, 0, 300), y = T.y + v(m.x, 1, 300), z = T.bz + v(m.x, 2, 400), dx = v(m.v, 0, 100) / 100, dy = v(m.v, 1, 100) / 100, was = T.state !== 'dead';
+      T.takeHit({ dmg, type, part, seg: MpU.num(m.g, 0, 1) | 0, t: MpU.num(m.t, 0, 100) / 100, from: A, weapon: W, x, y, z, dx, dy, dz: v(m.v, 2, 100) / 100, speed: MpU.num(m.s, 0, 6000), imp: MpU.num(m.m, 0, 4000), cause: MP_CAUSE[MpU.num(m.c, 0, MP_CAUSE.length - 1) | 0] || undefined });
+      if (m.q && T.upright && !(T.t.grace > 0)) T.poise -= MpU.num(m.q, 0, 80); if (T.upright && T.poise <= 0) T.knockDown(dx * 350, dy * 350);
+      if (mine) { FX.blood(x, y, z, dx * 0.7, dy * 0.7, 0.45, 4 + (dmg * 0.4 | 0), 1); sfx(type === 'cut' ? 'hitCut' : type === 'stab' ? 'hitStab' : type === 'bullet' ? 'hitBlood' : W ? 'hitBlunt' : 'hitPunch', { vol: clamp(0.5 + dmg / 40, 0.5, 1.2), gap: 0.02 }); Cam.shake(clamp(dmg * 0.012, 0.05, 0.5)); if (Settings.dmgNums) FX.text(x, y, z + 25, String(Math.max(1, mpR(dmg))), '#ff6b5e', 15 + Math.min(12, dmg * 0.2)); }
+      if (was && A) Game.onHit(A, T, dmg, type, part);
+    } else if (m.k === 'kd') { if (T.upright && !(T.t.grace > 0)) T.knockDown(v([m.x], 0, 900), v([m.y], 0, 900)); }
+    else if (m.k === 'sv') { if (!mine && Settings.gore > 0) T.sever(MP_SEV[MpU.num(m.p, 0, 4) | 0], { dx: v([m.x], 0, 100) / 100, dy: v([m.y], 0, 100) / 100, from: A }); }
+    else if (m.k === 'sh') { const a = MpU.num(m.a, -7, 7), big = m.b2 ? 1.3 : 1, ms = T.sc * T.sc * (1 + T.fat); T.vx += Math.cos(a) * 420 * big / ms; T.vy += Math.sin(a) * 420 * big / ms; if (!(T.t.grace > 0)) T.poise -= 44 * big; T.useStam(10); if (T.upright && T.poise <= 0) T.knockDown(Math.cos(a) * 300, Math.sin(a) * 300); sfx('hitPunch', { vol: 0.85 }); if (mine) Cam.shake(0.12); if (T.brain && A) T.brain.hurt(A); }
+    else if (m.k === 'bk') { T.useStam(8); FX.spark(T.off.x, T.off.y, T.off.z, 10); sfx('hitClang', { rate: 0.7 }); if (mine) { Cam.shake(0.12); FX.text(T.off.x, T.off.y, T.off.z + 20, 'BLOCKED', '#9fd3ff', 13); } }
+    else if (m.k === 'dz') T.t.dazed = Math.max(T.t.dazed || 0, MpU.num(m.t, 0, 200) / 100);
+  },
+  /* one of ours went down to a friend: they get the credit */
+  credit(f, o) { const A = o && o.from; if (A && A.mpP && !f.isPlayer) MpNet.send(A.mpo, { k: 'kl', i: f.id }); },
+  onKill(f, m) { const E = this.npc.get(f + ':' + m.i); if (!E || !E.f || E.paid || MpU.now() - (this.killT || 0) < 60) return; E.paid = true; this.killT = MpU.now(); try { Game.onDeath(E.f, { from: Game.player, cause: 'blunt', type: 'blunt', mpq: true }); } catch (e) { console.warn('credit', e); } },
+
+  /* ================= guns, bangs and things on the floor ================= */
+  shot(s, x, y, z, n, G, opt) {
+    if (!this.nearFriend(x, y, 14000)) return; const now = MpU.now(); if (now - (this.gT || 0) < 45) return; this.gT = now;
+    const W = opt && opt.weapon, e = []; for (const t of Guns.tracers.slice(n, n + 6)) e.push(mpR(t.x1 - x), mpR(t.y1 - y), mpR(t.z1 - z));
+    MpNet.send(null, { k: 'g', i: s.isPlayer ? 0 : s.id, w: W ? MP_WI.get(W) ?? -1 : -1, o: [mpR(x), mpR(y), mpR(z)], e }, true, true);
+  },
+  onShot(f, m) {
+    const P = this.pl.get(f); if (!P || !this.here() || !Array.isArray(m.o) || !Array.isArray(m.e) || m.e.length > 18 || ![...m.o, ...m.e].every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 3e6)) return;
+    const [x, y, z] = m.o, W = Number.isInteger(m.w) && m.w >= 0 && m.w < MP_W.length ? WEAPONS[MP_W[m.w]] : null, G = W && W.gun ? W.gun : Guns.CANNON, hits = [], S = m.i === 0 ? P.f : (this.npc.get(f + ':' + m.i) || {}).f;
+    for (let i = 0; i + 2 < m.e.length; i += 3) { const h = { x: x + m.e[i], y: y + m.e[i + 1], z: z + m.e[i + 2] }; hits.push(h); if (Guns.tracers.length < 200) Guns.tracers.push({ x0: x, y0: y, z0: z, x1: h.x, y1: h.y, z1: h.z, life: G.tracer ? 0.09 : 0.05, big: !!G.explosive }); if (Cam.dist(h.x, h.y, h.z) < 5000) { FX.dust(h.x, h.y, h.z, 2); FX.spark(h.x, h.y, h.z, 1); } }
+    Guns.flashes.push({ x, y, z, life: 0.05, s: G.explosive ? 90 : G.pellets > 1 ? 50 : 34 }); if (SND.ok) SND.gun(S || null, x, y, z, G, hits); if (S && S.mpP) Game.gunshot(S, x, y);
+  },
+  boom(x, y, z) { if (this.quiet || !this.company() || !this.nearFriend(x, y, 40000)) return; const now = MpU.now(); this.bT = (this.bT || []).filter((t) => now - t < 1000); if (this.bT.length > 5) return; this.bT.push(now); MpNet.send(null, { k: 'ex', o: [mpR(x), mpR(y), mpR(z)] }); },
+  onBoom(f, m) { const P = this.pl.get(f); if (!P || !this.here() || !Array.isArray(m.o) || !m.o.every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 3e6)) return; const now = MpU.now(); P.bT = (P.bT || []).filter((t) => now - t < 1000); if (P.bT.length > 7) return; P.bT.push(now); const [x, y, z] = m.o; this.quiet = true; try { FX.explosion(x, y, z); } finally { this.quiet = false; } rawSfxAt('boom', x, y, z, 1.25, 0.95, { ref: 30, verb: 1.8, life: 6 }); Cam.shake(clamp(1 - Cam.dist(x, y, z) / 5000, 0, 1)); Birds.scare(x, y, 2000); },
+  /* weapons somebody dropped: everyone sees them, whoever picks one up first gets it */
+  scanItems() {
+    if (!this.company()) return; const now = MpU.now(); if (now - (this.iT || 0) < 400) return; this.iT = now; const out = [];
+    for (const it of Items.list) if (it.kind === 'w' && !it.mid && !it.mst && !it.keep && !it.stone && it.gnome === undefined && it.rest && this.nearFriend(it.x, it.y, 6000)) { it.mid = MpRoom.id + '-' + (this.iN = (this.iN || 0) + 1); this.items.set(it.mid, it); out.push([it.mid, MP_WI.get(it.w) ?? 0, mpR(it.x), mpR(it.y), mpR(it.z), mpR(it.ang * 100)]); if (out.length > 11) break; }
+    if (out.length) MpNet.send(null, { k: 'i+', a: out });
+  },
+  shareItems(to) { const out = []; for (const [mid, it] of this.items) if (mid.startsWith(MpRoom.id) && Items.list.includes(it)) out.push([mid, MP_WI.get(it.w) ?? 0, mpR(it.x), mpR(it.y), mpR(it.z), mpR(it.ang * 100)]); if (out.length) MpNet.send(to, { k: 'i+', a: out.slice(-20) }); },
+  onItems(f, m) {
+    if (!Array.isArray(m.a) || !this.here() || Items.list.length > 260) return; let have = 0; for (const k of this.items.keys()) if (k.startsWith(f)) have++;
+    for (const a of m.a.slice(0, 20)) { if (!Array.isArray(a) || typeof a[0] !== 'string' || !a[0].startsWith(f + '-') || a[0].length > 28 || this.items.has(a[0]) || have++ > 40) continue; const id = MP_W[MpU.num(a[1], 0, MP_W.length - 1) | 0]; if (a.length !== 6 || !a.slice(2).every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 3e6)) continue; const it = { kind: 'w', w: WEAPONS[id], x: a[2], y: a[3], z: World.height(a[2], a[3]) + 2, vx: 0, vy: 0, vz: 0, ang: a[5] / 100, spin: 0, blood: 0, t: 0, rest: true, mid: a[0] }; this.items.set(a[0], it); Items.list.push(it); }
+  },
+  /* ---- the host's clock and weather are everybody's ---- */
+  sendEnv(now) { if (now - this.envT < 7000) return; const boss = this.clockBy(); if (boss !== MpRoom.id) return; this.envT = now; MpNet.send(null, { k: 'ev', t: mpR(Sky.t * 1000), d: Sky.day, r: [mpR(Sky.rain * 100), mpR(Sky.rainT * 100), mpR(Sky.cloud * 100), mpR(Sky.cloudT * 100)] }); },
+  clockBy() { const R = MpRoom, inTown = (id) => id === R.id ? this.here() : this.pl.has(id); if (inTown(R.room.h)) return R.room.h; const L = R.list.filter((m) => inTown(m.i)).sort((a, b) => a.j - b.j); return L[0] ? L[0].i : ''; },
+  onEnv(f, m) { if (!this.here() || f !== this.clockBy() || !Array.isArray(m.r)) return; const t = MpU.num(m.t, 0, 24000) / 1000, q = m.r.map((v) => MpU.num(v, 0, 400) / 100); let d = t - Sky.t; if (d > 12) d -= 24; if (d < -12) d += 24; if (Math.abs(d) > 0.02) Sky.setTime(t); Sky.day = MpU.num(m.d, 1, 1e5, Sky.day) | 0; Sky.weatherT = 60; Sky.rainT = Math.min(1, q[1] || 0); Sky.cloudT = Math.min(1, q[3] || 0); if (Math.abs(Sky.rain - q[0]) > 0.15) Sky.rain = Math.min(1, q[0]); if (Math.abs(Sky.cloud - q[2]) > 0.2) Sky.cloud = Math.min(1, q[2]); },
+
+  /* ================= sending ================= */
+  greet() { this.envT = 0; },
+  frame(dt) {
+    if (!MpRoom.on) return; const now = MpU.now(), here = this.here();
+    if (here !== this.was) { this.was = here; this.clearPups(); if (!here) MpNet.send(null, { k: 'x' }); MpRoom.tellMe(true); if (here) this.arrive(); }
+    this.prune(now); if (!here || !MpRoom.others.length) return;
+    if (this.riding() && !Cars.list.includes(Game.player.inCar)) this.putOut();
+    this.tp -= dt; this.tc -= dt; this.tn -= dt; const near = this.pl.size ? this.crowd(MP_RANGE.near) > 1 : true;
+    if (this.tp <= 0) {
+      this.tp = near ? 1 / 18 : 0.3; this.tick++; const p = Game.player, c = p.inCar, m = { k: 'p', t: mpR(now), a: this.packBody(p, !c), w: Game.wanted };
+      if (c) { m.a[0] = mpR(c.x); m.a[1] = mpR(c.y); m.a[2] = m.a[3] = mpR(c.z); m.c = c.mpo ? c.mpo + ':' + c.mpi : MpRoom.id + ':' + c.id; m.s = c.mpo ? p.mpSeat || 1 : 0; }
+      const slow = near && this.tick % 4 !== 0; MpNet.send(null, m, true, slow);
+      if (c && !c.mpo && c.player) MpNet.send(null, { k: 'c', t: m.t, a: [this.packCar(c)] }, true, slow);
+    }
+    if (!this.pl.size) return;
+    if (this.tc <= 0) {
+      this.tc = 1 / 9; this.cN = (this.cN || 0) + 1; const L = [], F = [];
+      for (const c of Cars.list) if (!c.player && this.shared(c) && this.nearFriend(c.x, c.y, MP_RANGE.car)) L.push(c);
+      for (const q of Missiles.list) if (!q.mpo && F.length < 8 && this.nearFriend(q.x, q.y, 20000)) F.push([this.flyId(q), mpR(q.x), mpR(q.y), mpR(q.z), 1]);
+      for (const q of Guns.shells) if (F.length < 8 && this.nearFriend(q.x, q.y, 20000)) F.push([this.flyId(q), mpR(q.x), mpR(q.y), mpR(q.z), 2]);
+      for (const q of Proj.list) if (F.length < 8 && (q.kind === 'grenade' || q.kind === 'flare') && this.nearFriend(q.x, q.y, 9000)) F.push([this.flyId(q), mpR(q.x), mpR(q.y), mpR(q.z), 2]);
+      this.chunks('c', L.slice(0, 30).map((c) => this.packCar(c)), mpR(now), this.cN % 3 !== 0, F);
+    }
+    if (this.tn <= 0) {
+      this.tn = 1 / 9; this.nN = (this.nN || 0) + 1; const L = [], c = this.focus();
+      for (const f of Game.fighters) if (!f.isPlayer && !f.mpo && !f.inCar && !f.gone && !f.dummy && !this.fixed(f) && this.nearFriend(f.x, f.y, MP_RANGE.npc)) L.push(f);
+      if (L.length > 32) { L.sort((a, b) => len2(a.x - c.x, a.y - c.y) - len2(b.x - c.x, b.y - c.y)); L.length = 32; }
+      this.chunks('n', L.map((f) => [f.id, ...this.packBody(f, f.lod === 0 && (!!f.weapon || (f.brain && f.brain.mode === 'fight') || f.team === 5) && this.nearFriend(f.x, f.y, 3500))]), mpR(now), this.nN % 4 !== 0);
+    }
+    this.scanItems(); this.sendEnv(now);
+  },
+  flyId(q) { return q.mpn || (q.mpn = this.fN = (this.fN || 0) + 1); },
+  /* standing in the same place in everyone's game: nobody needs telling, unless they're down or fighting */
+  fixed(f) { if (f.qid !== undefined || f.essential || f.plantRole) return true; if (f.quest && !(f.brain && f.brain.mode === 'fight') && f.state === 'alive') return true; return f.brain && f.brain.mode === 'guard'; },
+  chunks(k, rows, t, slow, F) { let cur = [], n = 0; for (const r of rows) { const s = r.length * 5; if (n + s > 1500) { MpNet.send(null, { k, t, a: cur }, true, slow); cur = []; n = 0; } cur.push(r); n += s; } if (cur.length || (F && F.length)) MpNet.send(null, F && F.length ? { k, t, a: cur, f: F } : { k, t, a: cur }, true, slow); },
+  /* first time into town with friends already there: start beside one of them */
+  arrive() { this.prot = Math.max(this.prot, 4); this.joinT = MpU.now(); },
+  goTo(id) {
+    const P = this.pl.get(id), p = Game.player; if (!P || !P.last || !p || !this.here()) return false; if (p.state === 'dead' || Game.mode === 'arrest' || Game.mode === 'hospital') return false;
+    if (p.inCar) { if (p.inCar.mpo) this.putOut(''); else { const c = p.inCar; if (c.air || Math.abs(c.speed) > 700) { UI.toast('Stop first, then you can go to them.', 2.2); return false; } Game.exitCar(); } if (p.inCar) return false; }
+    const x0 = P.last[1], y0 = P.last[2]; if (World.water(x0, y0) > World.height(x0, y0) + 60 && !P.car) { UI.toast(`${MpRoom.who(id).n} is in the sea. Wait for them to come back.`, 2.4); return false; }
+    let best = null; for (let i = 0; i < 24 && !best; i++) { const a = rand(0, TAU), r = 220 + i * 45, o = { x: x0 + Math.cos(a) * r, y: y0 + Math.sin(a) * r }; if (World.water(o.x, o.y) > World.height(o.x, o.y) || World.solidAt(o.x, o.y, World.height(o.x, o.y) + 60) || World.pushXY(o, 22, World.height(o.x, o.y), 170) || !World.walkable(o.x, o.y)) continue; best = [o.x, o.y]; }
+    if (!best) { UI.toast(`There’s nowhere to stand near ${MpRoom.who(id).n}.`, 2.2); return false; }
+    const face = Math.atan2(y0 - best[1], x0 - best[0]); p.teleport(best[0], best[1], face); Input.setLook(face, 0); this.prot = Math.max(this.prot, 3); UI.fade(); return true;
+  },
+
+  /* ================= tidying ================= */
+  prune(now) {
+    for (const P of [...this.pl.values()]) { if (now - P.seen > 12000) this.dropPlayer(P.id); else if (P.f && P.lookKey !== undefined && now - (P.lk || 0) > 1000) { P.lk = now; if (this.lookKey(P) !== P.lookKey) this.dress(P); } }
+    for (const [k, E] of this.npc) { const max = MpNet.route(E.owner) === 'direct' ? 1600 : 3500; if (!this.pl.has(E.owner) || now - E.seen > max) { if (E.f) { E.f.gone = true; E.f.state = 'dead'; } this.npc.delete(k); } }
+    for (const [k, E] of this.cars) { const max = MpNet.route(E.owner) === 'direct' ? 2200 : 4500; if (!this.pl.has(E.owner) || now - E.seen > max) this.dropCar(k, E); }
+  },
+  dropCar(k, E) { this.cars.delete(k); const c = E.c; if (!c) return; const p = Game.player, on = p && p.inCar === c; Cars.remove(c); if (on) this.putOut('Your lift has gone. You’re back on your feet.'); if (c.mpFl !== undefined && Fleet.specs[c.mpFl] && Fleet.specs[c.mpFl].c === c) Fleet.specs[c.mpFl].c = null; },
+  dropPlayer(id) {
+    const P = this.pl.get(id); this.pl.delete(id); if (P && P.f) { P.f.gone = true; P.f.state = 'dead'; P.f.inCar = null; }
+    for (const [k, E] of [...this.npc]) if (E.owner === id) { if (E.f) { E.f.gone = true; E.f.state = 'dead'; } this.npc.delete(k); }
+    for (const [k, E] of [...this.cars]) if (E.owner === id) this.dropCar(k, E);
+    for (const [k, E] of [...this.fly]) if (E.owner === id) this.fly.delete(k);
+    for (const [k, it] of [...this.items]) if (k.startsWith(id)) this.items.delete(k), void it;
+  },
+  clearPups() { for (const P of this.pl.values()) { if (P.f) { P.f.gone = true; P.f.state = 'dead'; } P.f = null; P.live = false; } for (const E of this.npc.values()) if (E.f) { E.f.gone = true; E.f.state = 'dead'; } this.npc.clear(); const p = Game.player; if (p && p.inCar && p.inCar.mpo) p.inCar = null; this.cars.clear(); this.fly.clear(); this.items.clear(); this.all.length = 0; if (Cars.list.some((c) => c.mpo)) Cars.list = Cars.list.filter((c) => !c.mpo); for (const s of Fleet.specs) if (s.c && s.c.mpo) s.c = null; for (const s of MAP.parking) if (s.car && s.car.mpo) s.car = null; },
+  clear() { this.clearPups(); this.pl.clear(); this.asked.clear(); this.was = false; this.bg = false; this.prot = 0; this.claim = null; },
+};
+
+/* ---- gh/31_mp_hooks.js ---- */
+/* ================= Friends: joining it to the game =================
+   The rest of the game doesn't know about other players. These wrap the few places that need to. */
+{
+  const W = MpWorld, on = () => MpRoom.on && !Duel.on && !AILab.on;
+  const plus = (fs) => (W.all.length ? fs.concat(W.all) : fs);
+  /* the step, in order: stand-ins move, bodies bump, arms swing, blades land, cars drive, things fly */
+  const _bodies = Combat.bodies; Combat.bodies = function (fs) { if (!on()) return _bodies.call(this, fs); W.begin(STEP); return _bodies.call(this, plus(fs)); };
+  const _weapons = Combat.weapons; Combat.weapons = function (fs, h) { if (!on() || !W.all.length) return _weapons.call(this, fs, h); W.arms(h); return _weapons.call(this, plus(fs), h); };
+  const _cars = Cars.step; Cars.step = function (h, fs) {
+    if (!on() || !W.pl.size) return _cars.call(this, h, fs);
+    for (const f of W.all) if (!f.inCar) f.finishPose();
+    W.moveCars(h); const H = W.holdParked(), I = Input.drive;
+    if (W.bg && this.player) { I.thr = this.player.speed > 80 ? -0.7 : 0; I.steer = 0; I.hb = this.player.speed < 80; }
+    try { return W.withPups(() => _cars.call(this, h, plus(fs))); } finally { W.letGo(H); }
+  };
+  const _items = Items.update; Items.update = function (h, fs) { return _items.call(this, h, on() ? plus(fs) : fs); };
+  for (const [O, k] of [[Missiles, 'update'], [Guns, 'update'], [Guns, 'trace'], [Guns, 'blast'], [Proj, 'step']]) { const o = O[k]; O[k] = function (...a) { return on() && W.all.length ? W.withPups(() => o.apply(this, a)) : o.apply(this, a); }; }
+  const _fire = Guns.fire; Guns.fire = function (s, x, y, z, dx, dy, dz, G, opt) { const n = this.tracers.length, r = on() && W.all.length ? W.withPups(() => _fire.call(this, s, x, y, z, dx, dy, dz, G, opt)) : _fire.call(this, s, x, y, z, dx, dy, dz, G, opt); if (on() && s && !s.mpo && W.pl.size) W.shot(s, x, y, z, n, G, opt); return r; };
+  const _apply = Guns.apply; Guns.apply = function (...a) { W.inGun = true; try { return _apply.apply(this, a); } finally { W.inGun = false; } };
+  const _cg = Cars.gather; Cars.gather = function (...a) { if (!W.riding()) return _cg.apply(this, a); const k = this.player; this.player = Game.player.inCar; try { return _cg.apply(this, a); } finally { this.player = k; } }; /* a passenger sees the inside too */
+  const _gather = Scene.gather; Scene.gather = function (dt) { return on() && W.all.length ? W.withPups(() => _gather.call(this, dt)) : _gather.call(this, dt); };
+
+  /* taking a hit from the others */
+  const FP = Fighter.prototype, _hit = FP.takeHit, _kd = FP.knockDown;
+  FP.takeHit = function (o) {
+    if (on()) {
+      if (o.car && o.car.mpo) { const D = W.driver(o.car); if (D) { o.from = D; if (this.isPlayer && !MpRoom.room.pv) { this.mpNoKd = W.stepT; return undefined; } } }
+      if (this.isPlayer && (W.bg || W.prot > 0)) { this.mpNoKd = W.stepT; return undefined; }
+      const S = Game.sandbox; if (this.isPlayer && S && S.god && MpRoom.room.md === 'ko' && o.from && o.from.mpP) { S.god = false; try { return _hit.call(this, o); } finally { S.god = true; } } /* no being invincible in a knockout game */
+    }
+    return _hit.call(this, o);
+  };
+  FP.knockDown = function (...a) { if (on() && this.mpNoKd !== undefined && W.stepT - this.mpNoKd <= 1) return undefined; return _kd.apply(this, a); };
+  const _inn = Game.isInnocent; Game.isInnocent = function (B) { if (B && B.mpo) return !B.mpP && B.team !== 1 && !B.mpHostile; return _inn.call(this, B); };
+  const _shove = Game.onShove; Game.onShove = function (A, B) { if (B.mpo && A && !A.mpo && !(B.mpP && (!MpRoom.room || !MpRoom.room.pv || B.mpProt))) MpNet.send(B.mpo, { k: 'sh', i: B.mpi, b: A.isPlayer ? 0 : A.id, a: Math.round(A.face * 1000) / 1000, b2: A.shield ? 1 : 0 }); return _shove.call(this, A, B); };
+  const _block = Game.onBlock; Game.onBlock = function (A, B) { if (B.mpo && A && !A.mpo) MpNet.send(B.mpo, { k: 'bk', i: B.mpi, b: A.isPlayer ? 0 : A.id }); return _block ? _block.call(this, A, B) : undefined; };
+  const _death = Game.onDeath; Game.onDeath = function (f, o) { const r = _death.call(this, f, o); if (on() && f && !f.mpo) W.credit(f, o); return r; };
+  const _start = Game.startDeath; Game.startDeath = function (o) {
+    const r = _start.call(this, o); if (!on()) return r; const A = o && o.from, by = A && A.mpP ? A.mpo : null, m = { k: 'ko', b: by, n: A && !A.isPlayer ? MpU.name(A.name, 24) : '' };
+    MpNet.send(null, m); if (MpRoom.hosting) MpRoom.score(MpRoom.id, m); MpUI.koLine(MpRoom.id, m); return r;
+  };
+  const _resp = Game.respawnAt; Game.respawnAt = function (...a) { const t = Sky.t, d = Sky.day, c = W.company(), r = _resp.apply(this, a); if (c) { Sky.setTime(t); Sky.day = d; } if (MpRoom.on) W.prot = 4; return r; }; /* time doesn't jump for everyone because you were in hospital */
+
+  /* the town carries on round you while you look at a menu, as long as nobody's after you: you just can't be hurt */
+  const BG = new Set(['cards', 'map', 'shop', 'casino', 'toybox', 'hospital']);
+  const _ts = Game.timeScale; Game.timeScale = function () {
+    const s = _ts.call(this); W.bg = false; if (s !== 0 || !W.company()) return s; const p = this.player, c = p && p.inCar;
+    if (!(BG.has(this.mode) || (this.paused && this.mode === 'play')) || (c && !c.mpo && c.air) || this.wanted > 0 || (this.mode !== 'hospital' && this.inCombat())) return s;
+    W.bg = true; return 1;
+  };
+  const idle = Object.assign({}, IDLE_CMD), _cmd = Game.playerCmd; Game.playerCmd = function () { const c = _cmd.call(this); if (!W.bg) return c; idle.faceAng = this.player.face; return idle; };
+  const _step = Game.step; Game.step = function (h) { const p = this.player; if (!W.bg || !p) return _step.call(this, h); const hp = p.hp, bl = p.bleed; p.bleed = 0; _step.call(this, h); if (this.player === p && p.state !== 'dead') { p.hp = Math.max(p.hp, hp); p.bleed = bl; } return undefined; };
+  const _slow = Game.slowmo; Game.slowmo = function (s, d) { if (on() && this.mode !== 'death' && W.company() && W.crowd(12000) > 1) return; _slow.call(this, s, d); };
+  const _frame = Game.frame; Game.frame = function (dt) { const r = _frame.call(this, dt); if (MpRoom.on) { W.frameT = MpU.now(); try { W.frame(dt); } catch (e) { console.error('friends', e); } } return r; };
+  const _reset = Game.resetWorld; Game.resetWorld = function () { const r = _reset.call(this); if (MpRoom.st !== 'off') W.clearPups(); return r; };
+
+  /* cars that belong to someone else */
+  const CP = Car.prototype, _dmg = CP.damage, _boom = CP.explode;
+  CP.damage = function (d, by, ...r) {
+    if (this.mpo) { if (!W.quiet && !W.inImpact && by && !by.mpo && d > 0.4) MpNet.send(this.mpo, { k: 'cd', i: this.mpi, d: Math.round(d * 10) / 10, n: by.isPlayer ? 0 : 1, g: W.inGun ? 1 : 0 }); return undefined; }
+    if (this.mpHold) return undefined; return _dmg.call(this, d, by, ...r);
+  };
+  CP.explode = function (...a) { if (this.mpo) return undefined; return _boom.apply(this, a); };
+  const _imp = Cars.impact; Cars.impact = function (c, v, x, y, mat, other) {
+    if (c.mpo || c.mpHold) return undefined;
+    const r = _imp.call(this, c, v, x, y, mat, other); if (!on() || !W.pl.size || v < 300 || !(W.shared(c)) || !W.nearFriend(c.x, c.y, 12000)) return r;
+    const now = MpU.now(); if (now - (c.mpIT || 0) < 150) return r; c.mpIT = now; const [lx, ly] = c.local(x, y); MpNet.send(null, { k: 'ci', i: c.id, v: Math.round(v), x: Math.round(lx), y: Math.round(ly) }); return r;
+  };
+  const _near = Cars.nearestEnterable; Cars.nearestEnterable = function (x, y, r) { const c = _near.call(this, x, y, r); return c && c.mpo && c.air ? null : c; };
+  const _enter = Game.enterCar; Game.enterCar = function (c, ...a) { if (c && c.mpo) { W.use(c); return undefined; } if (c && MpRoom.on) W.tagCar(c); return _enter.call(this, c, ...a); };
+  const _exit = Game.exitCar; Game.exitCar = function (...a) { const r = _exit.apply(this, a), p = this.player; if (p && !p.inCar) p.mpSeat = 0; return r; };
+  const _draw = Cars.draw; Cars.draw = function (c, inside) { const r = _draw.call(this, c, inside); if (c.mpo && (c.T.bike || c.T.rider) && !c.burnt && !c.fallen && Cam.dist(c.x, c.y, c.z) < 9000) { const D = W.driver(c); if (D) Bikes.rider(c, D); else if (c.mode === 'net' && c.driverType) Bikes.rider(c, null); } return r; };
+  /* a passenger has no pedals, gears, switches or checklist */
+  const _road = CarSys.road; CarSys.road = function (c) { return c && c.mpo ? false : _road.call(this, c); };
+  const _shown = VCtl.shown; VCtl.shown = function () { return W.riding() ? false : _shown.call(this); };
+  const _def = Procs.defOf; Procs.defOf = function (c, ...a) { return c && c.mpo ? null : _def.call(this, c, ...a); };
+  const _pu = Procs.update; Procs.update = function (c, dt) { if (c && c.mpo) return undefined; return _pu.call(this, c, dt); };
+  const _cam = Game.camera; Game.camera = function (dt) {
+    const r = _cam.call(this, dt), p = this.player; if (!p || !p.inCar || !p.inCar.mpo || this.camMode !== 'cockpit') return r;
+    const c = p.inCar, back = (p.mpSeat || 1) > 1, rx = -Math.sin(c.yaw), ry = Math.cos(c.yaw), side = (Cam.x - c.x) * rx + (Cam.y - c.y) * ry, k = (p.mpSeat || 1) % 2 ? -2 * side : 0; Cam.x += rx * k; Cam.y += ry * k;
+    if (back && !c.T.bike) { Cam.x -= Math.cos(c.yaw) * 85; Cam.y -= Math.sin(c.yaw) * 85; Cam.z += 6; } if (c.T.bike) { Cam.x -= Math.cos(c.yaw) * 45; Cam.y -= Math.sin(c.yaw) * 45; Cam.z += 12; } return r;
+  };
+
+  /* friends in the same streets share them: the people and traffic are split between your games, not doubled up */
+  const _tm = Traffic.manage; Traffic.manage = function (dt) { const n = MpRoom.on ? W.crowd(22000) : 1; if (n < 2) return _tm.call(this, dt); const t = this.target; this.target = Math.ceil(t / n); try { return _tm.call(this, dt); } finally { this.target = t; } };
+  const _civ = Peds.spawnCiv; Peds.spawnCiv = function (...a) { const n = MpRoom.on ? W.crowd(12000) : 1; if (n > 1) { let c = 0; for (const f of Game.fighters) if (!f.isPlayer && f.team === 4 && !f.quest && f.state !== 'dead') c++; if (c >= Math.ceil(24 / n)) return null; } return _civ.apply(this, a); };
+
+  /* bangs, speech and dropped weapons */
+  const _ex = FX.explosion; FX.explosion = function (x, y, z, ...a) { const r = _ex.call(this, x, y, z, ...a); if (on()) W.boom(x, y, z); return r; };
+  const _bub = FX.bubble; FX.bubble = function (f, s, d) {
+    const r = _bub.call(this, f, s, d); if (!on() || W.quiet || !f || f.mpo || !W.pl.size || typeof s !== 'string' || !W.here() || !W.nearFriend(f.x, f.y, 3000) || W.fixed(f)) return r;
+    const now = MpU.now(); W.sayQ = (W.sayQ || []).filter((t) => now - t < 1000); if (W.sayQ.length < 4) { W.sayQ.push(now); MpNet.send(null, { k: 'bb', i: f.isPlayer ? 0 : f.id, x: MpU.name(s, 90) }); } return r;
+  };
+  const _place = Items.place; Items.place = function (...a) { const it = _place.apply(this, a); if (it) it.mst = true; return it; };
+  const _rem = Items.remove; Items.remove = function (it) { if (it && it.mid) { if (MpRoom.on) MpNet.send(null, { k: 'i-', i: it.mid }); W.items.delete(it.mid); it.mid = undefined; } return _rem.call(this, it); };
+
+  /* names over heads, friends on the maps */
+  const tag = (o, P, m) => {
+    const f = P.f, c = f.inCar, pt = {}, x = c ? c.x : f.J[0], y = c ? c.y : f.J[1], z = c ? c.z + c.T.H + 40 : f.J[2] + (f.state === 'down' || f.state === 'dead' ? 40 : 34); if (c && Game.player.inCar === c && Game.camMode === 'cockpit') return;
+    if (!c && FX.bubbles.some((b) => b.f === f)) return; /* talking: the speech bubble goes where the name was */
+    if (!Cam.project(x, y, z, pt) || pt.d > 60000) return; if (pt.x < -60 || pt.x > Cam.cw + 60 || pt.y < -30 || pt.y > Cam.ch + 30) return;
+    const far = pt.d > 2500, s = far ? 12 : 14, col = MpRoom.col(m), a = pt.d > 45000 ? 0.4 : 1; o.save(); o.globalAlpha = a; o.font = `800 ${s}px "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif`; o.textBaseline = 'middle'; o.textAlign = 'left';
+    const label = m.n + (far ? '  ' + Math.round(pt.d / 100) + ' m' : ''), w = o.measureText(label).width + 24, h = s + 8, X = pt.x - w / 2, Y = pt.y - h;
+    o.fillStyle = 'rgba(14,15,18,0.78)'; o.beginPath(); roundRect(o, X, Y, w, h, 5); o.fill(); o.fillStyle = col; o.beginPath(); o.arc(X + 10, Y + h / 2, 4, 0, TAU); o.fill(); o.fillStyle = '#fff'; o.fillText(label, X + 18, Y + h / 2 + 0.5);
+    if (!far && !c && f.state !== 'dead') { const k = clamp(f.hp / f.maxHp, 0, 1); o.fillStyle = 'rgba(0,0,0,0.6)'; o.fillRect(X, Y + h + 2, w, 4); o.fillStyle = f.mpProt ? '#cfd8e3' : k > 0.5 ? '#6fd07a' : k > 0.25 ? '#ffd23f' : '#ff5a4a'; o.fillRect(X, Y + h + 2, w * k, 4); }
+    o.restore();
+  };
+  const _over = Scene.overlay; Scene.overlay = function (o, dt) { const r = _over.call(this, o, dt); if (!on() || Game.mode !== 'play' && Game.mode !== 'talk') return r; for (const P of W.pl.values()) { const m = MpRoom.who(P.id); if (P.f && m && P.buf.length && !(MpRoom.isAway(P.id) && MpU.now() - P.seen > 4000)) tag(o, P, m); } return r; };
+  const where = (P) => { const c = P.f && P.f.inCar; return c ? [c.x, c.y] : P.f && P.buf.length ? [P.f.x, P.f.y] : P.last ? [P.last[1], P.last[2]] : null; };
+  const _map = UI.drawMap; UI.drawMap = function (...a) {
+    const r = _map.apply(this, a), T = this.mapT, cv = $('#mapCv'); if (!on() || !T || !cv || Abroad.on) return r; const g = cv.getContext('2d');
+    for (const P of W.pl.values()) { const m = MpRoom.who(P.id), q = where(P); if (!m || !q) continue; const x = T.ox + q[0] / MPC * T.k, y = T.oy + q[1] / MPC * T.k; g.save(); g.fillStyle = MpRoom.col(m); g.strokeStyle = '#111'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.fill(); g.stroke(); g.font = '800 14px "Barlow Semi Condensed", Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeText(m.n, x, y - 18); g.fillStyle = '#fff'; g.fillText(m.n, x, y - 18); g.restore(); }
+    return r;
+  };
+  const _mini = UI.drawMini; UI.drawMini = function (...a) {
+    const r = _mini.apply(this, a), cv = $('#mini'), p = Game.player; if (!on() || !cv || !p || Abroad.on || !W.pl.size) return r;
+    const g = cv.getContext('2d'), S = cv.width, H = S / 2, inCar = !!p.inCar, k = H / (inCar ? 230 : 120), pos = Q.pp(), a0 = Game.camMode === 'fp' || Game.camMode === 'cockpit' || Game.camMode === 'chase' ? Cam.yaw : inCar ? p.inCar.yaw : p.face, th = -a0 - Math.PI / 2, ct = Math.cos(th), st = Math.sin(th);
+    for (const P of W.pl.values()) { const m = MpRoom.who(P.id), q = where(P); if (!m || !q) continue; const dx = (q[0] - pos.x) / MPC * k, dy = (q[1] - pos.y) / MPC * k; let x = dx * ct - dy * st, y = dx * st + dy * ct; const d = Math.hypot(x, y), R = H - 11, out = d > R; if (out) { x *= R / d; y *= R / d; } g.fillStyle = MpRoom.col(m); g.strokeStyle = '#111'; g.lineWidth = 2.5; g.beginPath(); if (out) { const b = Math.atan2(y, x); g.moveTo(H + x + Math.cos(b) * 9, H + y + Math.sin(b) * 9); g.lineTo(H + x + Math.cos(b + 2.3) * 9, H + y + Math.sin(b + 2.3) * 9); g.lineTo(H + x + Math.cos(b - 2.3) * 9, H + y + Math.sin(b - 2.3) * 9); g.closePath(); } else g.arc(H + x, H + y, 8, 0, TAU); g.fill(); g.stroke(); }
+    return r;
+  };
+}
+
+/* ---- gh/40_mp_ui.js ---- */
+/* ================= Friends: the screens ================= */
+const mpText = (s) => String(s).replace(/\bGary\b/g, 'Ga\u2060ry'); /* the game swaps "Gary" for your own name in messages; a friend called Gary keeps his */
+const MpUI = {
+  open: null, form: { max: 4, mode: 'free' }, wantGo: 0, drawn: '',
+  el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; },
+  shown() { return $('#mp').classList.contains('on'); },
+  init() {
+    const on = (id, ev, fn) => $('#' + id).addEventListener(ev, fn), stop = (e) => e.stopPropagation();
+    for (const i of $$('#mp input[type=text],#mpSay input')) { i.addEventListener('keydown', (e) => { if (e.key === 'Escape') { i.blur(); if (i.id === 'mpSayI') this.talk(false); } e.stopPropagation(); }); i.addEventListener('keyup', stop); }
+    const me = $('#mpMe'); on('mpMe', 'input', () => { const v = PName.clean(me.value); if (v !== me.value) me.value = v; Settings.pname = v.trim(); saveSettings(); PName.apply(); const p = $('#pName'); if (p) p.value = v; this.hintName(); });
+    on('mpMe', 'keydown', (e) => { if (e.key === 'Enter') me.blur(); });
+    const code = $('#mpCode'); on('mpCode', 'input', () => { const c = MpU.tidy(code.value), v = c.length > 3 ? c.slice(0, 3) + ' ' + c.slice(3) : c; if (v !== code.value) code.value = v; });
+    on('mpJoin', 'submit', (e) => { e.preventDefault(); code.blur(); this.sound(); MpRoom.join(code.value); });
+    for (const id of ['mpMax', 'mpMax2']) for (let n = 2; n <= MP_CFG.max; n++) { const b = this.el('button', '', String(n)); b.type = 'button'; b.dataset.v = n; $('#' + id).appendChild(b); }
+    const seg = (id, fn) => on(id, 'click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { sfx('uiClick'); fn(b.dataset.v); this.sync(); } });
+    seg('mpMax', (v) => { this.form.max = +v; }); seg('mpMode', (v) => { this.form.mode = v; if (v === 'ko') $('#mpPvp').checked = true; });
+    seg('mpMax2', (v) => MpRoom.set({ mx: +v })); seg('mpMode2', (v) => MpRoom.set({ md: v })); seg('mpTg', (v) => MpRoom.set({ tg: +v }));
+    on('mpNew', 'submit', (e) => { e.preventDefault(); this.sound(); MpRoom.create({ name: $('#mpName').value, max: this.form.max, mode: this.form.mode, pvp: $('#mpPvp').checked || this.form.mode === 'ko' }); });
+    on('mpPvp', 'change', () => { if (!$('#mpPvp').checked && this.form.mode === 'ko') { this.form.mode = 'free'; this.sync(); } });
+    on('mpPvp2', 'change', (e) => MpRoom.set(e.target.checked ? { pv: 1 } : { pv: 0, md: 'free' })); on('mpLock', 'change', (e) => MpRoom.set({ lk: e.target.checked }));
+    on('mpRen', 'change', (e) => MpRoom.set({ n: e.target.value })); on('mpRen', 'keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+    on('mpShy', 'change', (e) => { Settings.mpShy = e.target.checked; saveSettings(); });
+    on('mpStop', 'click', () => { MpRoom.leave(true); }); on('mpLeave', 'click', () => { sfx('uiClick'); MpRoom.leave(); });
+    on('mpCopy', 'click', () => this.copy(MpRoom.code, 'Code copied.')); on('mpShare', 'click', () => this.share());
+    on('mpGo', 'click', () => this.go());
+    on('mpErrGo', 'click', () => { const c = MpRoom.lastTry; if (MpRoom.errCode === 'empty') MpRoom.create({ code: c, name: $('#mpName').value, max: this.form.max, mode: this.form.mode, pvp: $('#mpPvp').checked }); else MpRoom.join(c); });
+    const say = (inp) => { const v = inp.value; if (MpRoom.say(v)) inp.value = ''; };
+    on('mpChatF', 'submit', (e) => { e.preventDefault(); say($('#mpChatI')); });
+    on('mpSayF', 'submit', (e) => { e.preventDefault(); const i = $('#mpSayI'); if (i.value.trim()) say(i); this.talk(false); });
+    on('mpSayX', 'click', () => this.talk(false));
+    for (const q of MP_QUICK) { const b = this.el('button', '', q); b.type = 'button'; b.addEventListener('click', () => { MpRoom.say(q); this.talk(false); }); $('#mpQuick').appendChild(b); }
+    const hush = (id, fn) => { const b = $('#' + id); b.addEventListener('pointerdown', stop); b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); };
+    hush('mpBarR', () => this.panel()); hush('mpBarC', () => this.talk(true));
+    window.addEventListener('pagehide', (e) => { MpRoom.shut = !e.persisted; if (MpRoom.on) MpRoom.tellMe(true); }); window.addEventListener('pageshow', () => { MpRoom.shut = false; }); /* closed or refreshed: the seat's kept a little while */
+    document.addEventListener('visibilitychange', () => { if (MpRoom.on) MpRoom.tellMe(true); });
+    window.addEventListener('hashchange', () => this.fromLink());
+    this.sync(true); this.wait = setInterval(() => {
+      const menu = $('#menu').classList.contains('on'); if (!window.__READY && !menu) return;
+      if (!this.back) { this.back = true; const c = this.linkCode(), s = MpRoom.store('seat'); if (c && s && s.c === c && MpRoom.st === 'off') MpRoom.join(c); } /* it was only a refresh: straight back in */
+      if (menu) { clearInterval(this.wait); this.fromLink(); }
+    }, 300);
+  },
+  sound() { AudioSys.init(); sfx('uiClick'); },
+  hintName() { $('#mpName').placeholder = `${MpRoom.myName()}’s room`; },
+  linkCode() { const m = /[#&?]room=([^&]+)/i.exec(location.hash || ''); if (!m) return ''; let v = m[1]; try { v = decodeURIComponent(v); } catch (e) { /* use it as it is */ } const c = MpU.tidy(v); return MpU.okCode(c) ? c : ''; },
+  /* opened from a friend's link: the code is already typed in, you just press Join */
+  fromLink() {
+    const c = this.linkCode(); if (!c) return; if (MpRoom.st === 'off') $('#mpCode').value = c.slice(0, 3) + ' ' + c.slice(3); else if (MpRoom.code !== c) return;
+    if (Game.mode === 'menu' && $('#menu').classList.contains('on') && !this.shown()) { UI.open('mp'); this.sync(true); }
+  },
+  panel() { if (this.shown()) return; this.talk(false); if (Game.mode === 'play' && !Game.paused) UI.togglePause(true); if (Game.mode === 'menu' || Game.paused) { UI.open('mp'); this.sync(true); } },
+  go() {
+    if (Game.mode === 'menu') { this.wantGo = MpU.now(); UI.act(Store.get('world', null) ? 'continue' : 'new'); this.wantGo = MpU.now(); return; }
+    UI.togglePause(false, true);
+  },
+  copy(t, msg) { const old = () => { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } a.remove(); UI.toast(ok ? msg : `Couldn’t copy. The code is ${MpRoom.code}.`, 2); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => UI.toast(msg, 1.8), old); else old(); },
+  share() {
+    const url = MpRoom.link(), text = `Join my room in Average British Street. The code is ${MpRoom.code}.`; if (!url) { this.copy(MpRoom.code, 'Code copied.'); return; }
+    if (navigator.share && Input.touch) navigator.share({ title: 'Average British Street', text, url }).catch((e) => { if (!e || e.name !== 'AbortError') this.copy(url, 'Link copied.'); }); else this.copy(url, 'Link copied. Send it to a friend.');
+  },
+  /* quick chat over the game, without stopping it */
+  talk(show) {
+    const b = $('#mpSay'); if (show === b.classList.contains('on')) return; if (show && (!MpRoom.on || Game.mode !== 'play')) return; b.classList.toggle('on', show);
+    if (show) { MpRoom.unread = 0; Input.keys = Object.create(null); Input.releasePointer(); $('#mpSayI').value = ''; if (!Input.touch) $('#mpSayI').focus(); this.bar(); }
+    else { $('#mpSayI').blur(); if (!Input.touch && Game.mode === 'play' && !Game.paused) Input.requestPointer(); }
+  },
+  joined() { if (!this.shown()) UI.toast(mpText(`You’re in ${MpRoom.room.n}.`), 2.2); sfx('uiPick', { vol: 0.6 }); this.wantGo = Game.mode === 'menu' ? 0 : MpU.now(); },
+  ding(inn) { sfx(inn ? 'uiPick' : 'uiFlip', { vol: 0.5 }); },
+  blip() { if (!this.shown() && !$('#mpSay').classList.contains('on')) MpRoom.unread++; sfx('uiFlip', { vol: 0.45 }); this.bar(); },
+  line(o) { const d = this.el('div', o.sys ? 's' : ''); if (o.sys) d.textContent = o.t; else { const b = this.el('b', '', o.n + ' '); b.style.color = o.c; d.append(b, document.createTextNode(o.t)); } return d; },
+  chatLine(o) {
+    const L = $('#mpChatLog'), stick = L.scrollHeight - L.scrollTop - L.clientHeight < 40; L.appendChild(this.line(o)); while (L.children.length > 80) L.removeChild(L.firstChild); if (stick) L.scrollTop = 1e6;
+    const H = $('#mpLog'), d = this.line(o); H.appendChild(d); while (H.children.length > 5) H.removeChild(H.firstChild); setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 520); }, o.sys ? 5000 : 9000);
+  },
+  koLine(f, m) {
+    const v = MpRoom.who(f), k = typeof m.b === 'string' ? MpRoom.who(m.b) : null; if (!v) return; const meV = f === MpRoom.id, meK = k && k.i === MpRoom.id, by = !k && MpU.name(m.n, 24);
+    UI.feed(mpText(k ? `${meK ? 'You' : k.n} knocked out ${meV ? 'you' : v.n}` : by ? `${by} got ${meV ? 'you' : v.n}` : `${meV ? 'You’re' : v.n + ' is'} down`));
+    if (meK && k !== v) { sfx('uiCash', { vol: 0.6 }); UI.toast(mpText(`You knocked out ${v.n}.`), 1.8); }
+  },
+  winner(m) { const me = m.i === MpRoom.id; UI.banner(mpText(me ? 'You win' : `${m.n} wins`), `First to ${MpRoom.room.tg} knockouts. A new round starts in a few seconds.`, 4); sfx('uiQuest'); MpRoom.sys(`${m.n} won the round.`, m); },
+
+  /* ---- drawing ---- */
+  status(m) {
+    if (m.i === MpRoom.id) return Game.mode === 'menu' ? 'At the menu' : 'You'; if (MpRoom.isAway(m.i)) return 'Away'; const L = MpRoom.live.get(m.i); if (!L) return 'Connecting';
+    const s = L.st === 'town' ? L.ar || 'In town' : L.st === 'busy' ? L.ar || 'Busy' : 'At the menu', P = MpWorld.pl.get(m.i); return s + (P && P.f && P.f.inCar && L.st === 'town' ? `, in a ${P.f.inCar.T.name}` : '') + (L.w ? `, wanted (${L.w} star${L.w > 1 ? 's' : ''})` : '');
+  },
+  net(m) { if (m.i === MpRoom.id) return ''; const w = MpNet.route(m.i), p = MpNet.peers.get(m.i); return w === 'direct' ? (p.rtt ? `${Math.max(1, Math.round(p.rtt))} ms` : 'Connected') : w === 'host' ? 'Via the host' : MpRoom.live.get(m.i) || MpU.now() - (MpRoom.heardAt.get(m.i) || 0) < 9000 ? 'Slow link' : '…'; },
+  sync(full) { if (full) this.drawn = ''; if (this.pending) return; this.pending = true; requestAnimationFrame(() => { this.pending = false; try { this.draw(); } catch (e) { console.error('friends screen', e); } }); if (document.hidden) { this.pending = false; this.draw(); } },
+  press(id, v) { for (const b of $$('#' + id + ' button')) b.setAttribute('aria-pressed', String(b.dataset.v) === String(v)); },
+  draw() {
+    const R = MpRoom, r = R.room, inn = R.on, wait = R.st === 'joining';
+    document.body.classList.toggle('mp-on', inn); if (this.was !== R.st) { this.was = R.st; this.open = null; $('#mp .panel').scrollTop = 0; } $('#mpOut').hidden = inn || wait; $('#mpWait').hidden = !wait; $('#mpIn').hidden = !inn;
+    $('#mpErr').hidden = !R.err || inn || wait; if (R.err) { $('#mpErrT').textContent = R.err; const g = $('#mpErrGo'); g.hidden = !(R.errCode && R.lastTry); g.textContent = R.errCode === 'empty' ? 'Open it yourself' : 'Try again'; }
+    $('#mpTitle').textContent = inn ? r.n : 'Play with friends';
+    const mb = $('#mpMenuT'); if (mb) mb.textContent = inn ? `${r.n}, ${r.ms.length} here` : 'rooms with a name and a code'; const pb = $('#mpPauseT'); if (pb) pb.textContent = inn ? `${r.n}, ${r.ms.length} here` : 'open or join a room';
+    if (wait) { $('#mpWaitC').textContent = R.code.slice(0, 3) + ' ' + R.code.slice(3); $('#mpWaitT').textContent = R.note; return; }
+    if (!inn) {
+      const me = $('#mpMe'); if (document.activeElement !== me) me.value = Settings.pname || ''; this.hintName(); this.press('mpMax', this.form.max); this.press('mpMode', this.form.mode); $('#mpShy').checked = !!Settings.mpShy;
+      const L = (Store.get('mprooms', []) || []).filter((q) => q && MpU.okCode(String(q.c))), W = $('#mpRec'); $('#mpRecW').hidden = !L.length; W.textContent = ''; for (const q of L) { const b = this.el('button', 'btn', `${MpU.name(q.n, 28)} (${q.c})`); b.type = 'button'; b.addEventListener('click', () => { this.sound(); MpRoom.join(q.c); }); W.appendChild(b); }
+      this.bar(); return;
+    }
+    const host = R.hosting; $('#mpPlate').textContent = R.code.slice(0, 3) + ' ' + R.code.slice(3);
+    $('#mpSub').textContent = `${r.md === 'ko' ? `Knockouts, first to ${r.tg}` : 'Free roam'}. ${r.ms.length} of ${r.mx} here${r.lk ? ', locked' : ''}. Players ${r.pv ? 'can' : 'can’t'} hurt each other.`;
+    $('#mpGo').textContent = Game.mode === 'menu' ? 'Into town' : 'Back to it'; $('#mpSet').hidden = !host;
+    if (host) { const n = $('#mpRen'); if (document.activeElement !== n) n.value = r.n; this.press('mpMax2', r.mx); for (const b of $$('#mpMax2 button')) b.disabled = +b.dataset.v < r.ms.length; this.press('mpMode2', r.md); this.press('mpTg', r.tg); $('#mpTgW').hidden = r.md !== 'ko'; $('#mpPvp2').checked = !!r.pv; $('#mpLock').checked = !!r.lk; }
+    this.people(); this.bar();
+  },
+  people() {
+    const R = MpRoom, U = $('#mpList'), key = JSON.stringify([R.list.map((m) => [m.i, m.n, m.s, m.k, m.i === R.room.h]), R.room.md, this.open, R.hosting, [...R.muted], R.others.map((m) => this.canGo(m.i))]);
+    if (key !== this.drawn) {
+      this.drawn = key; U.textContent = '';
+      for (const m of [...R.list].sort((a, b) => a.j - b.j)) {
+        const li = this.el('li'), b = this.el('button', 'mp-row'), i = this.el('i'), me = m.i === R.id; b.type = 'button'; b.dataset.id = m.i; i.style.background = R.col(m); b.append(i, this.el('span', '', m.n + (R.room.md === 'ko' ? `  ${m.k}` : '')), this.el('em'), this.el('small')); b.disabled = me; b.setAttribute('aria-expanded', this.open === m.i);
+        if (!me) b.addEventListener('click', () => { this.open = this.open === m.i ? null : m.i; this.people(); });
+        li.appendChild(b);
+        if (this.open === m.i && !me) {
+          const A = this.el('div', 'mp-act'), add = (t, cls, fn) => { const q = this.el('button', 'btn ' + cls, t); q.type = 'button'; q.addEventListener('click', fn); A.appendChild(q); };
+          if (this.canGo(m.i)) add('Go to them', 'y', () => { if (MpWorld.goTo(m.i)) UI.togglePause(false, true); });
+          add(R.muted.has(m.i) ? 'Unmute' : 'Mute', '', () => { if (R.muted.has(m.i)) R.muted.delete(m.i); else R.muted.add(m.i); this.people(); });
+          if (R.hosting) add('Remove from the room', 'r', () => { this.open = null; R.kick(m.i); }); li.appendChild(A);
+        }
+        U.appendChild(li);
+      }
+    }
+    for (const b of $$('#mpList .mp-row')) { const m = R.who(b.dataset.id); if (!m) continue; const s = (m.i === R.room.h ? 'Host. ' : '') + this.status(m), n = this.net(m), S = b.querySelector('small'), E = b.querySelector('em'); if (S.textContent !== s) S.textContent = s; if (E.textContent !== n) E.textContent = n; }
+  },
+  canGo(id) { const P = MpWorld.pl.get(id); return !!(P && P.last && MpWorld.here() && Game.player && Game.player.state !== 'dead'); },
+  bar() {
+    const R = MpRoom; if (!R.on) return; const b = $('#mpBarR'), c = $('#mpBarC'), k = [R.list.length, R.unread, R.room.md, R.list.map((m) => m.k + m.n).join()].join('|'); if (k === this.barK) return; this.barK = k;
+    b.textContent = ''; b.append(document.createTextNode('Friends '), this.el('b', '', String(R.list.length)), this.el('kbd', '', 'L')); c.textContent = ''; c.append(document.createTextNode('Chat '), ...(R.unread ? [this.el('b', '', String(R.unread))] : []), this.el('kbd', '', 'Y')); c.classList.toggle('new', R.unread > 0);
+    const K = $('#mpKo'); K.classList.toggle('on', R.room.md === 'ko'); if (R.room.md === 'ko') { K.textContent = ''; for (const m of [...R.list].sort((a, q) => q.k - a.k).slice(0, 5)) { const d = this.el('div'), i = this.el('i'); i.style.background = R.col(m); d.append(i, this.el('span', '', m.n), this.el('b', '', String(m.k))); K.appendChild(d); } }
+  },
+  tickList() { const A = MpNet.air, cut = !!A && !A.up && MpU.now() - (this.cutT || MpU.now()) > 6000; if (!A || A.up) this.cutT = 0; else if (!this.cutT) this.cutT = MpU.now(); $('#mpWarn').hidden = !cut; if (this.shown()) this.people(); this.bar(); const w = this.wantGo; if (w && MpWorld.here()) { const P = MpWorld.friends().find((q) => q.id === MpRoom.room.h) || MpWorld.friends()[0]; if (P && MpU.now() - MpWorld.joinT > 700 && Game.mode === 'play' && !Brawl.on) { this.wantGo = 0; if (MpWorld.goTo(P.id)) UI.toast(mpText(`You’re next to ${MpRoom.who(P.id).n}.`), 2.4); } else if (MpU.now() - w > 20000) this.wantGo = 0; } },
+};
+{
+  const _act = UI.act; UI.act = function (a, ...z) { if (a === 'mp') { sfx('uiClick'); this.open('mp'); MpUI.sync(true); return; } return _act.call(this, a, ...z); };
+  const _key = Input.keyAction; Input.keyAction = function (k, e) { if (MpRoom.on && Game.mode === 'play' && !Game.paused && (k === 'KeyY' || k === 'KeyL')) { if (e) e.preventDefault(); if (k === 'KeyY') MpUI.talk(true); else MpUI.panel(); return; } return _key.call(this, k, e); };
+  const _menu = UI.refreshMenu; UI.refreshMenu = function (...a) { const r = _menu.apply(this, a); MpUI.sync(true); return r; };
+  const _mode = UI.syncMode; UI.syncMode = function (...a) { const r = _mode.apply(this, a); if (Game.mode !== 'play') MpUI.talk(false); return r; };
+  setTimeout(() => MpUI.init(), 0);
+}
 
 /* ---- 25_main.js ---- */
 /* ================= boot + main loop ================= */
