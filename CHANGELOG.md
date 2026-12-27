@@ -2,6 +2,10 @@
 
 ## 27 December 2026
 
+### Activation key
+
+- The game starts with its original vehicles and weapons. The later ones, and the games on the pier, are encrypted. Put the activation code into Settings to unlock them; that browser remembers it.
+
 ### Cloth, physics and real walking
 
 - Clothes move: hems, sleeves, trouser legs and long hair swing, catch the wind and crease where an arm or leg bends. Gaius’s leather skirt is made of real hanging strips.

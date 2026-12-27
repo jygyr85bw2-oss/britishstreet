@@ -17,7 +17,13 @@ To update the game later, upload a new `index.html` over the old one.
 
 What changed and when: [CHANGELOG.md](CHANGELOG.md), or **Update log** on the game's menu.
 
+## Activation key
+
+The game starts with its original vehicles and weapons. The rest (the supercars and the 919, tanks, the extra jets, helicopters, ships, boats, bikes and lorries, 24 later weapons, and all the games on the pier and at the bookies) is encrypted in the page. Type the activation code into **Settings → Activation key** and the game restarts with everything. That browser remembers it; **Lock them again** in the same place undoes it.
+
 ## What's in it
+
+With the activation code in:
 
 - An open seaside town with terraced streets, shops, a pier horse, a park, an RAF base and a naval dock.
 - Fights with deliberately awkward Half Sword style sword controls, limb removal and upgrade cards, plus guns.
