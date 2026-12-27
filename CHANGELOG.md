@@ -1,5 +1,19 @@
 # Update log
 
+## 27 December 2026
+
+### Cloth, physics and real walking
+
+- Clothes move: hems, sleeves, trouser legs and long hair swing, catch the wind and crease where an arm or leg bends. Gaius’s leather skirt is made of real hanging strips.
+- Washing on the line, flags, shop awnings, market stalls, bunting and pub signs blow about, and move when you walk through them, shoot them or blow something up nearby.
+- About 1,700 things in the street can be knocked over, stacked, kicked, shot or driven through: bins, crates, barrels, café tables, cones, boards and more. Street lamps and bollards come down if you hit them fast enough.
+- People walk and run properly: heel first and off the toes, planted feet that don’t slide, hips and arms that swing, weight shifted from leg to leg, and a lean into turns. Your own view moves with your steps, and what you’re holding trails and kicks. Turn off screen shake in Settings to keep the view steady.
+- Weathered walls and roofs, patched and cracked tarmac, puddles that reflect the street, real rooms behind shop and house windows, telegraph poles, aerials, dishes, drains and trees that bend with the wind.
+
+### Horse
+
+- Horse.
+
 ## 26 December 2026
 
 ### People, streets and cars that look real
@@ -8,7 +22,7 @@
 - Photographed brick, slate, tarmac, paving, grass and sand on every building and street, here and abroad.
 - Trees with real leaves, grass you can see the blades of, and front doors, curtains and blinds that differ from house to house.
 - Everyday cars and vans redrawn with modern faces, darker glass and UK number plates.
-- 36 hand weapons remade from the real things, from the gladius and the claymore to a cricket bat and a garden gnome, and you carry them where you can see them.
+- 35 hand weapons remade from the real things, from the gladius and the claymore to a cricket bat and a garden gnome, and you carry them where you can see them.
 - Gaius’s helmet, belt and leather skirt remade.
 - Fixed: windows and street lamps now go dark in a power cut, and the power station’s rooms are lit again.
 
@@ -142,4 +156,4 @@
 
 ### Average British Street goes online
 
-- An open seaside town with sword fights, cars, a casino, a six-star wanted level and an AI Lab.
+- An open seaside town with sword fights, cars, a horse, a six-star wanted level and an AI Lab.

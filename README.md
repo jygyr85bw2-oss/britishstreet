@@ -1,6 +1,6 @@
 # Average British Street
 
-A first-person open-world gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, fighter jets from six countries, warships and a carrier, a six-star wanted level, a pier casino, an AI Lab and locals with minds of their own.
+A first-person open-world gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, fighter jets from six countries, warships and a carrier, a six-star wanted level, a pier horse, an AI Lab and locals with minds of their own.
 
 **Play it:** https://jygyr85bw2-oss.github.io/britishstreet/
 
@@ -19,7 +19,7 @@ What changed and when: [CHANGELOG.md](CHANGELOG.md), or **Update log** on the ga
 
 ## What's in it
 
-- An open seaside town with terraced streets, shops, a pier casino, a park, an RAF base and a naval dock.
+- An open seaside town with terraced streets, shops, a pier horse, a park, an RAF base and a naval dock.
 - Fights with deliberately awkward Half Sword style sword controls, limb removal and upgrade cards, plus guns.
 - Drivable cars, jets with missiles and complicated start-ups, boats from jet skis to warships.
 - Seven guns with real sights: hold right click (or tap Aim) to bring one up and look down it; the sniper rifle has a proper scope.
@@ -38,6 +38,8 @@ What changed and when: [CHANGELOG.md](CHANGELOG.md), or **Update log** on the ga
 - Wounds you can see: entry holes and ragged exit wounds, stab slits, slashes, burns and shrapnel; vehicles get bullet holes, cracked glass and torn, scorched metal from RPGs.
 - Muddleton Moor Speed Strip: a two-kilometre straight with start lights, timing (0-60, 0-100, quarter mile, kilometre, mile, top speed) and personal bests for every vehicle.
 - Type your own name on the main menu.
+- Cloth and physics: clothes, hair, washing, flags, awnings and bunting that move in the wind and get knocked about, and about 1,700 street objects you can topple, stack, kick, shoot or drive through.
+- People who walk and run like people, with planted feet, and streets with weathered walls, cracked tarmac, reflecting puddles, rooms behind the windows and telegraph wires.
 - People, streets and trees that look real: 69 different adults with proper faces, hair and clothes, photographed brick, slate, tarmac and paving, leafy trees and grass blades, and modern cars and vans with number plates.
 - A better-looking town: real sun shadows (buildings shade the street, cars and people sit on their shadows), a colour grade, wet roads that shine, and fixed cockpit views: car cabins now have a headlining, door cards and a floor, sports cars sit you back from the dials, jets have a proper cockpit and HUD, and looking back leans you round your seat.
 - Throats: a blade across the neck opens the carotid and they bleed out in seconds, hands to the throat. Come up behind someone with a blade and press E to cut their throat quietly, or without one to put them in a chokehold and out cold.
@@ -82,7 +84,7 @@ On the main menu (or from the pause menu) choose **Play with friends**.
 - **Join a room**: type the code or open the link.
 - In town you see each other with names over your heads and on the map. You can fight side by side or each other, get in a friend's car as a passenger, take over a car they've left, and pick up a weapon they've dropped. People, traffic and police made by one player's game are there for everyone nearby, and time and weather follow the host.
 - The room lists who's in and what they're up to: go to someone, mute them, or (the host) remove them, lock the room and change the rules. If the host leaves, whoever has been there longest takes over.
-- Everyone keeps their own save, money, quests, shops and wanted level. Fires, gas leaks, disasters, the power station and the print works doors are worked out in each player's own game, so they aren't shared. Players only see each other in Muddleton, not abroad or in the piano, duel, casino and AI screens.
+- Everyone keeps their own save, money, quests, shops and wanted level. Fires, gas leaks, disasters, the power station and the print works doors are worked out in each player's own game, so they aren't shared. Players only see each other in Muddleton, not abroad or in the piano, duel, horse and AI screens.
 
 GitHub Pages can't run a game server, so there isn't one. Players find each other through four free public message servers (broker.emqx.io, broker.hivemq.com, public.cloud.shiftr.io and test.mosquitto.org) and then connect straight to each other with WebRTC, using Google's and Cloudflare's STUN servers to find a way through home routers. Everything sent through the message servers is encrypted with a key made from the room code. If two players can't connect directly, the host passes their messages on; if that isn't possible either, they go through the message servers, which is jerkier. Those servers are run for free by other people and can be busy or down.
 
