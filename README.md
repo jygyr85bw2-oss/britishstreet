@@ -1,8 +1,8 @@
 # Average British Street
 
-A first-person open-world gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, fighter jets from six countries, warships and a carrier, a six-star wanted level, a pier horse, an AI Lab and locals with minds of their own.
+A first-person open-world gladiator game in a drizzly British seaside town: awkward Half Sword style sword fights, cars, fighter jets from six countries, warships and a carrier, a six-star wanted level, a pier casino, an AI Lab and locals with minds of their own.
 
-**Play it:** https://jygyr85bw2-oss.github.io/britishstreet/
+**Play it:** once GitHub Pages is switched on (below), the game lives at `https://YOUR-USERNAME.github.io/REPO-NAME/`.
 
 The game is `index.html` plus two folders of pictures, `people` and `mats`. There is nothing to install or build: host it anywhere that serves static files. (Opened straight from a folder on your computer it still plays, but browsers stop it reading the folders next to it, so you get the older drawn look.)
 
@@ -17,15 +17,9 @@ To update the game later, upload a new `index.html` over the old one.
 
 What changed and when: [CHANGELOG.md](CHANGELOG.md), or **Update log** on the game's menu.
 
-## Activation key
-
-The game starts with its original vehicles and weapons. The rest (the supercars and the 919, tanks, the extra jets, helicopters, ships, boats, bikes and lorries, 24 later weapons, and all the games on the pier and at the bookies) is encrypted in the page. Type the activation code into **Settings → Activation key** and the game restarts with everything. That browser remembers it; **Lock them again** in the same place undoes it.
-
 ## What's in it
 
-With the activation code in:
-
-- An open seaside town with terraced streets, shops, a pier horse, a park, an RAF base and a naval dock.
+- An open seaside town with terraced streets, shops, a pier casino, a park, an RAF base and a naval dock.
 - Fights with deliberately awkward Half Sword style sword controls, limb removal and upgrade cards, plus guns.
 - Drivable cars, jets with missiles and complicated start-ups, boats from jet skis to warships.
 - Seven guns with real sights: hold right click (or tap Aim) to bring one up and look down it; the sniper rifle has a proper scope.
@@ -90,7 +84,7 @@ On the main menu (or from the pause menu) choose **Play with friends**.
 - **Join a room**: type the code or open the link.
 - In town you see each other with names over your heads and on the map. You can fight side by side or each other, get in a friend's car as a passenger, take over a car they've left, and pick up a weapon they've dropped. People, traffic and police made by one player's game are there for everyone nearby, and time and weather follow the host.
 - The room lists who's in and what they're up to: go to someone, mute them, or (the host) remove them, lock the room and change the rules. If the host leaves, whoever has been there longest takes over.
-- Everyone keeps their own save, money, quests, shops and wanted level. Fires, gas leaks, disasters, the power station and the print works doors are worked out in each player's own game, so they aren't shared. Players only see each other in Muddleton, not abroad or in the piano, duel, horse and AI screens.
+- Everyone keeps their own save, money, quests, shops and wanted level. Fires, gas leaks, disasters, the power station and the print works doors are worked out in each player's own game, so they aren't shared. Players only see each other in Muddleton, not abroad or in the piano, duel, casino and AI screens.
 
 GitHub Pages can't run a game server, so there isn't one. Players find each other through four free public message servers (broker.emqx.io, broker.hivemq.com, public.cloud.shiftr.io and test.mosquitto.org) and then connect straight to each other with WebRTC, using Google's and Cloudflare's STUN servers to find a way through home routers. Everything sent through the message servers is encrypted with a key made from the room code. If two players can't connect directly, the host passes their messages on; if that isn't possible either, they go through the message servers, which is jerkier. Those servers are run for free by other people and can be busy or down.
 

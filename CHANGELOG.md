@@ -1,10 +1,13 @@
 # Update log
 
+## 30 December 2026
+
+### Casino Night is back
+
+- The building on the pier is a casino again, and Casino Night is back on the menu under its own name.
+- Nothing is locked: every vehicle, weapon and pier game is there from the start, with no code to type.
+
 ## 27 December 2026
-
-### Activation key
-
-- The game starts with its original vehicles and weapons. The later ones, and the games on the pier, are encrypted. Put the activation code into Settings to unlock them; that browser remembers it.
 
 ### Cloth, physics and real walking
 
@@ -13,10 +16,6 @@
 - About 1,700 things in the street can be knocked over, stacked, kicked, shot or driven through: bins, crates, barrels, café tables, cones, boards and more. Street lamps and bollards come down if you hit them fast enough.
 - People walk and run properly: heel first and off the toes, planted feet that don’t slide, hips and arms that swing, weight shifted from leg to leg, and a lean into turns. Your own view moves with your steps, and what you’re holding trails and kicks. Turn off screen shake in Settings to keep the view steady.
 - Weathered walls and roofs, patched and cracked tarmac, puddles that reflect the street, real rooms behind shop and house windows, telegraph poles, aerials, dishes, drains and trees that bend with the wind.
-
-### Horse
-
-- Horse.
 
 ## 26 December 2026
 
@@ -160,4 +159,4 @@
 
 ### Average British Street goes online
 
-- An open seaside town with sword fights, cars, a horse, a six-star wanted level and an AI Lab.
+- An open seaside town with sword fights, cars, a casino, a six-star wanted level and an AI Lab.
