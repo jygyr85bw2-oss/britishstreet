@@ -2,6 +2,30 @@
 
 ## 30 December 2026
 
+### Vehicles that come apart
+
+- Panels let go one at a time. A bonnet pops its catch, flaps, and folds back over the windscreen if you keep driving. Doors swing on their hinges, bumpers hang by one corner and drag in a shower of sparks, and lamps smash separately.
+- There’s a car underneath: engine, hoses, battery, radiator, suspension, crash beams, fuel tank, exhaust and spare wheel.
+- Windscreens craze and stay in. Side windows burst into cubes.
+- Whatever comes off is solid. It tumbles, slides and can be run over, and a lost wheel rolls off down the road.
+- Hits spin you if they’re off-centre and crumple you instead of bouncing you. Trip on a kerb sideways, get hit hard in the side or land a jump badly and the car rolls over properly, crushing where it lands. On foot, you can heave a car back onto its wheels.
+- Things stop working: a holed radiator boils the engine, oil and petrol leak out, brakes fade, tyres go flat, airbags fire, the horn sticks. The dashboard has a light for each. Hard crashes hurt you too.
+- Vans, buses and lorries lose panels like cars do. Jets, airliners, helicopters, boats and bikes break into their big pieces, and a tank’s turret gets blown off.
+- Bullets and bats break the lamp, window or tyre they hit.
+
+### Guns you have to look after
+
+- 21 guns remodelled with parts that move: slides, bolts, cylinders, magazines, pumps and levers.
+- Press R (or tap Reload) to reload by hand, the way each one really loads: magazines swapped, shells thumbed in one by one, a revolver’s cylinder tipped out, a rifle’s bolt worked after every shot.
+- Guns jam: dud rounds, stuck cases and double feeds, more often when they’re hot or worn. Press R to clear it.
+- Ammunition runs out. Carry spares, and buy more at the pawn shop, the sports shop or the garage.
+- You hold guns with both hands, carry them low when you’re not using them, and spent brass lands on the floor.
+- Would you rather not? Settings has “Simple” gun handling: it reloads itself and never jams.
+
+### Rooms on stricter networks
+
+- Playing with friends now goes over port 443, the one web pages use, so more schools, offices and hotels let it through.
+
 ### Casino Night is back
 
 - The building on the pier is a casino again, and Casino Night is back on the menu under its own name.
