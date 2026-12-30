@@ -2,6 +2,12 @@
 
 ## 30 December 2026
 
+### Your songs on the car radio
+
+- Any recording you add to Street Piano turns up on the car radio as a station called Your songs, and on your phone under Tunes. They stay on your device.
+- Tap R (or Radio) for the next station and hold it for the next song. The dashboard says what’s playing.
+- Or say it: “next song”, “turn it up”, “what song is this?”, “turn the radio off”. The game remembers your station.
+
 ### Say it out loud
 
 - Talk to anybody in town with your own voice. Hold N, or the Say button, and speak. They answer according to who they are, what mood they’re in, what’s in your hand and what you’ve been up to.
