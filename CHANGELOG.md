@@ -2,6 +2,38 @@
 
 ## 30 December 2026
 
+### Wanted, and staying wanted
+
+- The police don’t give up any more. Lose them and it turns into a manhunt: search teams comb the streets towards you, quiet cars check where you were last seen, detectives sit outside your house, and passers-by who know your face ring it in. It ends when you’re caught, cleared in court or hand yourself in.
+- They remember what you’re like. Run a lot and they get in front of you, shoot and they send armed officers, lock yourself in and they bring the ram, come quietly and they go easy.
+- Wanted posters with your face and a growing reward go up on walls and lamp posts. Press E to tear one down.
+- Number 42 has an inside now: a front room, a kitchen, a back door and a telly. Bar the doors, because they’ll come through them. There are dawn raids, and hoax calls where the armed police turn up and you’ve done nothing.
+- Four forces that look and fight differently. Police surround and grab. SWAT stack up and ram the door. The army uses fire and movement, smoke and an armoured car.
+- White Cell, the last resort: charcoal kit, gas masks, suppressed rifles, roof snipers, men on ropes from a helicopter, and charges on the front and back doors at once.
+- Smoke and stun grenades (G, and Shift with G), body armour, door bars and a police scanner at the pawn shop, and a police drone overhead.
+
+### Your day in court
+
+- Get arrested for anything that matters and you’re tried for it. Small stuff goes to the magistrates. Serious charges go to the Crown Court and a jury of twelve who each make up their own mind.
+- The worse you’ve been, the harder it is: more points to answer, less time, a crosser judge and a longer sentence.
+- Seven ways to be represented, from yourself, through a free duty solicitor who calls you Barry and one who makes evidence disappear, to a KC and a firm that costs £14,000 and up.
+- Prison, with a laundry job, early release for good behaviour, and a wall you can dig through.
+
+### A phone
+
+- Press O, or tap Phone. The street carries on around you while you use it.
+- Ring your mum, Doris, a cab, the garage, a solicitor, 999, or a man called T who leaves things in bags. Texts you can answer. A map that sets a route.
+- Cabs that come and pick you up, takeaways brought to wherever you’re hiding, a bank with savings the courts can’t touch, the Gazette, the weather, tunes, and a game about a worm.
+- A camera. The Gazette pays for good pictures.
+- Neighbours who post when they see you. The police can trace the phone while it’s on, so use flight mode or a burner SIM.
+
+### Real sounds and voices
+
+- Recorded gunshots, explosions, crashes, glass, doors, footsteps on each surface, rain, wind, birdsong, dogs, horns and more, played from where they happen with the echo of the place you’re in.
+- About 880 lines spoken aloud by more than 20 British voices: police, soldiers, White Cell, passers-by, judges, barristers, your mum. Radio messages sound like a radio and calls sound like a phone.
+- More than 350 new things for people to say.
+- Settings has a switch back to the sounds the game makes itself.
+
 ### Vehicles that come apart
 
 - Panels let go one at a time. A bonnet pops its catch, flaps, and folds back over the windscreen if you keep driving. Doors swing on their hinges, bumpers hang by one corner and drag in a shower of sparks, and lamps smash separately.
