@@ -4,12 +4,12 @@ A first-person open-world gladiator game in a drizzly British seaside town: awkw
 
 **Play it:** once GitHub Pages is switched on (below), the game lives at `https://YOUR-USERNAME.github.io/REPO-NAME/`.
 
-The game is `index.html` plus folders of pictures and sounds: `people`, `mats` and `snd`. There is nothing to install or build: host it anywhere that serves static files. (Opened straight from a folder on your computer it still plays, but browsers stop it reading the folders next to it, so you get the older drawn look.)
+The game is `index.html` plus folders of pictures, sounds and speech recognition: `people`, `mats`, `snd` and `ear`. There is nothing to install or build: host it anywhere that serves static files. (Opened straight from a folder on your computer it still plays, but browsers stop it reading the folders next to it, so you get the older drawn look.)
 
 ## Put it on GitHub Pages
 
 1. On github.com, create a new **public** repository (for example `average-british-street`).
-2. Upload `index.html`, the `people`, `mats` and `snd` folders, `.nojekyll` and this `README.md` to it (Add file → Upload files → Commit changes).
+2. Upload `index.html`, the `people`, `mats`, `snd` and `ear` folders, `.nojekyll` and this `README.md` to it (Add file → Upload files → Commit changes).
 3. Open the repository's **Settings → Pages**. Under *Build and deployment*, set **Source** to *Deploy from a branch*, pick the `main` branch and the `/ (root)` folder, then **Save**.
 4. After a minute or two the page shows your site's address. Share that link.
 
@@ -25,6 +25,11 @@ What changed and when: [CHANGELOG.md](CHANGELOG.md), or **Update log** on the ga
 - 21 guns with moving parts and real sights: hold right click (or tap Aim) to look down them, press R to reload by hand or clear a jam, and mind your spare ammo. Settings has Simple gun handling if you'd rather not.
 - Fighter jets from the UK, USA (F-22, F-35, F-16), Russia (Su-57, MiG-29), France (Rafale), Sweden (Gripen) and China (J-20, J-10) parked on the RAF apron.
 - Warships at the naval dock: a British destroyer and aircraft carrier, a US destroyer, a Russian cruiser and a Chinese destroyer. Most have a working deck gun.
+- Talking to people with your own voice, or by typing: hold N and speak. A small speech recogniser runs in your browser, so your voice never leaves your device. They answer, and they act on it: hands up, follow me, where's the pub, call an ambulance, look behind you, I give up. Whispers stay private and shouts don't.
+- Voice chat in rooms (this version only): friends' voices come from where they're standing, muffled by walls, or over the radio to everyone. Straight from player to player.
+- Police who do more than chase you: stop and search, traffic stops with a breathalyser, speed traps, parking tickets and clamps, dogs, a negotiator called Sue, and thieves you can help them catch.
+- People who react to what you're driving: the police run from a tank, and the army goes for its thin rear armour, its tracks and its engine. So can you.
+- 29 more vehicles (light tanks to a Mark IV, a rocket launcher, an anti-aircraft tank, a jump jet, a stealth bomber, a monster truck, a hearse, go-karts) and 19 more weapons (launchers that lock on, a minigun, mines, petrol bombs, a katana, a halberd, a leg of lamb).
 - A 1 to 6 star wanted level with police, armed police, SWAT, soldiers and jets. Lose them and it becomes a manhunt that doesn't end until you're caught, cleared or hand yourself in: search teams, detectives outside your house, posters with your face on, and neighbours who ring it in. They treat you differently depending on your record.
 - White Cell, the last resort: roof snipers, breachers on both doors at once, men on ropes from a helicopter and suppressed rifles.
 - A house you can walk into, bar the doors of and be raided in, sometimes because of a hoax call.
@@ -34,9 +39,9 @@ What changed and when: [CHANGELOG.md](CHANGELOG.md), or **Update log** on the ga
 - A life to run: food, sleep and weekly rent; shift work with promotions; houses and businesses to buy.
 - Deeper fights and crime: parries, weapon wear, bandages, two estate gangs, evidence and police appeals, burglary, roadblocks with stingers.
 - Faster cars with very little grip: wheelspin, slides, handbrake turns, brakes that lock in the rain, and a manual gearbox in every car but one, with an H-pattern stick and a clutch (stall it, crunch it, bounce it off the limiter). Plus petrol and parts that break.
-- A Porsche 919 Evo on the RAF apron: the only automatic in town, in its white, black and red colours. Twelve made-up supercars and hypercars in traffic and on Dave's lot, five main battle tanks with turning turrets and main guns, and a proper sense of speed (wider view, blur, streaks and wind noise).
+- A Porsche 919 Evo on the RAF apron: the only automatic in town, in its white, black and red colours. Twelve made-up supercars and hypercars in traffic and on Dave's lot, main battle tanks with turning turrets and main guns, and a proper sense of speed (wider view, blur, streaks and wind noise).
 - Sound that behaves like sound: engines built from each cylinder's exhaust pulses in its real firing order, sounds placed in the world (stereo, travel time, air muffling far sounds, more echo with distance, walls in between), Doppler on passing cars and sirens, bullet cracks, echoing streets, waves on the beach and birds by day.
-- Recorded sound effects from freely licensed recordings, and about 880 lines spoken by British voices: footsteps on every surface, weapons, guns, crashes, doors, rain, sea and birdsong, and people who say what's in their speech bubbles. `snd/CREDITS.md` says where each one came from. Settings has a switch back to the sounds the game makes itself.
+- Recorded sound effects from freely licensed recordings, and about 1,600 lines spoken by British voices: footsteps on every surface, weapons, guns, crashes, doors, rain, sea and birdsong, and people who say what's in their speech bubbles. `snd/CREDITS.md` says where each one came from. Settings has a switch back to the sounds the game makes itself.
 - Smooth, more realistic car bodies (proper wheel arches, glasshouse, lamps, bumpers, UK plates, alloy wheels) and soft-body crashes like BeamNG: a node-and-beam frame in each car that bends for good, crumpled and scraped panels, and bumpers, bonnets, doors, glass and wheels that work loose, swing, drag and come off as solid objects, with an engine and chassis underneath. Radiators, oil, fuel, brakes and airbags go too, cars roll over in full 3D, and aircraft, boats and bikes break into pieces.
 - Military and street models reworked from real reference: the RAF's Typhoon (canards, chin intake, wingtip pods) and Red Arrows Hawk, tanks with real tracks, paired road wheels, skirts, stowage and sights, a Type 45 destroyer with its tall SAMPSON mast, a proper jet ski and speedboat, and a Royal Mail pillar box and modern bus shelter.
 - Hits land on a real body: rounds and blades are followed through the organs and bones they pass. Brain, heart, the neck's arteries and the spinal cord kill outright; lungs, liver, kidneys and guts bleed; a cut femoral artery bleeds out; a shattered femur hobbles. Fatal shots play an X-ray kill cam, and the death screen shows your own X-ray.
@@ -75,7 +80,7 @@ What changed and when: [CHANGELOG.md](CHANGELOG.md), or **Update log** on the ga
 
 ## Controls (keyboard and mouse)
 
-WASD to move, the mouse to swing the sword (left button to grip, wheel for reach), E to talk or use, F to get in a car, M for the map, J for the journal, O for the phone, G for a smoke grenade, Esc to pause. On phones and tablets the game shows touch controls. In a room, Y opens the chat and L the room.
+WASD to move, the mouse to swing the sword (left button to grip, wheel for reach), E to talk or use, F to get in a car, M for the map, J for the journal, O for the phone, N to say something, G for a smoke grenade, Esc to pause. On phones and tablets the game shows touch controls. In a room, Y opens the chat, L the room, and hold N to talk once voice chat is on.
 
 Street Piano: D F J K (or 1 2 3 4, or the arrow keys), one for each lane; on a phone, tap the lanes.
 
@@ -91,15 +96,23 @@ On the main menu (or from the pause menu) choose **Play with friends**.
 - The room lists who's in and what they're up to: go to someone, mute them, or (the host) remove them, lock the room and change the rules. If the host leaves, whoever has been there longest takes over.
 - Everyone keeps their own save, money, quests, shops and wanted level. Fires, gas leaks, disasters, the power station and the print works doors are worked out in each player's own game, so they aren't shared. Players only see each other in Muddleton, not abroad or in the piano, duel, casino and AI screens.
 
-GitHub Pages can't run a game server, so there isn't one. Players find each other through four free public message servers (broker.emqx.io, broker.hivemq.com, public.cloud.shiftr.io and test.mosquitto.org) and then connect straight to each other with WebRTC, using Google's and Cloudflare's STUN servers to find a way through home routers. Everything sent through the message servers is encrypted with a key made from the room code. If two players can't connect directly, the host passes their messages on; if that isn't possible either, they go through the message servers, which is jerkier. Those servers are run for free by other people and can be busy or down.
+GitHub Pages can't run a game server, so there isn't one. Players find each other through two free public message servers on port 443 (mqtt.eclipseprojects.io and public.cloud.shiftr.io) and then connect straight to each other with WebRTC, using Google's and Cloudflare's STUN servers to find a way through home routers. Everything sent through the message servers is encrypted with a key made from the room code. If two players can't connect directly, the host passes their messages on; if that isn't possible either, they go through the message servers, which is jerkier. Those servers are run for free by other people and can be busy or down.
 
 Because players connect directly, people in your room could work out your IP address. Tick **Hide my internet address** to send everything through the message servers instead. Only give a code to people you know.
+
+**Voice chat** is off until you turn it on in the room: hold N to talk, or leave it on. Sound goes straight between players' browsers over the same private link, so there's no voice between two players who can't connect directly (their words still show up as writing if they've switched speech recognition on).
 
 If you host your own copy and have a TURN server, add it to `ice` in `MP_CFG` in `index.html`.
 
 ## Hearing your own songs
 
 Recordings are transcribed on your device by a C and WebAssembly rewrite of [Basic Pitch](https://github.com/spotify/basic-pitch) (Spotify, Apache License 2.0; the weights are Spotify's, stored as half floats), followed by small networks trained for this game on 1,215 made-up band recordings: two pick out the tune, two work out which kind of instrument played each note, and six find the kick, snare, hats, cymbals and toms. On seven songs held back from training (two mixes of each), 94 to 100% of tiles landed on a real note and about nine in ten were the right kind of instrument. Telling one tuned instrument from another is the weak spot: it can call a guitar keys. Nothing is uploaded.
+
+## Understanding what you say
+
+- Speech recognition runs in your browser, in `ear/ear.bin` (7 MB, fetched only when you switch voice on). Nothing you say is recorded or sent anywhere.
+- The model is a 3.3-million-parameter Zipformer trained on GigaSpeech, from the [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) project (Apache License 2.0), run by [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT). The decoder that steers it towards the things people say in this game was written for it. Licences: `ear/LICENCES.txt`.
+- Browsers only give a page the microphone over https (or on your own computer).
 
 ## People and surfaces
 

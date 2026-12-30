@@ -2,6 +2,53 @@
 
 ## 30 December 2026
 
+### Say it out loud
+
+- Talk to anybody in town with your own voice. Hold N, or the Say button, and speak. They answer according to who they are, what mood they’re in, what’s in your hand and what you’ve been up to.
+- It does things as well: “hands up”, “give me your money”, “follow me”, “where’s the pub?”, “call an ambulance”, “look behind you”, “I give up”. Ask for directions and the route goes on your map. Shout for help and somebody might.
+- How loud you are matters. A whisper reaches a couple of metres and a shout reaches the end of the road, which is no good if you’re hiding from the police.
+- Say the answer on a card, in a phone call or in court and it’s picked.
+- Your words are worked out on your own device. Your voice isn’t recorded or sent anywhere. The first time, it downloads 7 MB.
+- No microphone? Tap N, or Say, and type it, or pick a suggestion.
+
+### Voice chat with friends
+
+- Turn on your microphone in a room: hold N to talk, or leave it on.
+- Friends sound as if they’re standing where they are: quieter further off, to one side, and muffled behind a wall or a car door. Or choose “Everyone, by radio”.
+- It goes straight from one player to another, not through a server. Mute anyone from the list.
+- If two of you can’t connect directly, what you say still turns up as writing when speech recognition is on, and people in a friend’s half of the street answer you too.
+
+### A day in the life of the police
+
+- They stop you for a word and search you, and you can ask them why. Weapons get confiscated. So does your fifty quid, if you’re silly enough to offer it.
+- Speed past them and you’re pulled over instead of arrested: an officer at the window, a fine, points on your licence and a breathalyser if you’ve been drinking. Twelve points and you’re banned. Or put your foot down.
+- Speed traps, parking tickets, and wheel clamps if you leave a car long enough. Pay £90, or find a crowbar.
+- A dog unit. Shake the dog off, or try telling it to sit.
+- A negotiator called Sue, if you barricade yourself in. She can do pizza. She can’t do a helicopter.
+- Thieves who run past with officers behind them. Trip one up and there’s £40 in it.
+- Motorbikes, fast estate cars and vans join the chase, the helicopter shouts at you, and traffic pulls over for blue lights.
+
+### Stars go up more slowly
+
+- One star at a time, with a gap in between, and doing the same thing twice in ten seconds isn’t two crimes. They also drop off sooner when nobody can see you.
+- Settings > How fast stars go up has Medium, and Fast for how it used to be.
+
+### People notice what you’re driving
+
+- Bring a tank and the police run, hide and clear the street. The army and White Cell know better: they get round the back where the armour is thin, take a track off, put a round through the engine and climb out of the way when your gun comes round.
+- You can do the same. Tanks have thick fronts, thin backs, tracks that come off, an engine that burns and a turret that jams. A helicopter hates losing its tail rotor.
+- Fly and they send missile teams. Park a tank in the high street for long enough and they send their own.
+- And everybody has something to say about a hearse, a monster truck or an ice-cream van.
+
+### 29 more vehicles and 19 more weapons
+
+- Armour: a light tank, an infantry fighting vehicle, a self-propelled gun, a twin anti-aircraft tank, a rocket launcher, and three old ones from the museum.
+- On the road: a hot hatch, a rally car, a drift car, a muscle car, a hearse, a monster truck, a dune buggy, a go-kart, an open-wheel racer, a forklift, a road roller, and police interceptors, vans and motorbikes.
+- In the air: a tank-busting jet, a stealth bomber, a jump jet that lands on its thrust, a biplane, a twin-rotor transport, a scout helicopter and a gyrocopter.
+- Launchers that lock on (one dives onto tanks, one chases aircraft), an anti-tank rifle, a marksman’s rifle, a drum-fed old one, an automatic shotgun and a minigun.
+- Petrol bombs, frag grenades, charges you stick on things and set off, and anti-tank mines.
+- A katana, a mace, a war hammer, a halberd, a rapier, a scythe, a cleaver and a frozen leg of lamb.
+
 ### Wanted, and staying wanted
 
 - The police don’t give up any more. Lose them and it turns into a manhunt: search teams comb the streets towards you, quiet cars check where you were last seen, detectives sit outside your house, and passers-by who know your face ring it in. It ends when you’re caught, cleared in court or hand yourself in.
