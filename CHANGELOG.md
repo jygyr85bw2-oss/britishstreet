@@ -1,5 +1,31 @@
 # Update log
 
+## 31 December 2026
+
+### Gawp
+
+- The town has a social network, and you’re on it. When people get their phones out they post what they really saw: photos and short videos, taken from where they were standing. It’s on your phone.
+- They need a few seconds to put it up. Scare them off, or ask them to stop, and it never appears. Afterwards you can reply, ask them to take it down, pay them, or threaten them, which they’ll post about.
+- A big one brings you followers, gets in the Gazette, and gives the police somewhere to look and the court something to watch.
+- You can post too. The phone’s camera now takes three-second clips as well as pictures.
+
+### Protests, and riots
+
+- People march about the 42 bus, bin day, the pier and the pothole, with home-made signs, chants and somebody with a megaphone. Join in, take a sign and lead the chanting, out loud if you like.
+- Watch the mood. Eggs, police elbows, a car through the middle or a word from you can tip it over. First the shields come out, then the bins go up, windows go in and it’s a riot.
+- Talk them down and everybody goes home for tea. Call your own from Gawp: how many turn up depends on your followers.
+
+### They work together now
+
+- Everybody who fights in the street has a new trained brain. It learned in groups of up to six against one, gang against gang and crowd against police shields: 110 million decisions of practice.
+- They get round you, come at you together and mind each other’s elbows. Up to three can swing at once. Settings > How many can attack you at once takes it from one to as many as fancy it.
+- A second one, with 170 million decisions behind it, walks everybody about. They step round each other, friends walk side by side, and people run from trouble without piling into each other.
+
+### Know when you’re behind
+
+- The game checks whether the site has a newer version than yours: when it starts, every few minutes, and when you come back to the tab. If it has, a yellow sign tells you what’s new, with a Refresh button. Your game is saved first.
+- The main menu says which version you’ve got and whether it’s up to date. In a room, whoever’s behind is told.
+
 ## 30 December 2026
 
 ### Your songs on the car radio
