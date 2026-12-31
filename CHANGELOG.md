@@ -2,6 +2,28 @@
 
 ## 31 December 2026
 
+### People move like people
+
+- Everybody now moves with motion capture: 241 recorded walks, runs, idles, chats, dances and cheers. Feet stay put when they’re planted, hands talk when mouths do, and people really read the paper, hold the umbrella and film you.
+- Pensioners walk like pensioners, drunks like drunks, and anyone hurt limps. When a crowd chants, the ones without a sign clap and punch the air.
+
+### Houses you can knock down
+
+- Blow a hole in a house, or drive a bus or a tank into it, and the bricks come out and you can see the rooms behind. Keep going and the whole house comes down, roof and all. A bad enough earthquake can do it too.
+- In a room, everybody sees the same house fall.
+- The town mends itself when you start again.
+
+### Proper explosions, fire, smoke and blood
+
+- Fireballs, flames, smoke, dust and blood are now real fluid simulations, worked out in Blender and lit by the game’s own sun. That goes for burning cars, house fires, the flamethrower and every muzzle flash.
+- Blood splashes, runs and pools, then dries darker. Your blood setting still changes its colour or turns it off.
+
+### New cars, bus and weapon surfaces
+
+- The 42 bus, hatchbacks, saloons, estates, minis, black cabs and police cars have new bodies, with proper lamps, door gaps, bumpers and wheel arches. They crumple the same way as before.
+- Weapons have brushed and scratched steel, wood grain and worn grips, and nearly every vehicle, weapon and street object has real shading in its corners.
+- The police van now turns up at protests. It was always meant to.
+
 ### Gawp
 
 - The town has a social network, and you’re on it. When people get their phones out they post what they really saw: photos and short videos, taken from where they were standing. It’s on your phone.

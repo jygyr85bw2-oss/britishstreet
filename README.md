@@ -4,12 +4,12 @@ A first-person open-world gladiator game in a drizzly British seaside town: awkw
 
 **Play it:** once GitHub Pages is switched on (below), the game lives at `https://YOUR-USERNAME.github.io/REPO-NAME/`.
 
-The game is `index.html` plus folders of pictures, sounds and speech recognition: `people`, `mats`, `snd` and `ear`. There is nothing to install or build: host it anywhere that serves static files. (Opened straight from a folder on your computer it still plays, but browsers stop it reading the folders next to it, so you get the older drawn look.)
+The game is `index.html` plus folders of pictures, models, sounds and speech recognition: `people`, `mats`, `mdl`, `snd` and `ear`. There is nothing to install or build: host it anywhere that serves static files. (Opened straight from a folder on your computer it still plays, but browsers stop it reading the folders next to it, so you get the older drawn look.)
 
 ## Put it on GitHub Pages
 
 1. On github.com, create a new **public** repository (for example `average-british-street`).
-2. Upload `index.html`, `version.json`, the `people`, `mats`, `snd` and `ear` folders, `.nojekyll` and this `README.md` to it (Add file → Upload files → Commit changes).
+2. Upload `index.html`, `version.json`, the `people`, `mats`, `mdl`, `snd` and `ear` folders, `.nojekyll` and this `README.md` to it (Add file → Upload files → Commit changes).
 3. Open the repository's **Settings → Pages**. Under *Build and deployment*, set **Source** to *Deploy from a branch*, pick the `main` branch and the `/ (root)` folder, then **Save**.
 4. After a minute or two the page shows your site's address. Share that link.
 
@@ -53,6 +53,7 @@ What changed and when: [CHANGELOG.md](CHANGELOG.md), or **Update log** on the ga
 - Muddleton Moor Speed Strip: a two-kilometre straight with start lights, timing (0-60, 0-100, quarter mile, kilometre, mile, top speed) and personal bests for every vehicle.
 - Type your own name on the main menu.
 - Cloth and physics: clothes, hair, washing, flags, awnings and bunting that move in the wind and get knocked about, and about 1,700 street objects you can topple, stack, kick, shoot or drive through.
+- Movement, destruction and effects made in Blender: 241 motion-captured moves for the town's people; houses with walls you can hole, rooms behind them, and collapses worked out with rigid-body physics; fluid-simulated explosions, fire, smoke, dust and blood; new bodies for the bus, cars, cab and police cars.
 - People who walk and run like people, with planted feet, and streets with weathered walls, cracked tarmac, reflecting puddles, rooms behind the windows and telegraph wires.
 - People, streets and trees that look real: 69 different adults with proper faces, hair and clothes, photographed brick, slate, tarmac and paving, leafy trees and grass blades, and modern cars and vans with number plates.
 - A better-looking town: real sun shadows (buildings shade the street, cars and people sit on their shadows), a colour grade, wet roads that shine, and fixed cockpit views: car cabins now have a headlining, door cards and a floor, sports cars sit you back from the dials, jets have a proper cockpit and HUD, and looking back leans you round your seat.
@@ -123,7 +124,9 @@ Recordings are transcribed on your device by a C and WebAssembly rewrite of [Bas
 
 - People: adults from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), copyright (c) 2020 Microsoft, MIT Licence (`people/LICENSE.txt`), simplified and repacked.
 - Brick, stone, roofs, roads, grass and leaves: photographs from [ambientCG](https://ambientcg.com) and [Poly Haven](https://polyhaven.com), CC0.
-- If the `people` or `mats` folder is missing, the game still runs, with its older drawn look.
+- How people walk, run, stand about and talk: motion capture from the same Rocketbox library (`mdl/moves.json`, MIT Licence, `mdl/LICENSE.txt`), turned into this game's own format in Blender.
+- Explosions, fire, smoke, dust, blood splashes, vehicle bodies, shading and falling houses (the rest of `mdl`): simulated, modelled and baked in [Blender](https://www.blender.org) for this game.
+- If the `people`, `mats` or `mdl` folder is missing, the game still runs, with its older drawn look.
 
 ## Sounds in Street Piano
 
