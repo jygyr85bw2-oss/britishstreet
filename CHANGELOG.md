@@ -2,6 +2,13 @@
 
 ## 1 January 2027
 
+### Lorries, tanks and the odd ones
+
+- That’s the rest of them, 27 more: the box lorry, bin lorry, coach, motorhome, army lorry, SWAT truck and eight-wheeler, all 13 tanks, the vintage tourer, monster truck, dune buggy, racing car, forklift, road roller and mobility scooter.
+- The tanks have real tracks, every link of them, and each one’s own turret. Army paint is flat instead of shiny.
+- There are seats in the coach, sausages in the motorhome’s cupboards (probably) and shopping in the scooter’s basket.
+- Crowded car parks are quicker to draw, especially on a tablet.
+
 ### Every car, plane and boat, rebuilt
 
 - 104 of them, all made again in Blender to real measurements: the right length, wheelbase and stance first, then doors, bonnets and boots with gaps you can see, lamps with lenses, grilles, trim, glass you can look through, and seats and a dashboard behind it. Only the Le Mans car is left exactly as it was.
