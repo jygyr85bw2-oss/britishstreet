@@ -1,5 +1,20 @@
 # Update log
 
+## 1 January 2027
+
+### The sound of the town
+
+- No more tune playing in the background. You hear where you are: crowds and buses in the middle of town, birds in the park, waves at the seafront, lorries on the industrial estate, far-off dogs at night.
+- Things go on that you can’t see: a siren crossing town, somebody’s car two streets away, a plane going over. It changes with the clock, the weather and how near a main road you are.
+- The car radio starts switched off. Press R in the car, or the radio button, to turn it on. Street pianos still play, and your own music still works in Sound Lab, where City ambience has its own volume.
+
+### Better sound all round
+
+- Engines have been rebuilt from how real ones work, sirens change between wail, yelp and two-tone, and you can hear tyres on the road, wet or dry.
+- Guns, explosions and crashes have more weight and an echo that rolls away. A close blast dulls your hearing for a second or two.
+- Sounds come from where they are: headphones will tell you which way. Voices are clearer, and loud noises no longer pull everything else down.
+- Rain sounds different on the street, on a car roof and on an open brolly.
+
 ## 31 December 2026
 
 ### People move like people

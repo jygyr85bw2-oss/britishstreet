@@ -161,3 +161,12 @@ Nobody real said any of this. The lines are spoken by open text-to-speech voices
 - Piper voice en_GB-vctk-medium, trained on the VCTK corpus (Yamagishi, Veaux, MacDonald; University of Edinburgh), CC BY 4.0
 - Piper voice en_GB-alba-medium (Alba, University of Edinburgh), CC BY 4.0
 - Piper voice en_GB-northern_english_male-medium, from crowdsourced UK and Ireland English dialect speech (Google), CC BY-SA 4.0. The clips made with it are shared under the same licence
+
+## The town
+
+Streets, crowds, the pub, rain, wind, trees, the sea, thunder, gulls and aeroplanes (`c_*.mp3`, `gull.mp3`, `owl.mp3`) are several recordings mixed together, cleaned and made to loop. They come from two collections:
+
+- [Moodist](https://github.com/remvze/moodist): recordings released as [CC0](https://creativecommons.org/publicdomain/zero/1.0/) or under the [Pixabay Content License](https://pixabay.com/service/license-summary/). The collection doesn't say which is which.
+- [Blanket](https://github.com/rafaelmardojai/blanket): birds by [kvgarlic](https://freesound.org/people/kvgarlic/sounds/156826/) (CC0) and waves by [Luftrum](https://freesound.org/people/Luftrum/sounds/48412/) ([CC BY](https://creativecommons.org/licenses/by/4.0/)), both edited by Porrumentzio.
+
+Engines (`e_*.mp3`), sirens (`l_wail`, `l_yelp`, `l_hilo`) and road, tyre and wind noise (`l_road`, `l_wetroad`, `l_skid`, `l_rush`) were worked out from scratch for this game.
