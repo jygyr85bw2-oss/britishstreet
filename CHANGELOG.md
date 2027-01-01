@@ -2,6 +2,19 @@
 
 ## 1 January 2027
 
+### Messier fights
+
+- Wounds are real shapes now, modelled in Blender: slashes, stabs, bullet holes, burns, grazes and bruises, each in the skin or the cloth where it landed. They bleed, soak through shirts, run down faces and dry.
+- Anything you cut off has a proper cut end, with fat, muscle and broken bone, made to fit whoever it came off. Bits fly, bounce and leave a mark.
+- Blood goes up the wall behind, over the car that did it, and on anybody standing too close. Including you.
+- It all follows your Blood settings: how much, what colour, or none at all.
+
+### Language! Even more of it
+
+- People swear far more, with nearly 500 new lines. Drivers shout out of the window at the one in front, neighbours have full-blown rows in the street, people mutter about the buses, and strangers start on you for no reason.
+- You’ve more to say as well: crashing, falling off things, running out of money, blowing things up, leaning on the horn, or losing an arm.
+- Settings, Swearing: Loads, Some or Off. It starts on Loads, and the strongest word is still bleeped.
+
 ### Language!
 
 - People swear now, out loud: when you hit them, nearly run them over, hold up the traffic or push in. 239 new lines, in the town’s own voices. Nans, posh people and the police each have their own.
