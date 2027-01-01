@@ -25,6 +25,7 @@ What changed and when: [CHANGELOG.md](CHANGELOG.md), or **Update log** on the ga
 - 21 guns with moving parts and real sights: hold right click (or tap Aim) to look down them, press R to reload by hand or clear a jam, and mind your spare ammo. Settings has Simple gun handling if you'd rather not.
 - Fighter jets from the UK, USA (F-22, F-35, F-16), Russia (Su-57, MiG-29), France (Rafale), Sweden (Gripen) and China (J-20, J-10) parked on the RAF apron.
 - Warships at the naval dock: a British destroyer and aircraft carrier, a US destroyer, a Russian cruiser and a Chinese destroyer. Most have a working deck gun.
+- People who swear at you when you deserve it, out loud, with the strongest word bleeped. Turn it off in Settings.
 - No background tune: you hear the town. Stereo recordings of streets, crowds, parks, the sea and industry mix by where you are, the time of day and the weather, with sirens, cars and planes going by out of sight. There's a City ambience volume in Sound Lab, and a slot for your own music if you want some.
 - Your own music on the car radio: any recording or song pack you add to Street Piano becomes a station called Your songs, with a presenter between tracks. It stays in your browser.
 - Talking to people with your own voice, or by typing: hold N and speak. A small speech recogniser runs in your browser, so your voice never leaves your device. They answer, and they act on it: hands up, follow me, where's the pub, call an ambulance, look behind you, I give up. Whispers stay private and shouts don't.

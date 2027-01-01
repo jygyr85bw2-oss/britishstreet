@@ -2,6 +2,13 @@
 
 ## 1 January 2027
 
+### Language!
+
+- People swear now, out loud: when you hit them, nearly run them over, hold up the traffic or push in. 239 new lines, in the town’s own voices. Nans, posh people and the police each have their own.
+- So do you, when you get hurt, drive into a wall or look round and see three stars’ worth of police.
+- The strongest word gets bleeped, like on the telly.
+- Want it cleaner? Settings, Swearing, Off.
+
 ### The sound of the town
 
 - No more tune playing in the background. You hear where you are: crowds and buses in the middle of town, birds in the park, waves at the seafront, lorries on the industrial estate, far-off dogs at night.
