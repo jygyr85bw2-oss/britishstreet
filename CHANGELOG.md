@@ -2,6 +2,24 @@
 
 ## 1 January 2027
 
+### Steadier, heavier, wetter
+
+- You can’t see through walls or into people any more. Your eyes keep their distance, and anybody squeezed right up against you fades instead of showing you the inside of their head.
+- Walking and running are smooth: no more judder, a proper lean and a small bob instead of a big one. You take a moment to get up to speed and to stop, and running into somebody pushes you both.
+- People fall like people. Knees and elbows only bend the right way, hands go out to break the fall, they slide, pile up, go over bonnets and catch on your legs. Getting up means hands and knees, one foot, then up.
+- Anybody who’s hurt holds the place that hurts.
+
+### A real sea
+
+- Waves roll in, stand up and break, and the wash runs up the beach and leaves the sand dark and shiny. You can see the bottom in the shallows. It gets rough when it rains.
+- Boats ride it: they climb, slap down and leave a wake. People tread water, do breaststroke, and do front crawl when they’re in a hurry. So do you. Put your head under and it goes green.
+- The park lake looks like a lake, not an ice rink.
+
+### Bodycams that look like bodycams
+
+- The footage doesn’t shake itself to bits now. It swings with the officer’s chest, blurs when they turn fast, and takes a second to get used to the light, the way the real ones do.
+- Taking somebody from behind is done with your own two hands, and a cut throat isn’t over in an instant: they grab at it, stagger, and go down. The Blood setting still decides how much you see.
+
 ### Messier fights
 
 - Wounds are real shapes now, modelled in Blender: slashes, stabs, bullet holes, burns, grazes and bruises, each in the skin or the cloth where it landed. They bleed, soak through shirts, run down faces and dry.
