@@ -56,6 +56,8 @@ What changed and when: [CHANGELOG.md](CHANGELOG.md), or **Update log** on the ga
 - Muddleton Moor Speed Strip: a two-kilometre straight with start lights, timing (0-60, 0-100, quarter mile, kilometre, mile, top speed) and personal bests for every vehicle.
 - Type your own name on the main menu.
 - Cloth and physics: clothes, hair, washing, flags, awnings and bunting that move in the wind and get knocked about, and about 1,700 street objects you can topple, stack, kick, shoot or drive through.
+- 104 cars, vans, bikes, aircraft, boats and warships modelled in Blender to real measurements, with separate doors and panels, lamps, see-through glass and fitted cabins; aircraft control surfaces, landing gear, propellers and rudders that move; and no maker's badges.
+- A phone with a web browser on it (news, used cars, videos, jobs, forms), tax bills and tax dodges, police who can be bent and reported, and a war to join between two countries that don't exist.
 - Movement, destruction and effects made in Blender: 241 motion-captured moves for the town's people; houses with walls you can hole, rooms behind them, and collapses worked out with rigid-body physics; fluid-simulated explosions, fire, smoke, dust and blood; new bodies for the bus, cars, cab and police cars.
 - People who walk and run like people, with planted feet, and streets with weathered walls, cracked tarmac, reflecting puddles, rooms behind the windows and telegraph wires.
 - People, streets and trees that look real: 69 different adults with proper faces, hair and clothes, photographed brick, slate, tarmac and paving, leafy trees and grass blades, and modern cars and vans with number plates.

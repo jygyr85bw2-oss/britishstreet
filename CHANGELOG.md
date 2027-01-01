@@ -2,6 +2,50 @@
 
 ## 1 January 2027
 
+### Every car, plane and boat, rebuilt
+
+- 104 of them, all made again in Blender to real measurements: the right length, wheelbase and stance first, then doors, bonnets and boots with gaps you can see, lamps with lenses, grilles, trim, glass you can look through, and seats and a dashboard behind it. Only the Le Mans car is left exactly as it was.
+- Everything on a plane that should move, moves: flaps, ailerons, elevators and rudders follow what you do, the wheels fold away and the canopy opens. On boats the propellers turn, the rudders steer and the radar goes round.
+- Nobody’s badge is on any of them, and they still crumple.
+- The detailed version of each one loads as you get near it.
+
+### The rest of the game, done like the sea
+
+- A new sky with proper clouds, light that behaves like light, new trees, leaves and grass, walls with more depth, and explosions that go from white-hot to smoke.
+- Market Square has a market now, with a fountain, benches and flowers. Mind the bollards. The fruit’s for sale. The yards have containers, skips and pallets.
+- People have been tidied up: faces load before anybody appears, eyes catch the light, and hats are hats.
+- Tablets start with the full look too. If yours struggles, the picture gets a bit softer by itself until it keeps up. Settings, Quality still lets you choose.
+
+### The internet
+
+- There’s a web browser on your phone, called Ferret, with tabs, history, bookmarks and a private mode that isn’t as private as you’d think.
+- Read the Gazette, buy a second-hand car and have it delivered, sell one, look things up on Muddlepedia, watch videos, find a job, or fill in the council’s forms.
+- Be careful what you search for. It gets read out in court.
+
+### Tax
+
+- Earn money and Revenue & Crumbs will want some of it: a bill every five days, council tax on top, and whatever the Chancellor made up on Budget Day.
+- Declare it honestly, claim the dog as an expense, or send it to an island. They do check. Ignore them long enough and a polite man called Mr Stubbs comes for your car.
+- Settings, Taxes, Off if you get enough of that at home.
+
+### Bent coppers
+
+- Some of Muddleton’s police are on the take. They might stop you and want forty quid, plant something if you won’t pay, or meet somebody in a car park with an envelope.
+- Pay up, refuse, or film them. Get enough on Detective Sergeant Cobb and his friends and Professional Standards will take them away.
+- Settings, Bent coppers: a few, most of them, or none.
+
+### War
+
+- Norvania and Kessland, two countries that don’t exist, have fallen out over a field. Pick a side from Frontline on your phone’s browser, or start one from Sandbox.
+- Five flags to take and hold, with soldiers, tanks, gun trucks, shelling and jets on both sides. Get promoted, get paid, and go home when you’ve had enough.
+
+### More to drive, fly and fire
+
+- New on the road: an electric hatchback, a sixties roadster, a surf camper, an angular pickup, a boxy off-roader, a fast estate, a grand tourer, a fifties cruiser and a cruiser motorbike.
+- New in the air: a business jet, an eight-engine bomber, a red triplane, a motor glider and an attack drone.
+- Twelve new weapons, from a kukri, a tomahawk and an electric guitar to a six-shot grenade launcher and a railgun somebody made in a shed.
+- The machine gun on the Armed Pickup works. It gets hot.
+
 ### Steadier, heavier, wetter
 
 - You can’t see through walls or into people any more. Your eyes keep their distance, and anybody squeezed right up against you fades instead of showing you the inside of their head.
