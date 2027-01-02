@@ -2,6 +2,17 @@
 
 ## 2 January 2027
 
+### Over walls and out of the way
+
+- Jump. In front of something low, a railing or a parked car, you put a hand on it and go over; in front of a garden wall or a shed you climb it, and you can stand on top. Run at something low and you go over by yourself
+- Dodge is a quick step any way you like, and a roll when you’re running. Press it as you land to roll out of a long drop. Kick while you’re running is a slide that takes people’s legs out
+- A Swing button (or a click) that does a proper cut at whoever’s in front of you. Three in a row run together, and holding it does a big one that goes through a block
+- A Parry button and a Block button. Parry just before it lands and they reel, and your next hit does nearly double. Block takes most of the sting out until you’re out of puff. On a keyboard it’s right click: tap or hold
+- People flash before they hit you: yellow can be parried or blocked, red can’t, so dodge it. Let one go by at the last moment and you get an opening
+- They block as well, and a shove, a kick or a big swing opens them up. A bat they’re only drawing back doesn’t hurt you any more
+- People chasing you can climb walls too. Sorry
+- On a keyboard: Space jumps, Z dodges, and lunge has moved to a tap of Q
+
 ### No more refreshing itself
 
 - When a page refreshes itself, the browser has run out of memory. The town, cars and smoke now take a lot less, and things you’ve left behind are let go of
