@@ -1,5 +1,16 @@
 # Update log
 
+## 2 January 2027
+
+### No more refreshing itself
+
+- When a page refreshes itself, the browser has run out of memory. The town, cars and smoke now take a lot less, and things you’ve left behind are let go of
+- An iPad with a keyboard or trackpad attached could be given the version meant for big computers. Now it always gets the tablet one
+- New Memory settings: overall memory use, picture detail, smooth edges, a sharpness limit, how many detailed cars, people and sounds are kept, shadow sharpness, and trees and clutter. There’s a running total, and a button that frees some up
+- If the browser does shut the game down, it tells you, your game’s saved up to a few seconds before, and it starts a step lighter
+- If the graphics give up, the game saves and restarts itself instead of sitting there black
+- Switch to another app and it drops what it can, so it’s less likely to be shut while you’re away
+
 ## 1 January 2027
 
 ### Lorries, tanks and the odd ones
